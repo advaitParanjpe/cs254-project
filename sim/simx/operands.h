@@ -41,6 +41,10 @@ public:
 
   uint32_t total_stalls() const;
 
+  uint64_t gpr_reads() const;
+
+  uint64_t tcu_gpr_reads() const;
+
   // DTM debug-only accessor: returns a mutable ref to the integer register
   // file entry for warp `wid`, register `reg` (lane 0).
   // Used exclusively by sim/simx/dtm/debug_module.cpp.

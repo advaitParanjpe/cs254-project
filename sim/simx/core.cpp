@@ -871,6 +871,19 @@ public:
       #endif
         default: assert(false);
         }
+        if (trace->wb
+         && trace->dst_reg.type != RegType::None
+         && !(trace->dst_reg.type == RegType::Integer && trace->dst_reg.id() == 0)) {
+          ++perf_stats_.gpr_writes;
+        #ifdef VX_CFG_EXT_TCU_ENABLE
+          if (trace->fu_type == FUType::TCU) {
+            ++perf_stats_.tcu_gpr_writes;
+          }
+        #endif
+        }
+        if (trace->macro_last) {
+          ++perf_stats_.kernel_instrs;
+        }
         // track committed instructions
         perf_stats_.instrs += 1;
 
@@ -977,8 +990,12 @@ public:
 
   PerfStats& perf_stats() {
     perf_stats_.opds_stalls = 0;
+    perf_stats_.gpr_reads = 0;
+    perf_stats_.tcu_gpr_reads = 0;
     for (uint32_t iw = 0; iw < VX_CFG_ISSUE_WIDTH; ++iw) {
       perf_stats_.opds_stalls += operands_.at(iw)->total_stalls();
+      perf_stats_.gpr_reads += operands_.at(iw)->gpr_reads();
+      perf_stats_.tcu_gpr_reads += operands_.at(iw)->tcu_gpr_reads();
     }
     return perf_stats_;
   }

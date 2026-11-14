@@ -1,0 +1,684 @@
+# Cluster Matrix Unit (CMU): Virgo on Vortex — Design
+
+**Scope:** CS254A Project 8. A matrix unit shared by the cores of one socket,
+fed from its own operand SRAM by DXA, accumulating into its own SRAM, and
+compared against the per-core WGMMA tensor core at equal MAC count. This note
+fixes the design for Phase 2 and records the Phase 1 baselines. Status: draft;
+open items are in §7.4. Base: Vortex tag `v3.0` (`7fe193695`).
+
+Ownership: Person A holds the cells, array, operand and accumulator SRAMs, C
+writer, tuned baseline kernel, and area, timing and power. Person B holds the
+command interface, sequencer, socket and SimX integration, and the kernels,
+including the fused kernel; see [cmu_person_b.md](cmu_person_b.md).
+
+Reference: Kim et al., *Virgo: Cluster-level Matrix Unit Integration in GPUs
+for Scalability and Energy Efficiency*, ASPLOS 2025 (arXiv:2408.12073).
+Reference RTL: github.com/ucb-bar/virgo at tag `asplos-ae` (commit
+`4a0b1c05cd`, the artifact-evaluation version, archived as Zenodo record
+14835069). Array settings below come from its
+`radiance/subsystem/Configs.scala` (`WithRadianceGemmini`).
+
+---
+
+## 1. Virgo in brief
+
+Virgo moves the matrix unit out of the SIMT core. One weight-stationary
+Gemmini 16×16 FP16 systolic array per cluster reads A and B from the cluster's
+shared memory
+(128 KB, banked, reached over a cluster network), accumulates into a 32 KB
+SRAM of its own, and takes commands through memory-mapped registers. A DMA
+engine in the cluster moves tiles between global and shared memory, and also
+writes the accumulator memory out to global memory. One operation covers a
+128×64×128 tile, which sets the thread-block tile; a thread block spans the
+cluster's cores and shares one copy of each operand tile in shared memory.
+
+Software model: one warp issues matrix commands without stalling; producer
+warps or the DMA stage the next K tile into a double-buffered shared memory;
+`virgo_fence(n)` blocks a warp until all but its `n` most recent asynchronous
+operations finish, and a cluster barrier aligns cores each iteration. Polling
+for completion cost about 2.4% of runtime on FlashAttention-3.
+
+All designs compared hold 256 FP16 MACs per cluster:
+
+| design | matrix units | operands from | accumulators in |
+|---|---|---|---|
+| Volta-style | 8 cores × 32 MACs | register file | register file |
+| Ampere-style | 8 cores × 32 MACs, plus DMA into shared memory | register file | register file |
+| Hopper-style | 4 cores × 64 MACs | shared memory | register file |
+| Virgo | 1 × 256 MACs (16×16) | shared memory | 32 KB accumulator SRAM |
+
+Shared by all designs (paper, Table 2): 1 cluster; 8 warps × 8 lanes per core;
+8 KB integer + 8 KB FP registers per core; 128 KB shared memory per cluster;
+16 KB L1I and 16 KB L1D per core; 512 KB L2. MAC cells are fully pipelined
+HardFloat units.
+
+MAC utilization (paper, Table 3):
+
+| design | 256³ | 512³ | 1K³ |
+|---|---|---|---|
+| Volta-style | 25.6% | 30.3% | 30.3% |
+| Ampere-style | 37.5% | 45.6% | 52.3% |
+| Hopper-style | 60.5% | 72.8% | 77.0% |
+| Virgo | 66.1% | 77.9% | 86.5% |
+
+Against the Hopper-style design Virgo cuts active power 24.2% and GEMM energy
+32.5% (80.3% against Ampere-style), at 3.0% more SoC area (and 0.1% less than
+Volta-style). The paper attributes the savings to the SIMT core rather than
+the matrix unit: 8% of the Hopper-style design's retired instructions,
+accumulators in a single-banked SRAM instead of the multi-banked register
+file, and 41% less shared-memory energy from better reuse (2.25 MiB of
+shared-memory reads for a 256³ GEMM against 4 MiB). Evaluation: RTL simulation
+plus Genus/Joules at 400 MHz in a commercial 16 nm process, reporting *active*
+power (total minus idle, because the synthesized Vortex core's idle power is
+high).
+
+**Target to reproduce on Vortex:** the Hopper-style vs. Virgo row pair —
+higher MAC utilization as GEMMs grow, with fewer retired instructions,
+register-file accesses and shared-memory reads per MAC.
+
+---
+
+## 2. Mapping onto Vortex v3.0
+
+| Virgo baseline | Vortex v3.0 equivalent |
+|---|---|
+| Volta-style | `sgemm2_tcu`: WMMA, tiles staged through shared memory into registers; tile 8×8×16, 32 MACs per unit, as in the paper |
+| Hopper-style | `sgemm_tcu_wg_dxa` with `-DWGMMA_SS`: WGMMA reading A and B from shared memory through tile buffers, a 16×16 fp32 accumulator tile in registers per warpgroup, DXA staging with async barriers |
+| Ampere-style | no tensor-core test today (`sgemm2_dxa` is scalar); not required |
+
+What v3.0 already has: a per-core tensor unit (`hw/rtl/tcu/`), a DXA engine per
+socket that writes only into per-core shared memory, cross-core barriers
+(`vortex::gbarrier`), and an uncached IO window. What it lacks for Virgo: a
+memory shared by several cores, a path from DXA to anything but a core's
+shared memory, and register-file and kernel-instruction counters (added in
+Phase 1, §6).
+
+"Cluster" in Virgo maps to a Vortex **socket**: the level that already shares
+L1 caches and one DXA engine among `VX_CFG_SOCKET_SIZE` cores. A Vortex
+`VX_cluster` is the level above and holds the L2.
+
+---
+
+## 3. Design
+
+| element | choice |
+|---|---|
+| placement | one unit per socket, in `VX_socket.sv` and SimX `Socket` |
+| compute | 16×16 weight-stationary systolic array (256 MACs), as in Virgo's Gemmini configuration; HardFloat cells (§7.1). Each cell holds one B value; rows of A stream across and partial sums flow down the columns into the accumulator SRAM. Each cell has two weight registers, so the next 16×16 block of B preloads while the current one streams |
+| format | fp16 in, fp32 accumulate (the v3.0 default) |
+| tile | 128×64 output, K = 64 per stage |
+| operand SRAM | 64 KB, filled only by DXA; two stages of {A 128×64, B 64×64} fp16 = 48 KB; rows 32 B wide to match a DXA write beat at NT=8 |
+| accumulator SRAM | 32 KB fp32 = one 128×64 C tile, as in Virgo; takes one 16-wide row of partial sums per cycle and adds it in, or overwrites on a tile's first K pass |
+| latencies | operand-SRAM read 4 cycles, accumulator 3 cycles, one register between cells and one at the array output, as in Virgo (`spad_read_delay`, `acc_latency`, `tile_latency = 0`, `mesh_output_delay = 1`); build parameters (§3.4) |
+| per-core shared memory | 16 KB (Vortex's minimum), since the unit holds the operands |
+| commands | memory-mapped registers in the IO window (§3.1) |
+| operand loads | DXA with a destination flag; flagged writes route to the operand SRAM; the unit marks each slot "landed" on its last write |
+| C write-back | the unit writes the accumulator tile to global memory as one more client of the socket's memory arbiter |
+
+### 3.1 Command registers (draft)
+
+The command interface is Person B's ([cmu_person_b.md](cmu_person_b.md)); this
+draft records what the array and SRAMs need from it, not the final ABI.
+
+The IO window already bypasses the L1 cache. Requests to this range are
+peeled off the socket's L2-bound port by a small filter, modeled on the OM
+aperture steer in `VX_graphics.sv`. Each core gets its own 64-byte window so
+cores never race on argument registers.
+
+| offset (from `0xF000 + 0x40 × core_local_id`) | register | access |
+|---|---|---|
+| `0x00` | `STATUS`: bit 0 busy, bits 15:8 queued commands | R |
+| `0x04` | `DONE_COUNT`: commands retired from this window | R |
+| `0x08`–`0x14` | `ARG0`–`ARG3` | W |
+| `0x18` | `DOORBELL`: opcode; enqueues the command with ARG0–3 | W |
+
+| opcode | arguments |
+|---|---|
+| `COMPUTE` | A slot, B slot, accumulator region, tile dims, accumulate flag (0: the first K pass overwrites the region, as `virgo_compute(..., accum)` does); waits for both slots' landed bits |
+| `STORE_C` | accumulator region, global address, row stride |
+
+`DONE_COUNT` gives `virgo_fence(n)` semantics: wait until it reaches the
+number of commands issued minus `n`. `0xF000` sits above the console buffer
+and exit code (which end near `0x8350`) and below `VX_MEM_USER_BASE_ADDR`.
+
+### 3.2 Kernel flow (leader warp per socket)
+
+```
+DXA A[k0], B[k0] -> slot 0
+for each K tile k:
+    if k+1 exists: DXA A[k+1], B[k+1] -> slot 1-s
+    COMPUTE(slot s, accumulate = k > 0) ; unit waits until slot s has landed
+    poll DONE_COUNT until COMPUTE(k-1) retired   ; slot 1-s free for k+2
+    s = 1 - s
+STORE_C ; poll DONE_COUNT
+```
+
+Ordering between the command stores (LSU path) and DXA issue (SFU path) is not
+implied by the hardware; the kernel fences between them.
+
+Sanity check at 256 MACs: a 128×64×64 K step is 2048 compute cycles, while
+DXA moves its 24 KB in 768 beats of 32 B, so one DXA engine keeps up.
+
+### 3.3 Cell (implemented, week 6)
+
+`hw/rtl/cmu/VX_cmu_pe.sv` (with `VX_cmu_fma.sv`), C++ model
+`sim/simx/cmu/cmu_pe.{h,cpp}`, test `hw/unittest/cmu_pe`. It copies Gemmini's
+PE in weight-stationary mode together with the mesh register in front of it,
+using Virgo's settings (`tile_latency = 0`: one register between cells, the
+multiply-add itself combinational):
+
+| port | flows | meaning |
+|---|---|---|
+| `a` (fp16) | left to right, every cycle | one element of a row of A |
+| `b` (fp32) | top to bottom | partial sum; `out_b = a × w_active + b` |
+| `d` (fp16) | top to bottom | next weight, shifted through the inactive weight register (one row per two cycles) |
+| `prop` | top to bottom | picks the active weight register; a flip reaches row r one cycle after row r−1 |
+| `valid` | top to bottom, every cycle | `b`, `d`, `prop` and the weights only move on valid cycles |
+
+Arithmetic is Gemmini's `FloatArithmetic.mac`: both fp16 operands widened to
+fp32 (exact), one fused multiply-add, round-to-nearest-even, RISC-V canonical
+NaN. Built from HardFloat's pre- and post-multiply stages around a plain
+multiply-add (the bsg wrapper in `third_party` needs BaseJump modules this
+tree does not have); no exception flags, as in Gemmini. The weight that becomes
+active on a flip is the one on `d` in the cycle before the flip, so a column's
+weights enter bottom row first over the 16 cycles before its flip.
+
+The test checks, bit for bit: the model against an independent reference
+(exact fp16 decode + C `fmaf`) on 52.8 M triples, every fp16 activation
+against 25 special weights and 20 special partial sums plus random triples
+biased toward cancellation and subnormals; the RTL against the model on every
+output every cycle for 14.8 M cycles, including 11.8 M arithmetic triples; and
+the weight/propagate/valid timing above, from the spec rather than the model.
+Planting a wrong rounding mode or a wrong weight register makes it fail.
+
+### 3.4 Datapath interface (draft for Person B)
+
+What the sequencer drives and what the array, SRAMs and C writer promise
+back. Same conventions as `VX_cmu_cmd`: valid/ready, rising edge, synchronous
+active-high reset. Sizes are the `[cmu]` defaults in `VX_config.toml`; the
+layout scales with them.
+
+**Operand SRAM.** 64 KB as 4 single-ported banks of 512 rows × 32 B; a row
+is 16 fp16. Row address is 11 bits, bank = `addr[10:9]`. Default layout, both
+row-major as DXA writes them:
+
+| bank | holds | row of element chunk |
+|---|---|---|
+| 0 / 2 | A of slot 0 / 1, 128 × 64 fp16 (16 KB) | A[m, 16j…16j+15] at `m·4 + j` |
+| 1 / 3 | B of slot 0 / 1, 64 × 64 fp16 (8 KB, upper half spare) | B[k, 16j…16j+15] at `k·4 + j` |
+
+The array reads only the slot it is computing on, so DXA filling the other
+slot never meets it in a bank. Write port (DXA side, Person B):
+`wr_valid, wr_ready, wr_addr[10:0], wr_data[255:0], wr_byteen[31:0]`;
+`wr_ready` drops only if the array reads that bank in the same cycle (reads
+win). Keeping DXA out of a slot under compute stays with the sequencer and
+kernel (§7.4). Read latency 4 cycles, fully pipelined (internal).
+
+**Block op** (sequencer → array). One 16×16 block of B against M rows of A,
+added into M rows of 16 accumulators. A `COMPUTE` on slot s with tile rows M
+becomes `(TILE_K/16) × (TILE_N/16)` = 16 block ops, for k-chunk `kb` and
+n-chunk `nb`:
+
+| field | value for (kb, nb) | meaning |
+|---|---|---|
+| `a_addr` | A base of slot s + `kb` | row of A[0, kb chunk] |
+| `a_stride` | 4 | rows from A[m] to A[m+1] |
+| `m` | 1 … 128 | rows of A to stream |
+| `b_addr` | B base of slot s + `kb·16·4 + nb` | row of B[16·kb, nb chunk] |
+| `b_stride` | 4 | rows from B[k] to B[k+1] |
+| `acc_addr` | region base + `nb` | accumulator row of C[0, nb chunk] |
+| `acc_stride` | 4 | rows from C[m] to C[m+1] |
+| `accumulate` | `COMPUTE.accumulate` or `kb > 0` | 0 overwrites (first K pass), 1 adds |
+| `tag` | any | returned on `done` |
+
+K and N chunks are always full; a partial tile is zero-padded by the kernel.
+M can be anything from 1 to 128.
+
+Timing: the array takes a block op every `max(m, 16)` cycles. Sixteen cycles
+is the weight preload, which overlaps the previous op's stream of A, so a full
+`COMPUTE` (16 ops × 128 rows) issues in 2,048 cycles. From a block op's
+acceptance to its first C row in the accumulator SRAM is about 55 cycles when
+no earlier op hides its preload: the 16 weight rows are read (4 cycles) and
+shifted in by about cycle 20, the first row of A enters then, its sums leave
+the bottom of the array skewed across the columns and are deskewed by about
+cycle 52 (15 skew + 16 rows + 1 output register + 15 deskew, partly
+overlapped with the preload), and the accumulate takes 3 more. Week 7's RTL
+sets the exact figure; `done` (with `tag`) pulses when the op's last C row is
+written, so the sequencer never relies on it.
+
+**Accumulator SRAM.** 32 KB as one bank of 512 rows × 64 B; a row is 16 fp32,
+C[m, 16j…16j+15] of the tile at `m·4 + j`. The array writes one row per
+cycle: overwrite, or read-add-write with fp32 add, round-to-nearest-even,
+3 cycles (Gemmini's accumulator: no forwarding; it holds off a write that hits
+a row still in flight). In the block-op flow that never happens: two ops
+touching the same row are at least 16 cycles apart because each needs its
+own weight preload.
+
+**Store op** (sequencer → C writer). Writes part of the accumulator to global
+memory:
+
+| field | meaning |
+|---|---|
+| `acc_addr`, `acc_stride` | first accumulator row, rows between C rows (4) |
+| `m`, `n_chunks` | C rows (1 … 128) and 16-wide chunks per row (1 … 4) |
+| `dst_addr`, `dst_stride` | global byte address of C[0, 0], bytes between C rows |
+| `tag` | returned on `done` |
+
+The C writer issues one 64 B write per accumulator row through one memory
+port on the socket's arbiter (Person B's integration), up to one per cycle as
+the port accepts them. `done` pulses when the last write is acknowledged, so
+a fence built on it covers visibility. The sequencer starts a store only
+after `done` from every block op that writes those rows.
+
+**Person B provides:** DXA writes onto the operand-SRAM write port and the
+"landed" tracking per slot; expanding `COMPUTE` into block ops and `STORE_C`
+into a store op; ordering stores after their block ops; and the memory port
+for the C writer.
+
+---
+
+## 4. Configurations
+
+All designs: 1 cluster, NT=8, NW=8, `ISSUE_WIDTH=1` (single-issue, one ALU and
+one FPU block per core), one 16 KB L1I and L1D per core
+(`NUM_ICACHES`/`NUM_DCACHES` = cores per socket), 512 KB L2, fp16 in / fp32 out.
+
+| design | cores | tensor hardware | MACs | shared memory | Vortex settings |
+|---|---|---|---|---|---|
+| Volta-style | 8 | 1 WMMA block per core | 8 × 32 = 256 | 16 KB per core | `NUM_CORES=8 SOCKET_SIZE=4 LMEM_LOG_SIZE=14`, `sgemm2_tcu` |
+| Hopper-style | 4 | 1 WGMMA block per core with the 2·TC_K dot product | 4 × 64 = 256 | 32 KB per core | `NUM_CORES=4 SOCKET_SIZE=4 LMEM_LOG_SIZE=15 TCU_FEDP2K`, DXA, `sgemm_tcu_wg_dxa -DWGMMA_SS` |
+| Cluster unit | 4 | per-core TCU off; one unit per socket | 256 | 16 KB per core | `NUM_CORES=4 SOCKET_SIZE=4 LMEM_LOG_SIZE=14`, DXA |
+
+Tensor:SIMT ratios match the paper: 32:8 = 4:1 for Volta-style and 64:8 = 8:1
+for Hopper-style.
+
+### 4.1 Total SRAM
+
+L1, L2 and register files are identical between the Hopper-style design and
+the unit. Reported side by side:
+
+| design | per-core shared memory | operand SRAM | accumulator SRAM | total |
+|---|---|---|---|---|
+| Volta-style | 8 × 16 = 128 KB | — | — | 128 KB |
+| Hopper-style | 4 × 32 = 128 KB | — | — | 128 KB |
+| Cluster unit | 4 × 16 = 64 KB | 64 KB | 32 KB | 160 KB |
+| Virgo (paper) | 128 KB, cluster-shared | — | 32 KB | 160 KB |
+
+The unit adds the same 32 KB over its baseline that Virgo adds over its own.
+
+### 4.2 Known differences from the paper
+
+| # | paper | here | effect |
+|---|---|---|---|
+| 1 | one 64-MAC unit per core | one WGMMA block widened with `TCU_FEDP2K` | same peak; dense WGMMA only |
+| 2 | 128 KB shared memory per cluster, usable by one thread block | 4 private 32 KB pools; a thread block lives on one core | the baseline's thread-block tiles are capped at 32 KB of operands; Virgo's 128×64×128 tile double-buffered needs 96 KB |
+| 3 | a thread block spans the cluster and shares one copy of each tile | each core DXAs its own copy of any tile it shares with another core | DXA and L2 traffic are multiplied by the cores sharing a tile — and DXA is the measured bottleneck (§8) |
+| 4 | the unit reads the shared memory the cores also use | the operand SRAM is DXA-only | cores cannot produce operands for the unit, so fused kernels such as FlashAttention-3 are out of scope; GEMM is unaffected |
+| 5 | K = 128 per operation | K = 64 per stage | keeps the unit's added SRAM equal to Virgo's (§4.1) |
+| 6 | Hopper-style unit is driven by an internal state machine | each WGMMA micro-op passes through the core's issue and operand stages | the baseline spends more issue energy per MAC than the paper's |
+| 7 | retired instructions count each instruction once | SimX retires every micro-op | the kernel-instruction counter (§6) restores the paper's metric |
+| 8 | Hopper's TMA writes swizzled shared-memory layouts at full rate | DXA's block-major mode writes one 2-byte element per cycle, so the tuned baseline reads A and B pre-packed by the host into block-major stage tiles that DXA copies whole | the baseline gets its preferred layout for free; the unit reads plain row-major A and B |
+
+---
+
+## 5. Measurement
+
+| quantity | source |
+|---|---|
+| cycles | MPM core class |
+| MAC utilization | M·N·K ÷ (cycles × peak MACs per cycle of the design, §4) |
+| retired instructions, paper's sense | `KERNEL_INSTRS`, §6 |
+| tensor micro-ops | `INSTR_TCU` (counts micro-ops) |
+| register file reads and writes | `GPR_READS/WRITES`, §6 |
+| shared-memory read footprint (paper Table 4) | tile-buffer reads (`TCU_LMEM_READS`) × 32 B; the unit's own operand-SRAM reads |
+| shared-memory traffic | MEM class `LMEM_READS/WRITES` (all bank requests, DMA included), DXA `LMEM_WRITES` |
+| global traffic | MEM and L2 classes |
+| area, timing | Yosys/OpenSTA on the `tcu` DUT and a new unit DUT, same clock |
+| energy | active energy: Σ accesses × energy per access (register file, shared memory, operand and accumulator SRAM, from one source such as CACTI) + OpenSTA logic power with rtlsim SAIF, minus idle |
+
+The open-source flow blackboxes every SRAM, including the GPR banks, so it
+reports SRAM area only as a per-bit estimate and no SRAM power; the per-access
+model covers that gap and is reported as an estimate.
+
+---
+
+## 6. Phase 1 changes
+
+Register file traffic is counted in SimX in warp-wide register accesses (one
+GPR bank row at `SIMD_WIDTH == NUM_THREADS`): reads per micro-op in the
+operand collector, excluding `x0`; writes once per committed instruction with
+a destination. Kernel instructions count each macro instruction once: the
+micro-op sequencer clears a flag on every micro-op but the last. All are
+exposed in the TCU MPM class; the RTL returns 0.
+
+| CSR | counter |
+|---|---|
+| `0xB06` `VX_CSR_MPM_TCU_GPR_READS` | reads by tensor micro-ops |
+| `0xB07` `VX_CSR_MPM_TCU_GPR_WRITES` | writes by tensor micro-ops |
+| `0xB08` `VX_CSR_MPM_GPR_READS` | reads, all instructions |
+| `0xB09` `VX_CSR_MPM_GPR_WRITES` | writes, all instructions |
+| `0xB0A` `VX_CSR_MPM_KERNEL_INSTRS` | retired instructions, each macro-op counted once |
+
+Files: `VX_types.toml`, `sim/simx/{opc_unit,operands,core,csr_unit,sequencer,instr_trace}.*`,
+`sw/runtime/common/perf.cpp`.
+
+---
+
+## 7. Decisions
+
+### 7.1 Compute structure — decided
+
+**Main design:** a 16×16 weight-stationary systolic array, fp16 inputs with
+fp32 accumulate, cells built from HardFloat primitives (`third_party/hardfloat`,
+already wrapped by the tensor unit's BHF backend in `hw/rtl/tcu/bhf`; the
+paper's units are HardFloat too). **Fallback:** the TFR dot-product grid
+below, if the array is behind at Checkpoint 2. **Optional extension:** both
+behind the same command interface.
+
+Weight-stationary because Virgo is: the pinned `Configs.scala` sets
+`dataflow = Dataflow.WS`, and §5.2 of the paper places accumulation in the
+accumulator memory, which is Gemmini's weight-stationary mode (output-stationary
+accumulates in the cells). Changed from output-stationary on 2026-11-13.
+
+The grid's shape and dataflow, not the choice of systolic vs. not, set how many operand
+bytes the unit reads from its SRAM per MAC. That bandwidth drives the
+shared-memory energy Virgo saves, so it must stay near Virgo's.
+
+| 256-MAC structure | operands read per cycle | B/MAC | accumulators held |
+|---|---|---|---|
+| per-core TCU block (reference, 32 MACs) | 48 B | 1.5 | in registers |
+| 4×4 grid, 16-wide dot products | 256 B | 1.0 | 16 |
+| 8×8 grid, 4-wide dot products | 128 B | 0.5 | 64 |
+| 16×8 grid, 2-wide dot products (TFR FEDP, 1 word) | 96 B | 0.375 | 128 |
+| 16×16 array, output-stationary | 64 B | 0.25 | 256 in the array |
+| 16×16 array, weight-stationary (Virgo / Gemmini; chosen) | 32 B of A, plus 512 B of B per 128-row stream ≈ 36 B | 0.14 | none in the array; 16 partial sums per cycle go to the accumulator SRAM |
+
+The 16×8 grid reuses the tensor unit's TFR dot product, so rounding matches
+the baseline, but reads 2.7× the operand bytes per MAC of the weight-stationary
+array. Its 4-cycle latency means four output sub-tiles must be interleaved, as
+the per-core unit does across M and N steps. The weight-stationary array reads
+the fewest operand bytes but does one accumulator-SRAM read-add-write per 16
+MACs (each output gets one add per 16-deep column pass), against one per
+output per K stage (per 64 MACs) for output-stationary; the energy model
+charges it. Each cell rounds its own add, so the CPU-reference check needs a
+looser tolerance than the TFR path.
+
+### 7.2 Baseline kernel — decided
+
+Phase 2 adds a tuned Hopper-style WGMMA kernel (SS mode, larger K per DXA
+stage with several WGMMAs per barrier, larger tiles within the 32 KB
+per-core limit). The stock test kernels are correctness tests and reach
+4–20% MAC utilization (§8), far below the 60–77% Virgo reports for its tuned
+Hopper-style baseline; comparing against them would overstate the unit's
+advantage. Timebox: about 3 days or 50% MAC utilization at 512³ on 4 cores,
+whichever comes first; the result is reported either way.
+
+### 7.3 Unit parameters — decided
+
+K = 64 per stage, a 64 KB DXA-only operand SRAM, a 32 KB accumulator SRAM, and
+16 KB of shared memory per core in the unit configuration (§3, §4.1).
+
+K = 64 costs little with the weight-stationary array. A stage is 16 blocks of
+B (4 along K × 4 along N), each streaming the tile's 128 rows of A: 2,048 busy
+cycles. The next block's weights preload into each cell's second weight
+register during the current stream, so blocks run back to back. The first
+preload, the fill and drain skew and the SRAM and accumulator latencies
+(about 55 cycles, §3.4) are paid once per `COMPUTE`, under 3% at K = 64, and
+less when commands chain. Accumulator traffic is one read-add-write per 16
+MACs whatever K is.
+
+Short M (decode-shaped GEMMs): a weight preload takes 16 cycles and hides
+only behind at least 16 rows of A, so below that the array is at most M/16
+busy. The same 16 cycles keep two block ops that touch one accumulator row at
+least 16 cycles apart, more than the 3-cycle accumulate, so short M needs no
+accumulator forwarding (an earlier draft said it did for M < 3). The
+accumulator still holds off a conflicting write, as Gemmini's does, and both
+cases get unit tests.
+
+K and the operand SRAM size stay build parameters. Virgo's 128×64×128 tile
+with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
+
+### 7.4 Still open
+
+- Operand memory (raised in [cmu_person_b.md](cmu_person_b.md)): Virgo's
+  array reads the 128 KB shared memory the cores also use; here it reads a
+  64 KB operand SRAM only DXA fills (§4.2 row 4). Vortex shared memory is per
+  core, so the faithful version means a new socket-level shared memory.
+  Recommendation: keep the operand SRAM for the main results and report it
+  as a v3.0 adaptation. To agree with Person B in week 6.
+- Completion by polling `DONE_COUNT` (as proposed and as Virgo does) rather than
+  Vortex's async-barrier pattern.
+- Protecting an operand slot from being overwritten while `COMPUTE` reads it:
+  kernel polling (above) or back-pressure on DXA writes into a busy slot.
+- rtlsim size cap (128³ proposed) with larger sweeps in SimX only.
+- Accumulator offload overlaps Project 14; the contribution here is
+  cluster-level sharing and decode-shaped (skinny) GEMMs.
+- One fused kernel is required (assignment, Method step 4). Virgo used the
+  FlashAttention-3 forward pass (sequence 1024, head dimension 64, one head,
+  batch 1) on its FP32 configuration, against the Ampere-style design only.
+  Here the cores cannot write the operand SRAM (§4.2 row 4), so GEMM-2's P
+  tile would go core → global memory → DXA. Owner: Person B; approach to be
+  decided.
+
+---
+
+## 8. Results
+
+§8.1–8.2 are on `v3.0` (`7fe193695`), configurations of §4, SimX, fp16 in /
+fp32 out; every run matches the CPU reference. §8.3–8.4 are the earlier runs
+on upstream `942e381aa`, kept for their findings.
+
+### 8.1 Stock baselines on v3.0
+
+Cycles (MAC utilization):
+
+| design | 256³ | 512³ | 1K³ | paper |
+|---|---|---|---|---|
+| Volta-style, 8 cores, `sgemm2_tcu` | 1,595,920 (4.1%) | 12,536,484 (4.2%) | 99,963,534 (4.2%) | 25.6 / 30.3 / 30.3% |
+| Hopper-style, 4 cores, `sgemm_tcu_wg_dxa` | 2,807,432 (2.3%) | 22,890,063 (2.3%) | 208,462,638 (2.0%) | 60.5 / 72.8 / 77.0% |
+
+Per thousand MACs at 1K³: Volta-style 649 GPR reads (94 by the tensor unit),
+331 writes (31), 360.9 M kernel instructions; Hopper-style 62 (18), 37 (16),
+33.3 M. Hopper-style shared-memory read footprint at 256³: 8.0 MiB.
+
+Against upstream `942e381aa` (§8.4), v3.0 runs Volta-style 5.5–7.3% faster
+and Hopper-style 4.2–6.4% slower, consistently at every size, while every
+per-MAC register, instruction and memory counter is identical. The
+differences are the timing-model changes in that commit (warp issue order,
+DRAM model), and the findings of §8.4 stand.
+
+### 8.2 Tuned Hopper-style kernel (in progress)
+
+`tests/regression/sgemm_tcu_wg_tuned` (§7.2): one 8-warp CTA per core (4 × 2
+warps, 32 × 32 output tile; with `ISSUE_WIDTH = 1` each warp is its own WGMMA
+group), K = 64 per DXA stage, double-buffered, eight WGMMAs per warp between
+barriers. The host pre-packs A and B into contiguous block-major stage tiles
+(§4.2 row 8), and descriptors advance by constants. Run with
+`p8-runs/tuned.sh <size> [perf class] [-D flags]`.
+
+| version | 256³ | 512³ |
+|---|---|---|
+| stock kernel | 2,807,432 (2.3%) | 22,890,063 (2.3%) |
+| tuned, row-major A | 278,662 (23.5%) | 1,989,968 (26.3%) |
+| tuned, pre-packed A | 265,687 (24.7%) | 1,872,199 (28.0%) |
+| + B-row prefetch (SimX) | 244,296 (26.8%) | 1,799,171 (29.1%) |
+| + CTA swizzle, `GROUP_M = 4` | 262,599 (25.0%) | 1,756,611 (29.8%) |
+
+**Tile-buffer stalls.** The tensor unit stages B in one shared-memory bank
+row (`VX_tcu_bbuf.sv`, modelled the same in SimX's `TcuTbuf`). In this
+configuration (8 banks, fp16, `TCU_FEDP2K`) one row is exactly one B block
+and micro-ops run m inside n, so every second micro-op needs a new row,
+fetched one read at a time with nothing ahead; A is re-read at the start of
+every WGMMA. With single-issue cores there is one tensor block, so nothing
+shares the refill: at 512³ the unit waits 2.2 cycles per micro-op on these
+reads. RS mode (A through registers) is slower (315,010 cycles at 256³).
+
+Decision (2026-11-14): add a B-row prefetch — a second row that loads the
+next block of the same WGMMA while the current one serves — behind
+`VX_CFG_TCU_BPREFETCH_ENABLE` (off = stock). In SimX it is done
+(`sim/simx/tcu/tcu_{unit,tbuf}.*`): the serving slot's reads go ahead of the
+prefetch slot's, and a prefetch is dropped when the next WGMMA starts. It
+removes 55% of the stalls (4.58 M → 2.05 M at 512³) but only 4% of the cycles:
+the stalls were mostly overlapped with the real limit below. RTL not yet
+done. With the switch off, the modified SimX is cycle-identical to the
+original (stock kernel at 128³: 359,158 both; tuned kernel at 256³: 258,642
+with the original and the modified tile-buffer source). The swizzle row uses
+a later kernel build whose code layout alone moves 256³ from 265,687 to
+258,642 cycles at `GROUP_M = 1`, so compare it with that.
+
+**The limit is inside the core, not in memory.** DXA looked like the
+bottleneck at first: it delivers 8.6 B/cycle (32,768 lines at 256³, 277-cycle
+average reads) against the 32 B/cycle four tensor units need at full rate
+(0.125 B/MAC for a 32 × 32 tile), and 8.6 / 32 ≈ 27% matches. The
+experiments rule it out (512³, prefetch on, `GROUP_M = 4`, 1,756,611 cycles):
+
+| change | cycles | MAC util |
+|---|---|---|
+| 32 DXA requests in flight (from 8) | 1,757,285 | 29.8% |
+| 4-bank L2 (from 1) | 1,749,099 | 30.0% |
+| 32 accumulators per warp (32 × 64 tile, 25% fewer operand bytes per micro-op) | 1,626,451 | 32.2% |
+
+A ceiling test (`-DCEILING_TEST`, wrong results by design) loads one stage
+and then runs every stage's WGMMAs from it, with no DXA or barriers in the
+loop: 256³ takes 205,563 cycles with prefetch (31.9%) and 218,803 without
+(30.0%), and the scheduler still finds no ready warp 85% of the time. The
+core hands the tensor unit about one micro-op every three cycles whatever the
+data supply; the tuned kernel is already at that ceiling.
+
+**The cause is the dispatch credit loop.** Issue may have at most
+`DISPATCH_QUEUE_SIZE − 1` = 3 micro-ops per functional unit between issue and
+the unit accepting them (`VX_scoreboard.sv`: credits spent at issue,
+returned on accept; SimX `core.cpp` the same). A WGMMA sends everything to
+the tensor unit, and the loop from issue through operand collection and
+dispatch to the credit coming back is about 9 cycles: 3 / 9 is the one
+micro-op per three cycles measured. More operand collectors do not help
+(4 instead of 2: 218,613 cycles on the ceiling test); a deeper queue does:
+
+| ceiling test, 256³, prefetch on | cycles | MAC util |
+|---|---|---|
+| `DISPATCH_QUEUE_SIZE = 4` (default) | 205,563 | 31.9% |
+| `DISPATCH_QUEUE_SIZE = 8` | 155,082 | 42.3% |
+| `DISPATCH_QUEUE_SIZE = 16` | 148,473 | 44.1% |
+
+The queue and the B prefetch are two limits in series, so each does little
+alone (512³, real kernel, `GROUP_M = 4`):
+
+| configuration | cycles | MAC util |
+|---|---|---|
+| queue 4, no prefetch (`GROUP_M = 1`, earlier kernel build) | 1,872,199 | 28.0% |
+| queue 4, prefetch | 1,756,611 | 29.8% |
+| queue 8, no prefetch | 1,803,764 | 29.1% |
+| queue 8, prefetch | 1,386,014 | 37.8% |
+| queue 8, prefetch, 32 accumulators per warp (32 × 64 tile, 24 KB of shared memory) | **1,291,054** | **40.6%** |
+
+`VX_CFG_DISPATCH_QUEUE_SIZE` is an existing parameter that SimX and RTL both
+use, so the deeper queue needs no code change; it costs dispatch-buffer
+entries for every functional unit, which the area report must include. It is
+a core setting, so it should be the same in every design compared.
+
+### 8.3 Upstream `942e381aa`: initial configuration
+
+These runs predate the paper review: `ISSUE_WIDTH=2` (two 32-MAC blocks per
+core), one L1 per socket, 1 MB L2, 16 KB shared memory per core, sizes up to
+512³. They stand as a record of the stock kernels' behavior; §8.4 supersedes
+them for comparison with the paper.
+
+SimX, fp16 in / fp32 out, stock test kernels (`sgemm_tcu`, `sgemm_tcu_wg_dxa`
+with `WGMMA_NRC=16` and `DXA_DOUBLE_BUFFER`). All runs match the CPU
+reference. MAC utilization is M·N·K ÷ (cycles × 64 × cores).
+
+| kernel | 4 cores, 512³ cycles | MAC util | 2 cores, 512³ cycles | MAC util |
+|---|---|---|---|---|
+| WMMA | 4,922,182 | 10.7% | 5,466,918 | 19.2% |
+| WGMMA-RS + DXA | 11,604,733 | 4.5% | 11,620,152 | 9.0% |
+| WGMMA-SS + DXA | 11,581,380 | 4.5% | 11,577,521 | 9.1% |
+
+Per-MAC traffic is the same at every size and core count (512³, 4 cores
+shown), in warp-wide register accesses and shared-memory requests per
+thousand MACs:
+
+| kernel | GPR reads (tensor) | GPR writes (tensor) | LMEM requests, all | tile-buffer reads | DXA writes |
+|---|---|---|---|---|---|
+| WMMA | 119 (94) | 54 (31) | 0 | 0 | — |
+| WGMMA-RS + DXA | 122 (63) | 67 (31) | 109 | 7 | 70 |
+| WGMMA-SS + DXA | 71 (33) | 49 (31) | 92 | 22 | 70 |
+
+SimX vs. rtlsim on one core (128×128×64): WGMMA-RS +2.8%, WMMA +2.9%, with
+identical retired-instruction counts.
+
+Findings:
+
+1. **The register counters match the micro-op generator exactly.** A tensor
+   micro-op is 32 MACs at NT=8; WMMA reads A, B and C (94 per kMAC = 3 per
+   micro-op), WGMMA-RS reads A and C (2), WGMMA-SS reads only C (1, plus two
+   descriptors per instruction). Every mode writes C once per micro-op. The
+   C read and write that remain in SS mode, 31 + 31 per kMAC, are what an
+   accumulator SRAM removes.
+2. **The test makefiles default WGMMA to RS mode** (`tests/regression/common.mk`
+   adds `-DWGMMA_RS` unless `-DWGMMA_SS` is given). Virgo's Hopper-style
+   baseline is SS. SS halves the tensor unit's register reads (63 → 33 per
+   kMAC) and cuts total register reads by 42% at the same cycle count.
+3. **The stock WGMMA kernel is bound by the DXA engine, not the tensor unit.**
+   Its cycles are the same on 2 and 4 cores. Each thread block is one
+   warpgroup with a 16×16 output tile, and each DXA stage brings in K = 8, so
+   the single DXA engine per socket handles 131,072 small transfers at about
+   88 cycles each — which is the 11.6 M-cycle runtime. The scheduler is idle
+   92% of the time. Hence §7.2.
+4. **The shared-memory counter includes DMA traffic.** `lmem reqs` counts
+   every bank request; in SS mode it equals DXA writes plus tile-buffer
+   reads (70 + 22).
+5. **The stock SS kernel reads ~3× the paper's shared-memory footprint**:
+   11.5 MiB of tile-buffer reads at 256³, against 4 MiB for the paper's
+   Hopper-style design with the same 16×16 accumulator tile.
+6. WMMA scales poorly from 2 to 4 cores (5.5 M → 4.9 M cycles), most likely
+   because all cores in a socket shared one L1 data cache; §8.4 gives each
+   core its own.
+
+### 8.4 Upstream `942e381aa`: corrected baselines
+
+Configurations of §4, stock test kernels (`sgemm2_tcu`; `sgemm_tcu_wg_dxa`
+with `-DWGMMA_SS`, `WGMMA_NRC=16`, `DXA_DOUBLE_BUFFER`), SimX. All runs match
+the CPU reference (`sgemm2_tcu` with a K-scaled tolerance, as in
+`sgemm_tcu_wg`; its fixed 10-ULP check fails above K = 128 on accumulation
+drift alone).
+
+MAC utilization:
+
+| design | 256³ | 512³ | 1K³ | paper (256³ / 512³ / 1K³) |
+|---|---|---|---|---|
+| Volta-style (8 cores) | 3.9% | 3.9% | 3.9% | 25.6 / 30.3 / 30.3% |
+| Hopper-style (4 cores) | 2.4% | 2.4% | 2.1% | 60.5 / 72.8 / 77.0% |
+
+Per thousand MACs at 1K³ (warp-wide register accesses; tensor-unit share in
+parentheses), plus kernel instructions:
+
+| design | GPR reads | GPR writes | kernel instructions |
+|---|---|---|---|
+| Volta-style | 649 (94) | 331 (31) | 360.9 M |
+| Hopper-style | 62 (18) | 37 (16) | 33.3 M |
+
+Shared-memory read footprint at 256³: 8.0 MiB for the Hopper-style kernel,
+against 4 MiB in the paper.
+
+Findings:
+
+1. **Both stock kernels are an order of magnitude below the paper.** Single-issue
+   cores make the Hopper-style kernel's thread block a single warp with an
+   8×16 tile, so each tiny DXA stage feeds even less compute than in §8.3.
+   The tuned kernel (§7.2) is required before any comparison with the unit.
+2. **The instruction structure matches the paper.** The Hopper-style design
+   retires 9.2% of the Volta-style design's kernel instructions; the paper's
+   ratios (Virgo at 0.5% of Volta-style and 8.0% of Hopper-style) put it near
+   6%.
+3. **Register traffic.** The Volta-style kernel reads registers 10× as often as
+   the Hopper-style one, mostly address arithmetic and loads rather than the
+   tensor unit's own 94 per kMAC. The Hopper-style design's remaining tensor
+   register traffic is the C read and write per micro-op (18 + 16 per kMAC at
+   64 MACs per micro-op), which is what the unit's accumulator SRAM removes.
+4. **Small tiles double the shared-memory reads.** An 8×16 output tile reuses
+   each B element 32 times and each A element 16 times, about 6 MiB at 256³
+   before tile-buffer refetches; the paper's 16×16 tile reads 4 MiB.
+
+Raw logs and `summary.csv` are produced by the scripts in `../p8-runs`, next
+to this worktree (`baseline_v2.sh`, `simx_sweep.sh`, `simx_sweep_ss.sh`,
+`parity.sh`, `summarize.py`).

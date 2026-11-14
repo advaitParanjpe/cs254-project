@@ -120,6 +120,9 @@ instr_trace_t* Sequencer::get(instr_trace_t* trace) {
       uop_trace->src_regs[i] = uop_instr->get_src_reg(i);
     }
     uop_trace->wb = (uop_instr->get_dest_reg().type != RegType::None);
+    // Mirrors the end condition in advance().
+    uop_trace->macro_last = (state_.uop_index + 1 >= state_.uop_count)
+                         || (state_.uop_index + 1 >= 255);
 
     state_.current_uop = uop_trace;
     return uop_trace;

@@ -802,6 +802,18 @@ VX_CSR_MPM_TCU_TBUF_CACHE_HITS= 0xB04  # B tile reuse hits from tile buffer cach
 VX_CSR_MPM_TCU_TBUF_CACHE_HITS_H = 0xB84
 VX_CSR_MPM_TCU_LMEM_READS     = 0xB05  # tile buffer local memory reads
 VX_CSR_MPM_TCU_LMEM_READS_H   = 0xB85
+# Register-file traffic in warp-wide register accesses (one GPR bank row per
+# access at SIMD_WIDTH == NUM_THREADS). Modeled in SimX only; RTL reads 0.
+VX_CSR_MPM_TCU_GPR_READS      = 0xB06  # GPR reads by TCU uops
+VX_CSR_MPM_TCU_GPR_READS_H    = 0xB86
+VX_CSR_MPM_TCU_GPR_WRITES     = 0xB07  # GPR writes by TCU uops
+VX_CSR_MPM_TCU_GPR_WRITES_H   = 0xB87
+VX_CSR_MPM_GPR_READS          = 0xB08  # GPR reads, all instructions
+VX_CSR_MPM_GPR_READS_H        = 0xB88
+VX_CSR_MPM_GPR_WRITES         = 0xB09  # GPR writes, all instructions
+VX_CSR_MPM_GPR_WRITES_H       = 0xB89
+VX_CSR_MPM_KERNEL_INSTRS      = 0xB0A  # retired instructions, each macro-op counted once (SimX only)
+VX_CSR_MPM_KERNEL_INSTRS_H    = 0xB8A
 
 [csr_mpm_tex]
 # PERF: texture unit (per-core; summed across blocks)

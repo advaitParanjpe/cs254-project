@@ -9,6 +9,12 @@ tests:
     via: script
     run: "bash ci/test_cmu_cmd.sh"
     touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_cmd, ci/test_cmu_cmd.sh, VX_types.toml, VX_config.toml]
+  # CMU processing element (Person A): HardFloat RTL cell vs the SimX model and an
+  # fmaf reference, bit-exact, plus Gemmini WS weight/propagate timing.
+  - id: hw-cmu-pe
+    via: script
+    run: "make -C hw/unittest/cmu_pe run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_pe]
   - id: sw
     via: script
     run: "make -C tests/unittest run"

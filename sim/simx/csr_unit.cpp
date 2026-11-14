@@ -245,6 +245,11 @@ Word CsrUnit::get_csr(uint32_t addr, uint32_t wid, uint32_t tid) {
         CSR_READ_64(VX_CSR_MPM_TCU_TBUF_STALLS,     tcu_perf.tbuf_stalls);
         CSR_READ_64(VX_CSR_MPM_TCU_TBUF_CACHE_HITS, tcu_perf.tbuf_cache_hits);
         CSR_READ_64(VX_CSR_MPM_TCU_LMEM_READS,    tcu_perf.lmem_reads);
+        CSR_READ_64(VX_CSR_MPM_TCU_GPR_READS,     core_perf.tcu_gpr_reads);
+        CSR_READ_64(VX_CSR_MPM_TCU_GPR_WRITES,    core_perf.tcu_gpr_writes);
+        CSR_READ_64(VX_CSR_MPM_GPR_READS,         core_perf.gpr_reads);
+        CSR_READ_64(VX_CSR_MPM_GPR_WRITES,        core_perf.gpr_writes);
+        CSR_READ_64(VX_CSR_MPM_KERNEL_INSTRS,     core_perf.kernel_instrs);
         }
       } break;
     #endif

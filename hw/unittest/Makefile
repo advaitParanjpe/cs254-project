@@ -1,5 +1,6 @@
 all:
 	$(MAKE) -C cmu_cmd
+	$(MAKE) -C cmu_pe
 	$(MAKE) -C generic_queue
 	$(MAKE) -C mem_scheduler
 	$(MAKE) -C cache
@@ -32,6 +33,7 @@ all:
 
 run:
 	$(MAKE) -C cmu_cmd run
+	$(MAKE) -C cmu_pe run
 	$(MAKE) -C generic_queue run
 	$(MAKE) -C mem_scheduler run
 	$(MAKE) -C cache run
@@ -130,6 +132,7 @@ run-tcu-dsp:
 
 clean:
 	$(MAKE) -C cmu_cmd clean
+	$(MAKE) -C cmu_pe clean
 	$(MAKE) -C generic_queue clean
 	$(MAKE) -C mem_scheduler clean
 	$(MAKE) -C cache clean

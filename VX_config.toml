@@ -19,6 +19,18 @@ VX_CFG_L3_ENABLE = false
 
 [cmu]
 VX_CFG_CMU_NUM_CLIENTS = "expr: $VX_CFG_NUM_CORES"
+# Datapath (Person A; draft for joint review, docs/proposals/cmu_design.md 3.4).
+# Defaults follow Virgo's WithRadianceGemmini wherever it sets a value.
+VX_CFG_CMU_DIM = 16                 # DIM x DIM weight-stationary array (meshRows/Columns)
+VX_CFG_CMU_TILE_M = 128             # C tile rows per COMPUTE
+VX_CFG_CMU_TILE_N = 64              # C tile columns per COMPUTE
+VX_CFG_CMU_TILE_K = 64              # K per operand stage (Virgo: 128)
+VX_CFG_CMU_SPAD_SIZE = 65536        # operand SRAM bytes, two stages of A and B
+VX_CFG_CMU_SPAD_BANKS = 4           # A and B of each stage in their own bank
+VX_CFG_CMU_ACC_SIZE = 32768         # accumulator SRAM bytes, one fp32 C tile
+VX_CFG_CMU_SPAD_READ_DELAY = 4      # spad_read_delay
+VX_CFG_CMU_ACC_LATENCY = 3          # acc_latency
+VX_CFG_CMU_MESH_OUTPUT_DELAY = 1    # mesh_output_delay
 
 [isa]
 
@@ -304,6 +316,10 @@ VX_CFG_TCU_SPARSE_ENABLE = false
 VX_CFG_TCU_DSM_ENABLE = false
 VX_CFG_TCU_WGMMA_ENABLE = false
 VX_CFG_TCU_FEDP2K = false
+# CS254A Project 8 (Person A): second B tile-buffer row; while a WGMMA uses one
+# block-major B row, the next row of the same WGMMA is fetched into the other.
+# Off = stock v3.0 tile buffer.
+VX_CFG_TCU_BPREFETCH_ENABLE = false
 
 [dxa]
 # Cluster-level DXA engine count, decoupled from cores/socket size.

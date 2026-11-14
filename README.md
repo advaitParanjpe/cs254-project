@@ -1,3 +1,19 @@
+# CS254A Project 8: Cluster Matrix Unit
+
+Course project based on **Vortex v3.0**, following the
+[Virgo paper](https://arxiv.org/abs/2408.12073) and its
+[reference implementation](https://github.com/ucb-bar/virgo).
+
+**Start here:** [project setup and collaboration](PROJECT.md) ·
+[design draft and Person B work](docs/proposals/cmu_person_b.md).
+
+Current code is a standalone command-front-end prototype with matching RTL and
+C++ unit tests. GPU/SimX integration, the matrix datapath, and performance
+evaluation are still pending. Its draft command ABI must be revised to follow
+Virgo before integration. The original Vortex documentation follows below.
+
+---
+
 <p align="center">
   <img src="docs/assets/img/vortex_framework_stack.svg" alt="Vortex framework stack" width="100%">
 </p>

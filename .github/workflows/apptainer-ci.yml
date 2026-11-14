@@ -5,16 +5,9 @@ name: Apptainer CI
 # environment validation, not functional coverage) and minimal (a pytest smoke,
 # not the full matrix). See docs/designs/continuous_integration.md §4.3.
 #
-# Weekly, OFFSET from ci.yml's Monday so a failure is attributable to the
-# container rather than the code; also on container-definition changes.
+# Manual in the course repository; requires the complete Vortex environment.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 6 * * 3'        # Wednesdays 06:00 UTC
-  push:
-    paths: [miscs/apptainer/**, ci/install_dependencies.sh, VERSION]
-  pull_request:
-    paths: [miscs/apptainer/**]
 
 env:
   CCACHE_DISABLE: 1

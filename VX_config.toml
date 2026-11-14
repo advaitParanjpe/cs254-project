@@ -17,6 +17,9 @@ VX_CFG_L2_ENABLE = false
 VX_CFG_L3_ENABLE = false
 
 
+[cmu]
+VX_CFG_CMU_NUM_CLIENTS = "expr: $VX_CFG_NUM_CORES"
+
 [isa]
 
 VX_CFG_VM_ENABLE = false

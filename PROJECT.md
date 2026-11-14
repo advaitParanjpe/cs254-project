@@ -59,9 +59,11 @@ configuration, or adding build directories. Logs are in `build/cmu-results/`.
 The existing local test compared 241,278 cycles across the four client counts
 with exact RTL/C++ agreement. This verifies the command block only.
 
-The inherited full Vortex GitHub workflows are manual in this course repo.
-They require the upstream toolchains and, for FPGA synthesis, a dedicated
-runner. Automatic full-suite and nightly runs have not been enabled.
+GitHub Actions workflows are not installed in this course repo. The inherited
+workflow definitions remain in Vortex's upstream history; uploading active
+workflow files requires additional GitHub permissions. Run the unit tests
+locally using the commands above. Full-system CI will also need the upstream
+toolchains and, for FPGA synthesis, a dedicated runner.
 
 ## Next work
 

@@ -1410,7 +1410,14 @@ package VX_gpu_pkg;
     // (Sparse metadata does not fetch from LMEM — it preloads into the
     // VX_tcu_sp_meta SRAM via TCU_LD ahead of the MMA dispatch.)
     localparam TCU_LMEM_ATTR_W = 1;
-    localparam TCU_LMEM_BLK_TAG_W = UUID_WIDTH + 1;
+    // Tag value: with the B-row prefetch the bbuf tags each read with its
+    // destination (0 = demand slot, k+1 = prefetch ring row k).
+`ifdef VX_CFG_TCU_BPREFETCH_ENABLE
+    localparam TCU_LMEM_TAG_VALUE_W = `CLOG2(`VX_CFG_TCU_BPREFETCH_DEPTH + 2);
+`else
+    localparam TCU_LMEM_TAG_VALUE_W = 1;
+`endif
+    localparam TCU_LMEM_BLK_TAG_W = UUID_WIDTH + TCU_LMEM_TAG_VALUE_W;
     localparam TCU_LMEM_NUM_MASTERS = `VX_CFG_NUM_TCU_BLOCKS + 1;
     localparam TCU_LMEM_TAG_W = TCU_LMEM_BLK_TAG_W + `ARB_SEL_BITS(TCU_LMEM_NUM_MASTERS, 1);
 

@@ -27,9 +27,9 @@ constexpr uint64_t kLineMask = ~uint64_t(VX_CFG_MEM_BLOCK_SIZE - 1);
 // Q+1 buffers share one LMEM port. Buffer IDs, in priority order:
 //   0 .. VX_CFG_NUM_TCU_BLOCKS-1   → abuf[b]
 //   VX_CFG_NUM_TCU_BLOCKS          → bbuf
-// Two B slots: slot 1 is only filled with VX_CFG_TCU_BPREFETCH_ENABLE, where
-// the TcuUnit fetches the next B row into whichever slot is not serving.
-constexpr uint32_t kNumBSlots  = 2;
+// B slots: one serving uops plus VX_CFG_TCU_BPREFETCH_DEPTH prefetch slots,
+// which are only filled with VX_CFG_TCU_BPREFETCH_ENABLE.
+constexpr uint32_t kNumBSlots  = 1 + VX_CFG_TCU_BPREFETCH_DEPTH;
 constexpr uint32_t kNumBuffers = VX_CFG_NUM_TCU_BLOCKS + kNumBSlots;
 constexpr uint32_t kAOffset    = 0;
 constexpr uint32_t kBOffset    = VX_CFG_NUM_TCU_BLOCKS;
@@ -98,10 +98,16 @@ public:
     for (auto& b : bufs_) {
       b.reset();
     }
-    b_serving_ = 0;
+    for (uint32_t i = 0; i < kNumBSlots; ++i) {
+      b_order_.at(i) = i;
+    }
   }
 
-  void set_b_serving(uint32_t slot) { b_serving_ = slot; }
+  void set_b_order(const uint32_t* order, uint32_t n) {
+    for (uint32_t i = 0; i < n && i < kNumBSlots; ++i) {
+      b_order_.at(i) = order[i];
+    }
+  }
 
   Buffer& buf(uint32_t source) {
     return bufs_.at(source);
@@ -149,14 +155,13 @@ public:
 
     // An abuf issues its next read in the cycle its previous one returns;
     // the bbuf issues it the cycle after.
-    // Fixed priority: A buffers, then the serving B slot, then the other
-    // (prefetch) B slot.
+    // Fixed priority: A buffers, then the serving B slot, then the prefetch
+    // B slots, nearest row first.
     uint64_t cycle = SimPlatform::instance().cycles();
     for (uint32_t i = 0; i < kNumBuffers; ++i) {
       uint32_t s = i;
       if (i >= kBOffset) {
-        uint32_t rank = i - kBOffset;   // 0: serving, 1: prefetch
-        s = kBOffset + (rank == 0 ? b_serving_ : (kNumBSlots - 1 - b_serving_));
+        s = kBOffset + b_order_.at(i - kBOffset);
       }
       auto& b = bufs_.at(s);
       if (b.pending_.empty() || !b.inflight_.empty()) {
@@ -212,7 +217,7 @@ private:
 
   TcuTbuf* simobject_;
   std::array<Buffer, kNumBuffers> bufs_;
-  uint32_t b_serving_ = 0;
+  std::array<uint32_t, kNumBSlots> b_order_{};
 };
 
 TcuTbuf::TcuTbuf(const SimContext& ctx, const char* name)
@@ -236,7 +241,7 @@ void TcuTbuf::fill_b(std::vector<LmemRead> reads, uint32_t slot) {
 
 bool TcuTbuf::filling_a(uint32_t b) const { return impl_->buf(kAOffset + b).filling(); }
 bool TcuTbuf::filling_b(uint32_t slot) const { return impl_->buf(kBOffset + slot).filling(); }
-void TcuTbuf::set_b_serving(uint32_t slot)   { impl_->set_b_serving(slot); }
+void TcuTbuf::set_b_order(const uint32_t* order, uint32_t n) { impl_->set_b_order(order, n); }
 
 std::shared_ptr<mem_block_t> TcuTbuf::read_a(uint32_t b, uint64_t line_addr) const {
   return impl_->buf(kAOffset + b).read(line_addr);

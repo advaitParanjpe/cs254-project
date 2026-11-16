@@ -7,6 +7,10 @@ Course project based on **Vortex v3.0**, following the
 **Start here:** [project setup and collaboration](PROJECT.md) ·
 [design draft and Person B work](docs/proposals/cmu_person_b.md).
 
+**Person A (branch `person-a/array`):** design and results in
+[docs/proposals/cmu_design.md](docs/proposals/cmu_design.md); instructions to
+reproduce the progress report in [ci/p8/README.md](ci/p8/README.md).
+
 Current code is a standalone command-front-end prototype with matching RTL and
 C++ unit tests. GPU/SimX integration, the matrix datapath, and performance
 evaluation are still pending. Its draft command ABI must be revised to follow

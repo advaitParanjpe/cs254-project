@@ -61,8 +61,9 @@ public:
   bool filling_a(uint32_t b) const;
   bool filling_b(uint32_t slot = 0) const;
 
-  // The B slot serving uops; its reads go ahead of the other (prefetch) slot.
-  void set_b_serving(uint32_t slot);
+  // Read priority among the B slots: order[0] is the slot serving uops, then
+  // the prefetch slots nearest first. `n` entries.
+  void set_b_order(const uint32_t* order, uint32_t n);
 
   std::shared_ptr<mem_block_t> read_a(uint32_t b, uint64_t line_addr) const;
   std::shared_ptr<mem_block_t> read_b(uint64_t line_addr) const;

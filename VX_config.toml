@@ -320,6 +320,8 @@ VX_CFG_TCU_FEDP2K = false
 # block-major B row, the next row of the same WGMMA is fetched into the other.
 # Off = stock v3.0 tile buffer.
 VX_CFG_TCU_BPREFETCH_ENABLE = false
+# B rows fetched ahead when the prefetch is on (1 or 2; RTL supports 1 so far).
+VX_CFG_TCU_BPREFETCH_DEPTH = 1
 
 [dxa]
 # Cluster-level DXA engine count, decoupled from cores/socket size.

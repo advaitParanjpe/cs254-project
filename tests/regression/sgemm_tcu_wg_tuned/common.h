@@ -26,7 +26,7 @@
 #define WN 2    // warps per CTA along N (16 columns each)
 #endif
 #ifndef GROUP_M
-#define GROUP_M 4  // CTA swizzle group (row tiles per column sweep); 1 = off
+#define GROUP_M 8  // CTA swizzle group (row tiles per column sweep); 1 = off
 #endif
 
 typedef struct {

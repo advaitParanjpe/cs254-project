@@ -281,12 +281,14 @@ for the C writer.
 
 All designs: 1 cluster, NT=8, NW=8, `ISSUE_WIDTH=1` (single-issue, one ALU and
 one FPU block per core), one 16 KB L1I and L1D per core
-(`NUM_ICACHES`/`NUM_DCACHES` = cores per socket), 512 KB L2, fp16 in / fp32 out.
+(`NUM_ICACHES`/`NUM_DCACHES` = cores per socket), 512 KB L2, fp16 in / fp32 out,
+`DISPATCH_QUEUE_SIZE=8` (agreed with Person B; the default 4 caps the
+Hopper-style tensor unit near 30%, §8.2).
 
 | design | cores | tensor hardware | MACs | shared memory | Vortex settings |
 |---|---|---|---|---|---|
 | Volta-style | 8 | 1 WMMA block per core | 8 × 32 = 256 | 16 KB per core | `NUM_CORES=8 SOCKET_SIZE=4 LMEM_LOG_SIZE=14`, `sgemm2_tcu` |
-| Hopper-style | 4 | 1 WGMMA block per core with the 2·TC_K dot product | 4 × 64 = 256 | 32 KB per core | `NUM_CORES=4 SOCKET_SIZE=4 LMEM_LOG_SIZE=15 TCU_FEDP2K`, DXA, `sgemm_tcu_wg_dxa -DWGMMA_SS` |
+| Hopper-style | 4 | 1 WGMMA block per core with the 2·TC_K dot product | 4 × 64 = 256 | 32 KB per core | `NUM_CORES=4 SOCKET_SIZE=4 LMEM_LOG_SIZE=15 TCU_FEDP2K TCU_BPREFETCH_ENABLE TCU_BPREFETCH_DEPTH=2`, DXA, `sgemm_tcu_wg_tuned -DWGMMA_SS -DWGMMA_NRC=32` (§8.2) |
 | Cluster unit | 4 | per-core TCU off; one unit per socket | 256 | 16 KB per core | `NUM_CORES=4 SOCKET_SIZE=4 LMEM_LOG_SIZE=14`, DXA |
 
 Tensor:SIMT ratios match the paper: 32:8 = 4:1 for Volta-style and 64:8 = 8:1
@@ -413,6 +415,12 @@ Hopper-style baseline; comparing against them would overstate the unit's
 advantage. Timebox: about 3 days or 50% MAC utilization at 512³ on 4 cores,
 whichever comes first; the result is reported either way.
 
+Outcome (2026-11-14): 46.4% at 512³ and 49.3% at 1K³, with two baseline
+hardware changes the kernel alone could not avoid: dispatch queue 8 for every
+design and a 2-row B prefetch in the tensor unit's tile buffer (§8.2). The
+rest of the gap to the paper is a per-WGMMA start-up through the tensor unit's
+single shared-memory port; the baseline is frozen there.
+
 ### 7.3 Unit parameters — decided
 
 K = 64 per stage, a 64 KB DXA-only operand SRAM, a 32 KB accumulator SRAM, and
@@ -468,6 +476,23 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
 fp32 out; every run matches the CPU reference. §8.3–8.4 are the earlier runs
 on upstream `942e381aa`, kept for their findings.
 
+**Final baselines for the comparison** (frozen hardware of §4: dispatch
+queue 8 in every core; Hopper-style adds the 2-row B prefetch). Cycles (MAC
+utilization), `p8-runs/final_baselines.sh`, logs in `p8-runs/logs/v30final`:
+
+| design | 256³ | 512³ | 1K³ | paper |
+|---|---|---|---|---|
+| Volta-style, stock `sgemm2_tcu` | 1,259,942 (5.2%) | 10,036,388 (5.2%) | 85,067,610 (4.9%) | 25.6 / 30.3 / 30.3% |
+| Hopper-style, `sgemm_tcu_wg_tuned` | 183,222 (35.8%) | 1,131,106 (46.4%) | 8,502,836 (49.3%) | 60.5 / 72.8 / 77.0% |
+
+Per thousand MACs at 1K³ (warp-wide register accesses, tensor-unit share in
+parentheses): Hopper-style 21 GPR reads (17), 18 writes (16), 3.96 M kernel
+instructions; Volta-style 649 (94), 331 (31), 360.9 M. Hopper-style
+shared-memory read footprint at 256³: 5.0 MiB (stock kernel 8.0 MiB, paper
+4 MiB). Queue 8 alone speeds the stock Volta-style kernel up by 15–21%; that
+kernel stays untuned, since the comparison that matters is Hopper-style
+against the unit.
+
 ### 8.1 Stock baselines on v3.0
 
 Cycles (MAC utilization):
@@ -487,7 +512,7 @@ per-MAC register, instruction and memory counter is identical. The
 differences are the timing-model changes in that commit (warp issue order,
 DRAM model), and the findings of §8.4 stand.
 
-### 8.2 Tuned Hopper-style kernel (in progress)
+### 8.2 Tuned Hopper-style baseline
 
 `tests/regression/sgemm_tcu_wg_tuned` (§7.2): one 8-warp CTA per core (4 × 2
 warps, 32 × 32 output tile; with `ISSUE_WIDTH = 1` each warp is its own WGMMA
@@ -519,8 +544,8 @@ next block of the same WGMMA while the current one serves — behind
 (`sim/simx/tcu/tcu_{unit,tbuf}.*`): the serving slot's reads go ahead of the
 prefetch slot's, and a prefetch is dropped when the next WGMMA starts. It
 removes 55% of the stalls (4.58 M → 2.05 M at 512³) but only 4% of the cycles:
-the stalls were mostly overlapped with the real limit below. RTL not yet
-done. With the switch off, the modified SimX is cycle-identical to the
+the stalls were mostly overlapped with the real limit below (RTL port and
+parity at the end of this section). With the switch off, the modified SimX is cycle-identical to the
 original (stock kernel at 128³: 359,158 both; tuned kernel at 256³: 258,642
 with the original and the modified tile-buffer source). The swizzle row uses
 a later kernel build whose code layout alone moves 256³ from 265,687 to
@@ -569,7 +594,67 @@ alone (512³, real kernel, `GROUP_M = 4`):
 | queue 4, prefetch | 1,756,611 | 29.8% |
 | queue 8, no prefetch | 1,803,764 | 29.1% |
 | queue 8, prefetch | 1,386,014 | 37.8% |
-| queue 8, prefetch, 32 accumulators per warp (32 × 64 tile, 24 KB of shared memory) | **1,291,054** | **40.6%** |
+| queue 8, prefetch, 32 accumulators per warp (32 × 64 tile, 24 KB of shared memory) | 1,291,054 | 40.6% |
+| same, `GROUP_M = 1` | 1,407,419 | 37.2% |
+| same, `GROUP_M = 8` | **1,184,074** | **44.3%** |
+| same, `GROUP_M = 16` | 1,234,138 | 42.5% |
+| same, `GROUP_M = 4`, queue 16 | 1,290,932 | 40.6% |
+
+At 1K³ with queue 8, prefetch and the 32 × 64 tile: 8,770,278 cycles (47.8%)
+with `GROUP_M = 8`, 8,745,817 (48.0%) with 16. `GROUP_M = 8` is the kernel
+default. Queue 16 gains nothing over 8. With the core no longer the limit,
+L2 locality matters again, hence the swizzle's effect. The no-DXA ceiling
+test with this tile reaches 48.2% at 256³.
+
+**Prefetch depth.** `VX_CFG_TCU_BPREFETCH_DEPTH` sets how many rows run
+ahead. Each row serves two micro-ops (about 2 cycles) and a read takes about
+3, so one row ahead still stalls:
+
+| 32 × 64 tile, queue 8, `GROUP_M = 8` | 512³ | 1K³ |
+|---|---|---|
+| depth 1 | 1,184,074 (44.3%) | 8,770,278 (47.8%) |
+| depth 2 | **1,131,106 (46.3%)** | **8,502,836 (49.3%)** |
+
+Letting an A stripe's reads overlap (tried in SimX) changes nothing: the
+tile buffer issues one shared-memory read per cycle whatever the buffer, and
+a single LMEM DMA port reads one 32-byte bank row per access. What remains is
+a start-up of about 10 cycles per 32-micro-op WGMMA: its first micro-op only
+reaches the tensor unit after the previous WGMMA's last one (issue keeps a
+WGMMA's micro-ops together), then needs 4 A reads and 1 B read through that
+port. Removing it would take a second LMEM port for the tensor unit or a
+look-ahead into the queued next WGMMA.
+
+**Decision (2026-11-14): the baseline hardware is frozen** at dispatch queue
+8 (agreed with Person B, for every design) and a depth-2 B-row prefetch; no
+second port or look-ahead.
+
+**RTL prefetch.** `VX_tcu_bbuf.sv` implements the same design behind the
+same switches. A ring of depth + 1 bank-rows holds the row serving the uops
+(once the WGMMA has moved past slot A's demand fetch) and the next rows of
+the same WGMMA. When a uop wants the first prefetched row the serving
+pointer advances to it, even while its read is in flight, and the row left
+behind is refilled with the next row ahead. Reads go one per cycle: demand
+first, then the ring from the serving row outward. Each read carries its
+ring row in the LMEM tag (tag value k + 1; `TCU_LMEM_TAG_VALUE_W` grows from 1
+to 2 bits with the prefetch on). A new WGMMA drops the prefetched rows; a
+row whose read is still in flight is reused only after the response returns
+and is discarded. Sparse and K-major B keep the original slot path. Lint is
+clean with the prefetch off and at depths 1 and 2.
+
+An earlier RTL version promoted a prefetched row only after its data
+arrived, so it fetched one row at a time and ran 11.5% slower than SimX; the
+SimX/RTL traces (`p8-runs/dbg_parity.sh`) showed SimX overlapping two reads
+instead, which the ring now does in both. SimX vs. rtlsim on one core
+(Hopper-style per-core settings, queue 8, 32 × 64 tile, 64 × 128 × 128,
+`p8-runs/tuned_parity.sh`), all runs correct:
+
+| | SimX cycles | rtlsim cycles | gap |
+|---|---|---|---|
+| prefetch off | 57,236 | 60,227 | −5.0% |
+| depth 1 | 41,158 | 43,026 | −4.3% |
+| depth 2 | 39,558 | 40,734 | −2.9% |
+
+The prefetch removes 30.9% of the cycles in SimX and 32.4% in RTL at depth 2.
 
 `VX_CFG_DISPATCH_QUEUE_SIZE` is an existing parameter that SimX and RTL both
 use, so the deeper queue needs no code change; it costs dispatch-buffer

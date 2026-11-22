@@ -11,10 +11,12 @@ Course project based on **Vortex v3.0**, following the
 [docs/proposals/cmu_design.md](docs/proposals/cmu_design.md); instructions to
 reproduce the progress report in [ci/p8/README.md](ci/p8/README.md).
 
-Current code is a standalone command-front-end prototype with matching RTL and
-C++ unit tests. GPU/SimX integration, the matrix datapath, and performance
-evaluation are still pending. Its draft command ABI must be revised to follow
-Virgo before integration. The original Vortex documentation follows below.
+**Person B (branch `person-b/cmu-command`):** a command-front-end prototype, an
+array-facing sequencer and a protected DXA operand-write boundary, with matching
+RTL/C++ unit tests. See the [sequencer and boundary contract](docs/proposals/cmu_sequencer.md).
+
+GPU/SimX integration and performance evaluation remain pending. The original
+Vortex documentation follows below.
 
 ---
 

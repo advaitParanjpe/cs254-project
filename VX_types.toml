@@ -25,6 +25,7 @@ VX_CMU_OK = 0
 VX_CMU_ERR_ACCESS = 1
 VX_CMU_ERR_OPCODE = 2
 VX_CMU_ERR_BUSY = 3
+VX_CMU_ERR_ARGUMENT = 4
 
 # Device-identity constants: read-only mvendorid/marchid/mimpid CSR contents.
 [isa]

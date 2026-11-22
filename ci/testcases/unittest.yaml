@@ -5,6 +5,14 @@ defaults:
   xlen: [32, 64]
   tier: smoke
 tests:
+  - id: hw-cmu-operand-ingress
+    via: script
+    run: "bash ci/test_cmu_operand_ingress.sh"
+    touches: [hw/rtl/cmu, hw/rtl/dxa, hw/rtl/libs, sim/simx/cmu, hw/unittest/cmu_operand_ingress, ci/test_cmu_operand_ingress.sh, VX_config.toml]
+  - id: hw-cmu-sequencer
+    via: script
+    run: "bash ci/test_cmu_sequencer.sh"
+    touches: [hw/rtl/cmu, hw/rtl/libs, sim/simx/cmu, hw/unittest/cmu_sequencer, ci/test_cmu_sequencer.sh, VX_types.toml, VX_config.toml]
   - id: hw-cmu-cmd
     via: script
     run: "bash ci/test_cmu_cmd.sh"

@@ -19,6 +19,7 @@ VX_CFG_L3_ENABLE = false
 
 [cmu]
 VX_CFG_CMU_NUM_CLIENTS = "expr: $VX_CFG_NUM_CORES"
+VX_CFG_CMU_SEQ_QUEUE_DEPTH = 4      # sequencer command queue (Person B)
 # Datapath (Person A; draft for joint review, docs/proposals/cmu_design.md 3.4).
 # Defaults follow Virgo's WithRadianceGemmini wherever it sets a value.
 VX_CFG_CMU_DIM = 16                 # DIM x DIM weight-stationary array (meshRows/Columns)

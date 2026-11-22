@@ -1,7 +1,10 @@
 # Project 8: Person B kickoff and command interface draft
 
-Status: working command-front-end prototype; shared design decisions are still
-drafts. This is not a completed cluster matrix unit or a reproduced Virgo result.
+Status: command-front-end prototype plus an array-facing sequencer and DXA
+operand boundary. The [current implementation contract](cmu_sequencer.md)
+aligns with Person A's §3.4 as of 2026-11-14. This document retains the original
+ABI-1 command-front-end contract; it is not yet connected to the new sequencer.
+This is not a completed cluster matrix unit or a reproduced Virgo result.
 
 ## Updated direction: follow Virgo closely
 
@@ -27,7 +30,8 @@ Pin the reference artifact/submodule revisions and inspect the full path before
 adopting cycle counts. Current `main` source is not proof of the exact evaluated
 artifact revision.
 
-Before extending the prototype:
+The following alignment constraints motivated the next component (see the
+[implemented sequencer/ingress adaptation](cmu_sequencer.md)):
 
 1. Derive the command ABI from the [reference MMIO wrapper](https://github.com/ucb-bar/virgo/blob/main/src/main/scala/radiance/tile/GemminiTile.scala)
    and matching kernels. The wrapper has command, RS1/RS2 argument, busy and
@@ -44,10 +48,10 @@ Before extending the prototype:
    match four paper-baseline cores. Keep the 2-core study as a separate controlled
    experiment with an explicit equal-MAC policy.
 
-These are design-direction changes only. The RTL/model and their previous test
-results still describe the original standalone prototype. The next handoff from
-A should identify the reference-derived array/SRAM ports and actual timing,
-rather than select fresh dimensions without a reference.
+Person A has now supplied the array/SRAM contract in `cmu_design.md` §3.4.
+The new sequencer uses its block operations and event-driven completion;
+its ingress protects the two DXA-filled operand slots. The original command
+front end below still uses ABI 1 and needs a queued adapter before integration.
 
 ## Starting point
 
@@ -72,8 +76,8 @@ rather than select fresh dimensions without a reference.
 
 Keep PE, array, SRAM and C-writer implementation with A. Shared configuration
 changes belong in `VX_config.toml` and `VX_types.toml`; generated C++/RTL headers
-must not be edited. The small CMU additions in those TOMLs are drafts for joint
-review. No array dimension or numerical format has been fixed by this prototype.
+must not be edited. The CMU additions are for joint review. ABI 1 itself is
+format-agnostic; the new sequencer follows A's 16×16 FP16/FP32 datapath geometry.
 
 ## What exists now
 
@@ -85,10 +89,11 @@ review. No array dimension or numerical format has been fixed by this prototype.
 - `ci/test_cmu_cmd.sh`: tests 1, 2, 3 and 4 clients from a configured build tree.
 - A host unit-test catalog entry executes the sweep. Full CI has not been run.
 
-There is no MMIO address decoder, core interconnect adapter, sequencer, memory
-transfer, arithmetic, or full-system GEMM result yet. LOAD/COMPUTE/STORE commands
-are transported, not executed. Numerical and address-range validation belongs
-to the future sequencer. Passing this test does not establish system cycle parity.
+The [new sequencer and operand ingress](cmu_sequencer.md) add block expansion,
+argument checks, tagged completion, landed tracking and write protection, with
+separate tests. They are not connected to ABI 1. There is still no socket MMIO
+adapter, production CMU DXA route or full-system GEMM on this branch. Passing
+these tests does not establish system cycle parity.
 
 ## Command-block contract: draft ABI 1
 
@@ -177,11 +182,11 @@ current serialized transport to claim final architectural performance.
 
 | Decision | Current reference / remaining choice | Evidence needed before settling it |
 |---|---|---|
-| Array implementation | Virgo's modified Gemmini; any rewrite is an adaptation | A's porting plan and verified reference revision |
+| Array implementation | A's weight-stationary SystemVerilog array, a Virgo adaptation | `asplos-ae` reference; A owns arithmetic validation |
 | Numeric format | Reference FP16 inputs / FP32 accumulation | Match arithmetic and rounding against the selected v3.0 baseline |
 | Sharing scope | One CMU per socket; one socket per physical cluster in first experiments | Set cores and socket size consistently for 2/4-core runs; distinguish physical clusters from CTA clusters |
 | Array dimensions / MAC count | 16×16 FP16 reference | Verify the exact TCU lane/block/format configuration matches 256 MACs for the reference comparison |
-| SRAM sizes/layout | 128 KB shared, 32 KB accumulator reference | Derive ports, banking, layout and latencies from the pinned implementation |
+| SRAM sizes/layout | A's 64-KB DXA-only operand SRAM and 32-KB accumulator | Document divergence from Virgo's 128-KB core-accessible shared memory |
 | Backend interface | Reference-derived MMIO and command semantics | Replace or adapt the prototype ABI explicitly |
 | DMA/compute overlap | Required for faithful performance reproduction | Independent progress, buffer ownership and hazard tests |
 | Fused workload | Keep one fused kernel in required scope | Assignment lists it; proposal omits it. Only remove after instructor clarification. |
@@ -191,18 +196,18 @@ the new design wins. Record unfavorable or inconclusive results as well.
 
 ## Immediate next implementation steps
 
-1. Review the updated Virgo alignment above with A; derive the datapath/SRAM
-   timing contract and command ABI from the pinned reference implementation.
-2. Complete a v3.0-compatible isolated toolchain and dependencies, then build
-   unmodified SimX/rtlsim smoke tests and the selected WGMMA baseline.
-3. Add a `SimObject` wrapper using **only SimChannel ports** and explicit buffer
-   capacities/latencies. Test its handshake timing against this edge model and RTL.
-4. Add the sequencer with a fake SRAM/array backend. Check delayed responses,
-   ownership, bounds, reset, load completion, and accumulator hazards.
-5. Add the DXA operand-SRAM destination and agreed C-writeback boundary. Move
-   through actual ports, never direct global-memory access from the SimX unit.
-6. Add socket/MMIO integration, result visibility, safe submission/retry and one
-   numerical GEMM test before large sweeps. Add full-system parity tests here.
+Sequencing and the DXA-to-SRAM boundary now have standalone and connected tests.
+See [the current handoff](cmu_sequencer.md#handoff-and-next-integration).
+
+1. Define queued MMIO ABI 2 and connect ordered completion records to the new
+   sequencer; agree the address aperture and trusted core routing.
+2. Add the CMU DXA destination, bank/slot metadata and fill lifecycle at the
+   socket, including backpressure and last-write visibility.
+3. Integrate A's SRAMs, array and C writer; wrap C++ models using SimChannel ports.
+4. Complete the v3.0 toolchain/dependencies; run numerical GEMM and full-system
+   SimX/RTL parity before performance sweeps.
+5. Keep skinny/GEMV and the required fused workload in the kernel plan; account
+   for the DXA-only operand-memory adaptation explicitly.
 
 ## Source-grounded integration notes
 

@@ -3,6 +3,8 @@ all:
 	$(MAKE) -C cmu_pe
 	$(MAKE) -C cmu_array
 	$(MAKE) -C cmu_datapath
+	$(MAKE) -C cmu_sequencer
+	$(MAKE) -C cmu_operand_ingress
 	$(MAKE) -C generic_queue
 	$(MAKE) -C mem_scheduler
 	$(MAKE) -C cache
@@ -38,6 +40,8 @@ run:
 	$(MAKE) -C cmu_pe run
 	$(MAKE) -C cmu_array run
 	$(MAKE) -C cmu_datapath run
+	$(MAKE) -C cmu_sequencer run
+	$(MAKE) -C cmu_operand_ingress run
 	$(MAKE) -C generic_queue run
 	$(MAKE) -C mem_scheduler run
 	$(MAKE) -C cache run
@@ -139,6 +143,8 @@ clean:
 	$(MAKE) -C cmu_pe clean
 	$(MAKE) -C cmu_array clean
 	$(MAKE) -C cmu_datapath clean
+	$(MAKE) -C cmu_sequencer clean
+	$(MAKE) -C cmu_operand_ingress clean
 	$(MAKE) -C generic_queue clean
 	$(MAKE) -C mem_scheduler clean
 	$(MAKE) -C cache clean

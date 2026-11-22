@@ -1,0 +1,232 @@
+`include "VX_define.vh"
+
+module VX_cmu_operand_ingress_top import VX_gpu_pkg::*, VX_dxa_pkg::*; (
+    input  wire         clk,
+    input  wire         reset,
+    input  wire         fill_valid,
+    output wire         fill_ready,
+    input  wire         fill_slot,
+    input  wire [31:0]  fill_m,
+    input  wire         direct_valid,
+    output wire         direct_ready,
+    input  wire [31:0]  direct_addr,
+    input  wire [255:0] direct_data,
+    input  wire [31:0]  direct_byteen,
+    input  wire         direct_last,
+    output wire         wr_valid,
+    input  wire         wr_ready,
+    output wire [10:0]  wr_addr,
+    output wire [255:0] wr_data,
+    output wire [31:0]  wr_byteen,
+    input  wire         acquire_valid,
+    output wire         acquire_ready,
+    input  wire         acquire_slot,
+    input  wire [31:0]  acquire_m,
+    input  wire         release_valid,
+    input  wire         release_slot,
+    output wire [1:0]   slot_landed,
+    output wire [1:0]   slot_busy,
+    output wire         protocol_error,
+    input  wire         writer_mode,
+    input  wire [1:0]   writer_bank,
+    input  wire         transfer_active,
+    input  wire         transfer_start,
+    input  wire         sw_valid,
+    output wire         sw_ready,
+    input  wire [2:0]   sw_tag,
+    input  wire [511:0] sw_data,
+    input  wire [13:0]  sw_byte_addr,
+    input  wire [5:0]   sw_byte_offset,
+    input  wire [6:0]   sw_length,
+    input  wire         sw_oob,
+    input  wire         sw_last,
+    input  wire [3:0]   sw_outstanding,
+    output wire         release_en,
+    output wire [2:0]   release_tag,
+    output wire         transfer_done,
+    output wire         observed_valid,
+    output wire         observed_ready,
+    output wire [31:0]  observed_addr,
+    output wire [255:0] observed_data,
+    output wire [31:0]  observed_byteen,
+    output wire         observed_last,
+    input  wire         seq_enable,
+    input  wire         seq_valid,
+    output wire         seq_ready,
+    input  wire [31:0]  seq_m,
+    input  wire         seq_slot,
+    output wire         seq_block_valid,
+    input  wire         seq_block_ready,
+    output wire [31:0]  seq_block_tag,
+    output wire [31:0]  seq_a_addr,
+    output wire [31:0]  seq_b_addr,
+    output wire [31:0]  seq_acc_addr,
+    output wire         seq_accumulate,
+    input  wire         seq_done_valid,
+    input  wire [31:0]  seq_done_tag,
+    output wire         seq_completion_valid,
+    output wire         seq_protocol_error,
+    output wire         observed_acquire_valid,
+    output wire         observed_acquire_slot,
+    output wire [31:0]  observed_acquire_m,
+    output wire         observed_release_valid,
+    output wire         observed_release_slot
+);
+    `STATIC_ASSERT(`VX_CFG_CMU_SPAD_SIZE == 65536, ("boundary harness uses four 16-KB banks"))
+    `STATIC_ASSERT(DXA_SMEM_ADDR_W >= 14, ("DXA byte address must cover one operand bank"))
+    `UNUSED_PARAM(DXA_DESC_SLOT_W)
+    `UNUSED_PARAM(DXA_DESC_META_TOTAL_BITS)
+    `UNUSED_PARAM(DXA_DEST_KMAJOR)
+    VX_mem_bus_if #(
+        .DATA_SIZE  (32),
+        .TAG_WIDTH  (DXA_LMEM_TAG_W),
+        .ATTR_WIDTH (DXA_LMEM_ATTR_W),
+        .ADDR_WIDTH (9)
+    ) writer_bus();
+    assign writer_bus.rsp_valid = 0;
+    assign writer_bus.rsp_data = '0;
+    assign writer_bus.req_ready = writer_mode && observed_ready;
+    `UNUSED_VAR(writer_bus.rsp_ready)
+    `UNUSED_VAR(writer_bus.req_data.rw)
+    `UNUSED_VAR(writer_bus.req_data.tag)
+    `UNUSED_VAR(writer_bus.req_data.attr[BAR_ADDR_W-1:0])
+    VX_dxa_smem_wr #(
+        .CL_SIZE         (64),
+        .SMEM_WORD_SIZE  (32),
+        .SMEM_ADDR_WIDTH (9)
+    ) writer (
+        .clk                     (clk),
+        .reset                   (reset),
+        .transfer_active         (transfer_active),
+        .transfer_start          (transfer_start),
+        .cfill                   (32'b0),
+        .active_core_id          ('0),
+        .active_uuid             ('0),
+        .active_bar_addr         ('0),
+        .active_notify_smem_done (1'b1),
+        .sw_valid                (sw_valid && writer_mode),
+        .sw_ready                (sw_ready),
+        .sw_tag                  (sw_tag),
+        .sw_data                 (sw_data),
+        .sw_smem_byte_addr       (DXA_SMEM_ADDR_W'(sw_byte_addr)),
+        .sw_byte_offset          (sw_byte_offset),
+        .sw_valid_length         (sw_length),
+        .sw_oob                  (sw_oob),
+        .sw_last                 (sw_last),
+        .sw_k_row                ('0),
+        .sw_n_base               ('0),
+        .sw_outstanding          (sw_outstanding),
+        .release_en              (release_en),
+        .release_tag             (release_tag),
+        .smem_bus_if             (writer_bus),
+        .transfer_done           (transfer_done),
+        `UNUSED_PIN              (wr_done_count),
+        `UNUSED_PIN              (smem_req_fire),
+        .is_multicast            (1'b0),
+        .cta_mask                ('0),
+        .smem_stride             ('0),
+        .dest_kmajor             (1'b0),
+        .per_lane_stride_bytes   ('0),
+        .elem_bytes              (4'd2),
+        .dest_mode               (DXA_DEST_ROWMAJOR),
+        .lg_ratio                ('0),
+        .lg_tcN                  ('0),
+        .lg_nsteps               ('0),
+        .lg_bkK                  ('0),
+        .smem_base               ('0)
+    );
+    assign observed_valid = writer_mode ? writer_bus.req_valid : direct_valid;
+    assign observed_addr = writer_mode ? {21'b0, writer_bank, writer_bus.req_data.addr} : direct_addr;
+    assign observed_data = writer_mode ? writer_bus.req_data.data : direct_data;
+    assign observed_byteen = writer_mode ? writer_bus.req_data.byteen : direct_byteen;
+    assign observed_last = writer_mode ? writer_bus.req_data.attr[BAR_ADDR_W] : direct_last;
+    assign direct_ready = !writer_mode && observed_ready;
+    wire seq_acquire_valid, seq_acquire_slot, seq_release_valid, seq_release_slot;
+    wire [31:0] seq_acquire_m;
+    assign observed_acquire_valid = seq_enable ? seq_acquire_valid : acquire_valid;
+    assign observed_acquire_slot = seq_enable ? seq_acquire_slot : acquire_slot;
+    assign observed_acquire_m = seq_enable ? seq_acquire_m : acquire_m;
+    assign observed_release_valid = seq_enable ? seq_release_valid : release_valid;
+    assign observed_release_slot = seq_enable ? seq_release_slot : release_slot;
+    VX_cmu_sequencer sequencer (
+        .clk                (clk),
+        .reset              (reset),
+        .cmd_valid          (seq_enable && seq_valid),
+        .cmd_ready          (seq_ready),
+        .cmd_opcode         (`VX_CMU_OP_COMPUTE),
+        .cmd_core           (32'd0),
+        .cmd_tag            (32'd1234),
+        .cmd_slot           ({31'b0, seq_slot}),
+        .cmd_m              (seq_m),
+        .cmd_acc_addr       (32'b0),
+        .cmd_accumulate     (1'b0),
+        .cmd_n_chunks       (32'd4),
+        .cmd_dst_addr       (64'b0),
+        .cmd_dst_stride     (32'd256),
+        .slot_acquire_valid (seq_acquire_valid),
+        .slot_acquire_ready (acquire_ready),
+        .slot_acquire_id    (seq_acquire_slot),
+        .slot_acquire_m     (seq_acquire_m),
+        .slot_release_valid (seq_release_valid),
+        .slot_release_id    (seq_release_slot),
+        .block_valid        (seq_block_valid),
+        .block_ready        (seq_block_ready),
+        .block_a_addr       (seq_a_addr),
+        `UNUSED_PIN         (block_a_stride),
+        .block_b_addr       (seq_b_addr),
+        `UNUSED_PIN         (block_b_stride),
+        .block_acc_addr     (seq_acc_addr),
+        `UNUSED_PIN         (block_acc_stride),
+        `UNUSED_PIN         (block_m),
+        .block_accumulate   (seq_accumulate),
+        .block_tag          (seq_block_tag),
+        .block_done_valid   (seq_done_valid),
+        .block_done_tag     (seq_done_tag),
+        `UNUSED_PIN         (store_valid),
+        .store_ready        (1'b0),
+        `UNUSED_PIN         (store_acc_addr),
+        `UNUSED_PIN         (store_acc_stride),
+        `UNUSED_PIN         (store_m),
+        `UNUSED_PIN         (store_n_chunks),
+        `UNUSED_PIN         (store_dst_addr),
+        `UNUSED_PIN         (store_dst_stride),
+        `UNUSED_PIN         (store_tag),
+        .store_done_valid   (1'b0),
+        .store_done_tag     (32'b0),
+        .completion_valid   (seq_completion_valid),
+        .completion_ready   (1'b1),
+        `UNUSED_PIN         (completion_core),
+        `UNUSED_PIN         (completion_tag),
+        `UNUSED_PIN         (completion_error),
+        `UNUSED_PIN         (busy),
+        .protocol_error     (seq_protocol_error)
+    );
+    VX_cmu_operand_ingress ingress (
+        .clk            (clk),
+        .reset          (reset),
+        .fill_valid     (fill_valid),
+        .fill_ready     (fill_ready),
+        .fill_slot      (fill_slot),
+        .fill_m         (fill_m),
+        .dxa_valid      (observed_valid),
+        .dxa_ready      (observed_ready),
+        .dxa_addr       (observed_addr),
+        .dxa_data       (observed_data),
+        .dxa_byteen     (observed_byteen),
+        .dxa_last       (observed_last),
+        .wr_valid       (wr_valid),
+        .wr_ready       (wr_ready),
+        .wr_addr        (wr_addr),
+        .wr_data        (wr_data),
+        .wr_byteen      (wr_byteen),
+        .acquire_valid  (observed_acquire_valid),
+        .acquire_ready  (acquire_ready),
+        .acquire_slot   (observed_acquire_slot),
+        .acquire_m      (observed_acquire_m),
+        .release_valid  (observed_release_valid),
+        .release_slot   (observed_release_slot),
+        .slot_landed    (slot_landed),
+        .slot_busy      (slot_busy),
+        .protocol_error (protocol_error)
+    );
+endmodule

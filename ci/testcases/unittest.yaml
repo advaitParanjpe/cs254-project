@@ -15,6 +15,19 @@ tests:
     via: script
     run: "make -C hw/unittest/cmu_pe run"
     touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_pe]
+  # CMU 16x16 weight-stationary array (Person A): RTL vs the SimX model every
+  # cycle, and each output row vs a reference fma chain at the fixed latency.
+  - id: hw-cmu-array
+    via: script
+    run: "make -C hw/unittest/cmu_array run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_array]
+  # CMU datapath (Person A): operand SRAM, block executor, array and
+  # accumulator SRAM, driven with sequencer-shaped block ops and overlapped
+  # operand writes; RTL vs model every cycle, accumulator vs a reference.
+  - id: hw-cmu-datapath
+    via: script
+    run: "make -C hw/unittest/cmu_datapath run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_datapath]
   - id: sw
     via: script
     run: "make -C tests/unittest run"

@@ -191,7 +191,7 @@ output every cycle for 14.8 M cycles, including 11.8 M arithmetic triples; and
 the weight/propagate/valid timing above, from the spec rather than the model.
 Planting a wrong rounding mode or a wrong weight register makes it fail.
 
-### 3.4 Datapath interface (draft for Person B)
+### 3.4 Datapath interface (implemented except the C writer, week 7)
 
 What the sequencer drives and what the array, SRAMs and C writer promise
 back. Same conventions as `VX_cmu_cmd`: valid/ready, rising edge, synchronous
@@ -236,23 +236,23 @@ M can be anything from 1 to 128.
 
 Timing: the array takes a block op every `max(m, 16)` cycles. Sixteen cycles
 is the weight preload, which overlaps the previous op's stream of A, so a full
-`COMPUTE` (16 ops × 128 rows) issues in 2,048 cycles. From a block op's
-acceptance to its first C row in the accumulator SRAM is about 55 cycles when
-no earlier op hides its preload: the 16 weight rows are read (4 cycles) and
-shifted in by about cycle 20, the first row of A enters then, its sums leave
-the bottom of the array skewed across the columns and are deskewed by about
-cycle 52 (15 skew + 16 rows + 1 output register + 15 deskew, partly
-overlapped with the preload), and the accumulate takes 3 more. Week 7's RTL
-sets the exact figure; `done` (with `tag`) pulses when the op's last C row is
-written, so the sequencer never relies on it.
+`COMPUTE` (16 ops × 128 rows) issues in 2,048 cycles. For an op accepted at
+cycle t (measured in the week-7 RTL): B rows are read at t+1 … t+16, row 15
+first; A rows from t+17; the first A row enters the array with the weight flip
+at t+21; the first C row is written at t+55 and the last at t+54+m, when
+`done` (with `tag`) pulses. Nothing stalls inside, so this holds for every op;
+the sequencer still waits for `done` rather than counting cycles.
 
 **Accumulator SRAM.** 32 KB as one bank of 512 rows × 64 B; a row is 16 fp32,
 C[m, 16j…16j+15] of the tile at `m·4 + j`. The array writes one row per
 cycle: overwrite, or read-add-write with fp32 add, round-to-nearest-even,
-3 cycles (Gemmini's accumulator: no forwarding; it holds off a write that hits
-a row still in flight). In the block-op flow that never happens: two ops
-touching the same row are at least 16 cycles apart because each needs its
-own weight preload.
+3 cycles, no forwarding (as in Gemmini). In the block-op flow two ops touching
+the same row are at least 16 cycles apart, because each needs its own weight
+preload; an add to a row still in flight would read stale data, so it sets the
+sticky `protocol_error` instead. Read port for the C writer:
+`acc_rd_valid, acc_rd_ready, acc_rd_row[8:0]`, `acc_rd_data[511:0]` the next
+cycle; `acc_rd_ready` drops in a cycle where an array row accumulates (one
+read port).
 
 **Store op** (sequencer → C writer). Writes part of the accumulator to global
 memory:
@@ -274,6 +274,25 @@ after `done` from every block op that writes those rows.
 "landed" tracking per slot; expanding `COMPUTE` into block ops and `STORE_C`
 into a store op; ordering stores after their block ops; and the memory port
 for the C writer.
+
+### 3.5 Array, SRAMs and block executor (implemented, week 7)
+
+| part | RTL (`hw/rtl/cmu/`) | model (`sim/simx/cmu/`) | test (`hw/unittest/`) |
+|---|---|---|---|
+| 16×16 WS array | `VX_cmu_array.sv` | `cmu_array.{h,cpp}` | `cmu_array` |
+| operand SRAM, 4 banks, read delay 4 | `VX_cmu_spad.sv` | in `cmu_datapath` | `cmu_datapath` |
+| accumulator SRAM + fp32 add | `VX_cmu_acc.sv`, `VX_cmu_fadd.sv` | in `cmu_datapath` | `cmu_datapath` |
+| block executor + all of the above | `VX_cmu_datapath.sv` | `cmu_datapath.{h,cpp}` | `cmu_datapath` |
+
+- `cmu_array`: random blocks, M = 1 … 128, back to back or with gaps; RTL =
+  model every cycle, each output row = a reference fma chain at latency 32.
+- `cmu_datapath`: COMPUTE-shaped streams of 16 block ops (M = 1 … 128,
+  overwrite or accumulate) while the other slot is written in random order,
+  some rows as two partial-byte-enable writes; rewrites into the slot under
+  compute (write stalls) and C-writer reads during compute (read stalls).
+  RTL = model every cycle; at the end every written accumulator row = an
+  independent reference (fma chain per column, then fp32 add); done tags in
+  order, each exactly 54 + m cycles after acceptance.
 
 ---
 
@@ -315,7 +334,7 @@ The unit adds the same 32 KB over its baseline that Virgo adds over its own.
 | 1 | one 64-MAC unit per core | one WGMMA block widened with `TCU_FEDP2K` | same peak; dense WGMMA only |
 | 2 | 128 KB shared memory per cluster, usable by one thread block | 4 private 32 KB pools; a thread block lives on one core | the baseline's thread-block tiles are capped at 32 KB of operands; Virgo's 128×64×128 tile double-buffered needs 96 KB |
 | 3 | a thread block spans the cluster and shares one copy of each tile | each core DXAs its own copy of any tile it shares with another core | DXA and L2 traffic are multiplied by the cores sharing a tile — and DXA is the measured bottleneck (§8) |
-| 4 | the unit reads the shared memory the cores also use | the operand SRAM is DXA-only | cores cannot produce operands for the unit, so fused kernels such as FlashAttention-3 are out of scope; GEMM is unaffected |
+| 4 | the unit reads the shared memory the cores also use | the operand SRAM is DXA-only | cores cannot write operands for the unit directly: a fused kernel's intermediate tile (FlashAttention-3's P) goes core → global memory → DXA, and that traffic and latency are charged to the unit; the fused kernel stays in scope (§7.4). GEMM is unaffected |
 | 5 | K = 128 per operation | K = 64 per stage | keeps the unit's added SRAM equal to Virgo's (§4.1) |
 | 6 | Hopper-style unit is driven by an internal state machine | each WGMMA micro-op passes through the core's issue and operand stages | the baseline spends more issue energy per MAC than the paper's |
 | 7 | retired instructions count each instruction once | SimX retires every micro-op | the kernel-instruction counter (§6) restores the paper's metric |
@@ -660,6 +679,21 @@ The prefetch removes 30.9% of the cycles in SimX and 32.4% in RTL at depth 2.
 use, so the deeper queue needs no code change; it costs dispatch-buffer
 entries for every functional unit, which the area report must include. It is
 a core setting, so it should be the same in every design compared.
+
+**What is left at small sizes: the C store.** Each 32 × 64 tile's fp32 C
+(8 KB) leaves through the cores' write-through L1 as `store_matrix_sync`'s
+scattered 8-byte writes, and costs about 6,600 cycles per tile with the tensor
+unit idle. Measured with a persistent variant of the kernel (one CTA per core
+walking its tiles, so each tile's first stage loads during the previous one):
+256³ takes 187,366 cycles with the store and 133,999 without it (48.9% MAC
+utilization; results wrong by design). That is about 28% of the run at 256³,
+9% at 512³ and 2.5% at 1K³. Neither staging C through shared memory for
+32-byte coalesced writes (195,750 cycles), a 64-entry L2 MSHR (182,586 for
+the tuned kernel, against 183,222) nor L2 byte-dirty tracking (not modelled
+by SimX) reduces it, and the persistent kernel by itself does not help
+(187,366 against 183,222), so the tuned kernel stays non-persistent. The
+cluster unit writes the same C through the same memory system, so this cost
+applies to both designs; its C writer issues 64-byte rows from its own port.
 
 ### 8.3 Upstream `942e381aa`: initial configuration
 

@@ -38,6 +38,9 @@ module VX_cmu_pe (
     output wire [15:0] out_d,
     output wire        out_prop
 );
+    // Keep each cell a separate Verilator class: 256 inlined copies of the
+    // HardFloat multiply-add make the array's C++ model very slow to compile.
+    /* verilator no_inline_module */
     // Mesh pipeline register in front of the cell
     reg        valid_r;
     reg [15:0] a_r;

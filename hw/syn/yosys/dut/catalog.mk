@@ -9,7 +9,8 @@
 # synthesizes, so both gates measure the same modules and a divergence between
 # them is meaningful rather than an artefact of two DUT lists.
 
-DUTS := cache core tcu gfx tex raster om rtu dxa vm tensor top vortex
+DUTS := cache core tcu gfx tex raster om rtu dxa vm tensor top vortex \
+        cmu cmu_pe cmu_cmd tcu_hopper tcu_hopper_bhf
 
 UNITTEST_DIR ?= $(VORTEX_HOME)/hw/unittest
 AFU_RTL_DIR  ?= $(VORTEX_HOME)/hw/rtl/afu
@@ -91,3 +92,45 @@ top_CFG := -DVX_CFG_NUM_THREADS=4 -DVX_CFG_NUM_WARPS=4 -DVX_CFG_NUM_CORES=2 \
 vortex_TOP := Vortex
 vortex_INC :=
 vortex_CFG :=
+
+# CS254A Project 8 (Person A): the cluster matrix unit and the per-core tensor
+# unit it is compared against at equal MACs (docs/proposals/cmu_design.md 5).
+#
+# cmu: ingress, sequencer, datapath (operand and accumulator SRAMs, array,
+# executor, fp32 adders) and C writer, through the cmu_boundary test top. Its
+# 256 cells are one fp32 FMA each; VX_cmu_pe is keep_hierarchy, so the flat
+# run synthesizes the cell once (flattening all 256 needs ~10 GB in Yosys).
+# TCU_TYPE=BHF only brings in the HardFloat sources the rtl/cmu files include
+# (the flow preprocesses the whole directory); no TCU
+# logic is in these tops.
+CMU_HF_CFG := -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_TCU_TYPE=BHF -DVX_CFG_EXT_F_DISABLE
+
+cmu_TOP := VX_cmu_boundary_top
+cmu_INC := -I$(UNITTEST_DIR)/cmu_boundary -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4
+
+cmu_pe_TOP := VX_cmu_pe
+cmu_pe_INC := -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_pe_CFG := $(CMU_HF_CFG)
+
+# Command block, 4 clients (one per core of the socket).
+cmu_cmd_TOP := VX_cmu_cmd
+cmu_cmd_INC := -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_cmd_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4
+
+# Hopper-style baseline, one core's tensor unit (x4 for the socket): NT = NW = 8,
+# single issue, WGMMA with the 2*TC_K dot product and the 2-row B prefetch,
+# fp16 in / fp32 out only, 32 KB shared memory (cmu_design.md 4).
+TCU_HOPPER_CFG := -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 \
+                  -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_LMEM_LOG_SIZE=15 \
+                  -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_F_DISABLE -DVX_CFG_TCU_WGMMA_ENABLE \
+                  -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2
+
+tcu_hopper_TOP := VX_tcu_unit_top
+tcu_hopper_INC := -I$(UNITTEST_DIR)/tcu_unit
+tcu_hopper_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=TFR
+
+# Same with HardFloat dot products, the arithmetic library of the CMU's cells.
+tcu_hopper_bhf_TOP := VX_tcu_unit_top
+tcu_hopper_bhf_INC := -I$(UNITTEST_DIR)/tcu_unit
+tcu_hopper_bhf_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=BHF

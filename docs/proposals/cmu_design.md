@@ -191,7 +191,7 @@ output every cycle for 14.8 M cycles, including 11.8 M arithmetic triples; and
 the weight/propagate/valid timing above, from the spec rather than the model.
 Planting a wrong rounding mode or a wrong weight register makes it fail.
 
-### 3.4 Datapath interface (implemented except the C writer, week 7)
+### 3.4 Datapath interface (implemented, weeks 7–8)
 
 What the sequencer drives and what the array, SRAMs and C writer promise
 back. Same conventions as `VX_cmu_cmd`: valid/ready, rising edge, synchronous
@@ -264,18 +264,23 @@ memory:
 | `dst_addr`, `dst_stride` | global byte address of C[0, 0], bytes between C rows |
 | `tag` | returned on `done` |
 
-The C writer issues one 64 B write per accumulator row through one memory
-port on the socket's arbiter (Person B's integration), up to one per cycle as
-the port accepts them. `done` pulses when the last write is acknowledged, so
-a fence built on it covers visibility. The sequencer starts a store only
-after `done` from every block op that writes those rows.
+The C writer issues one 64 B line write per accumulator row through one
+memory port on the socket's arbiter (Person B's integration), rows in order and
+chunks in order within a row, up to one per cycle as the port accepts them.
+Vortex caches do not answer writes, so `done` pulses in the cycle the last
+write is **accepted** by the port: the point at which a core store is done
+too, ordered before any later request through the same arbiter. (The week-6
+draft said "acknowledged"; there is no acknowledgement to wait for.) Port:
+`VX_mem_bus_if` master, 64-byte lines, `rw = 1`, full byte enable, attribute
+and tag zero. The sequencer starts a store only after `done` from every block
+op that writes those rows.
 
 **Person B provides:** DXA writes onto the operand-SRAM write port and the
 "landed" tracking per slot; expanding `COMPUTE` into block ops and `STORE_C`
 into a store op; ordering stores after their block ops; and the memory port
 for the C writer.
 
-### 3.5 Array, SRAMs and block executor (implemented, week 7)
+### 3.5 Array, SRAMs, block executor and C writer (implemented, weeks 7–8)
 
 | part | RTL (`hw/rtl/cmu/`) | model (`sim/simx/cmu/`) | test (`hw/unittest/`) |
 |---|---|---|---|
@@ -283,6 +288,7 @@ for the C writer.
 | operand SRAM, 4 banks, read delay 4 | `VX_cmu_spad.sv` | in `cmu_datapath` | `cmu_datapath` |
 | accumulator SRAM + fp32 add | `VX_cmu_acc.sv`, `VX_cmu_fadd.sv` | in `cmu_datapath` | `cmu_datapath` |
 | block executor + all of the above | `VX_cmu_datapath.sv` | `cmu_datapath.{h,cpp}` | `cmu_datapath` |
+| C writer (accumulator → memory) | `VX_cmu_cwriter.sv` | `cmu_cwriter.{h,cpp}` | `cmu_cwriter` |
 
 - `cmu_array`: random blocks, M = 1 … 128, back to back or with gaps; RTL =
   model every cycle, each output row = a reference fma chain at latency 32.
@@ -293,6 +299,33 @@ for the C writer.
   RTL = model every cycle; at the end every written accumulator row = an
   independent reference (fma chain per column, then fp32 add); done tags in
   order, each exactly 54 + m cycles after acceptance.
+- `cmu_cwriter`: random store ops (M, chunks, strides, addresses) with
+  random accumulator-port and memory stalls; RTL = model every cycle; every
+  line write's address, order and data against the store-op definition; done
+  in the cycle the last write is accepted. A full 128 × 64 tile (512 lines)
+  takes 514 cycles. A malformed op completes without writing and sets
+  `protocol_error`.
+- `cmu_boundary` (joint with Person B): `VX_cmu_operand_ingress` and
+  `VX_cmu_sequencer` driving `VX_cmu_datapath` and `VX_cmu_cwriter`, one C
+  tile at a time from DXA rows to memory: one to three COMPUTEs (overwrite,
+  then accumulate) and a STORE of 1–4 chunks per tile. Double-buffered fills,
+  DXA rows in random order (some as complementary byte masks), random stalls.
+  No protocol error in any block, completions in order, datapath and C writer
+  = their models every cycle, memory and accumulator = the reference.
+- Measured there, full tiles (M = 128, K = 256, N = 64, operands landed
+  early): 3 tiles in 26,832 cycles for 24,576 cycles of array work, **91%**.
+  The rest: the array idles 59 cycles between COMPUTEs, because the
+  sequencer waits for all of a command's done tags before starting the next
+  (54 + m latency, then the completion handshake), and each tile's 514-cycle
+  STORE runs alone. The datapath accepts ops from the next command back to
+  back, so overlapping commands in the sequencer would remove the first; the
+  second needs the next tile's first COMPUTE to start while the C writer
+  drains (it overwrites the rows being stored) — a second accumulator region
+  or row-level ordering (§7.4).
+- `cmu_gemm`: a whole GEMM (M, N, K multiples of 128, 64, 64) through the
+  `cmu_boundary` top, fed by a model of the socket's DXA engine, with C in
+  memory checked against a reference in the array's order. It gives the unit's
+  cycle counts until the SimX integration exists (§8.5). Default run: 256³.
 
 ---
 
@@ -478,6 +511,19 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
 - Protecting an operand slot from being overwritten while `COMPUTE` reads it:
   kernel polling (above) or back-pressure on DXA writes into a busy slot.
 - rtlsim size cap (128³ proposed) with larger sweeps in SimX only.
+- Unit-level overheads measured in `cmu_boundary` (§3.5): 59 idle cycles
+  between COMPUTEs and a STORE that does not overlap the next tile, 91% of
+  array time at full tiles. Overlapping commands in the sequencer (Person B)
+  and either a second accumulator region (32 KB more SRAM, beyond Virgo) or
+  storing a tile's rows while the next tile's first pass overwrites rows
+  already stored. At 512³ they cost 2.4% and 3.2% of the run (§8.5). To decide
+  before the equal-MAC runs.
+- DXA reads in flight (`VX_CFG_DXA_MAX_INFLIGHT`, 8). With one DXA worker per
+  socket, 8 reads cover the unit's 11.7 B/cycle only up to about 43 cycles of
+  read latency; the baseline's DXA runs at about 33–38 (§8.5). 16 would leave
+  margin; 32 did not change the baseline at dispatch queue 4 (§8.2), to
+  recheck at queue 8. To agree with Person B and set the same in every
+  design.
 - Accumulator offload overlaps Project 14; the contribution here is
   cluster-level sharing and decode-shaped (skinny) GEMMs.
 - One fused kernel is required (assignment, Method step 4). Virgo used the
@@ -493,7 +539,9 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
 
 §8.1–8.2 are on `v3.0` (`7fe193695`), configurations of §4, SimX, fp16 in /
 fp32 out; every run matches the CPU reference. §8.3–8.4 are the earlier runs
-on upstream `942e381aa`, kept for their findings.
+on upstream `942e381aa`, kept for their findings. §8.5 has preliminary
+numbers for the unit, from its RTL with a DXA model, until the SimX
+integration exists.
 
 **Final baselines for the comparison** (frozen hardware of §4: dispatch
 queue 8 in every core; Hopper-style adds the 2-row B prefetch). Cycles (MAC
@@ -801,3 +849,80 @@ Findings:
 Raw logs and `summary.csv` are produced by the scripts in `../p8-runs`, next
 to this worktree (`baseline_v2.sh`, `simx_sweep.sh`, `simx_sweep_ss.sh`,
 `parity.sh`, `summarize.py`).
+
+### 8.5 Preliminary unit numbers (RTL unit, DXA model)
+
+Not yet the equal-MAC result. Until the unit is in SimX (Person B), its
+numbers come from `cmu_gemm` (§3.5): the unit's RTL (ingress, sequencer,
+datapath, C writer) runs a whole GEMM, A and B row-major, with DXA modelled
+and the cores left out. Every run's C equals the reference.
+`p8-runs/cmu_gemm_sweep.sh`, logs and `summary.csv` in `p8-runs/logs/cmu_gemm`.
+
+The model:
+
+- **Kernel (§3.2), with no software cost.** Each 128 × 64 C tile is K / 64
+  COMPUTEs and then a STORE. The sequencer's queue never waits for a
+  command.
+- **DXA, as SimX's `DxaCore` with one worker per socket.** Transfers run one
+  at a time, A then B for each stage. Up to 8 line reads are in flight
+  (`VX_CFG_DXA_MAX_INFLIGHT`), each returning after a fixed latency L. Lines
+  drain in order as 32-byte beats, one per cycle, held back by the ingress
+  while their slot is busy.
+- **C writes:** accepted at one line per cycle.
+
+**Choosing L.** SimX times a DXA transfer from the worker's start to its last
+write. In the final Hopper-style runs, a 96-line transfer takes 501, 445 and
+505 cycles at 256³, 512³ and 1K³, with all 8 slots often full. With 8 reads
+in flight, such a transfer takes about L + 12 (L + 1) cycles, so
+L ≈ 33–38. L = 35 is the reference point below.
+
+Cycles (MAC utilization at 256 MACs), and Hopper-style cycles ÷ unit cycles:
+
+| | 256³ | 512³ | 1K³ |
+|---|---|---|---|
+| Hopper-style (§8, SimX) | 183,222 (35.8%) | 1,131,106 (46.4%) | 8,502,836 (49.3%) |
+| unit, L = 35 | 73,317 (89.4%), **2.50×** | 557,693 (94.0%), **2.03×** | 4,383,069 (95.7%), **1.94×** |
+| unit, L = 60 | 97,279 (67.4%), 1.88× | 759,871 (69.0%), 1.49× | 6,060,607 (69.2%), 1.40× |
+
+MAC utilization against read latency at 512³:
+
+| reads in flight | L = 1 | 20 | 35 | 45 | 60 | 80 | 120 |
+|---|---|---|---|---|---|---|---|
+| 8 | 94.2% | 94.1% | 94.0% | 90.1% | 69.0% | 52.1% | 35.0% |
+| 16 | | | | | | 94.0% | 68.8% |
+
+Findings:
+
+1. **With DXA as fast as the baseline's, the unit needs about half the
+   cycles**: 2.03× fewer at 512³ and 1.94× fewer at 1K³. At 256³ the ratio is
+   2.50×, because the baseline loses more there to its C stores (§8.2).
+2. **Below the DXA knee, what remains is the unit's own overhead.** At 512³
+   the 557,693 cycles break down as:
+
+   | part | cycles | share |
+   |---|---|---|
+   | block ops | 524,288 | 94.0% |
+   | 224 gaps between COMPUTEs, 59 cycles each | 13,216 | 2.4% |
+   | 31 tile boundaries, 576 cycles each, mostly the 514-cycle STORE | 17,856 | 3.2% |
+   | start-up (1,759) and tail (574) | 2,333 | 0.4% |
+
+   The overlap items in §7.4 would take it to about 99.5%.
+3. **The DXA knee is close to the measured latency.** 8 reads in flight
+   deliver 512 B per L + 1 cycles. A stage needs 24 KB per 2,107 cycles
+   (11.7 B/cycle), so above L ≈ 43 every COMPUTE waits on DXA, and the
+   STORE hides inside that wait. At L = 120 the unit is slower than the
+   baseline. 16 reads in flight move the knee to about L = 86 (§7.4).
+4. **The unit reads half the operand bytes.** Its 128 × 64 tile needs 24 KB
+   per K step: 6 MiB at 512³ and 48 MiB at 1K³. The baseline's DXA reads
+   12 MiB and 96 MiB with its 32 × 64 per-core tiles.
+
+Not modelled, and all in the unit's favour (the SimX runs will include them):
+
+- **Cores and kernel.** The run leaves out the kernel launch, the leader
+  warp's command and DXA issue, and polling. The baseline's cycles include
+  all of these.
+- **Memory.** Reads have one fixed latency: L2 misses don't vary it, and the
+  DXA reads and C writes don't contend at the socket arbiter. A and B do not
+  fit in the 512 KB L2 at 512³ or above in either design.
+- **Simulator.** The baseline comes from SimX and the unit from RTL. SimX/RTL
+  parity for the unit is a week-9 item.

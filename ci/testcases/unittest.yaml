@@ -36,6 +36,25 @@ tests:
     via: script
     run: "make -C hw/unittest/cmu_datapath run"
     touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_datapath]
+  # CMU C writer (Person A): accumulator rows to 64-byte line writes, RTL vs
+  # model every cycle under random read-port and memory stalls; addresses,
+  # order and data vs the store-op definition; full-tile throughput.
+  - id: hw-cmu-cwriter
+    via: script
+    run: "make -C hw/unittest/cmu_cwriter run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_cwriter]
+  # CMU boundary (joint A/B): Person B's operand ingress and sequencer driving
+  # Person A's datapath and C writer, DXA rows to C lines in memory. No
+  # protocol errors, completions in order, datapath and C writer = their
+  # models every cycle, memory and accumulator = a reference.
+  - id: hw-cmu-boundary
+    via: script
+    run: "make -C hw/unittest/cmu_boundary run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_boundary, VX_config.toml, VX_types.toml]
+  - id: hw-cmu-gemm
+    via: script
+    run: "make -C hw/unittest/cmu_gemm run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_boundary, hw/unittest/cmu_gemm, VX_config.toml, VX_types.toml]
   - id: sw
     via: script
     run: "make -C tests/unittest run"

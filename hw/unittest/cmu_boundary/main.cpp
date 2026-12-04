@@ -106,12 +106,22 @@ struct Seen {
 
 class Testbench {
 public:
+  explicit Testbench(bool defer_writes = false) : defer_writes_(defer_writes) {}
+
   void require(bool cond, const std::string& msg) const {
     if (!cond) throw std::runtime_error("cycle " + std::to_string(cycle_) + ": " + msg);
   }
 
   std::map<uint64_t, std::vector<uint32_t>>& memory() { return memory_; }
   uint64_t cycle() const { return cycle_; }
+  size_t pending_writes() const { return posted_.size(); }
+  void drain_writes() {
+    while (!posted_.empty()) {
+      const auto& write = posted_.front();
+      memory_[write.first] = write.second;
+      posted_.pop_front();
+    }
+  }
 
   Seen step(const Drive& d, bool rst = false) {
     dut_.clk = 0;
@@ -206,7 +216,12 @@ public:
       require(!dut_.sequencer_error, "sequencer protocol_error");
       require(!dut_.datapath_error, "datapath protocol_error");
       require(!dut_.cwriter_error, "C writer protocol_error");
-      if (cw.mem_req_valid && d.mem_ready) memory_[cw.mem_req_addr] = cw.mem_req_data;
+      if (cw.mem_req_valid && d.mem_ready) {
+        posted_.push_back({cw.mem_req_addr, cw.mem_req_data});
+        if (!defer_writes_) {
+          drain_writes();
+        }
+      }
     }
 
     Seen s;
@@ -237,6 +252,8 @@ private:
   CmuDatapath dp_;
   CmuCWriter cw_{CmuCWriter::Config{DIM, TILE_M, NC, ACC_ROWS, 4, MEM_ADDR_W}};
   std::map<uint64_t, std::vector<uint32_t>> memory_;
+  std::deque<std::pair<uint64_t, std::vector<uint32_t>>> posted_;
+  bool defer_writes_;
   uint64_t cycle_ = 0;
 };
 
@@ -284,9 +301,9 @@ struct Totals {
 
 // full_tile: every tile M = 128, K = 256 (4 COMPUTEs), all 4 chunks stored,
 // no random stalls, to measure the steady-state cost of a tile.
-void run(uint32_t seed, uint32_t ntiles, Totals& tot, bool full_tile = false) {
+void run(uint32_t seed, uint32_t ntiles, Totals& tot, bool full_tile = false, bool defer_writes = false) {
   Gen gen(seed);
-  Testbench tb;
+  Testbench tb(defer_writes);
   Drive idle;
   tb.step(idle, true);
   tb.step(idle, true);
@@ -296,7 +313,7 @@ void run(uint32_t seed, uint32_t ntiles, Totals& tot, bool full_tile = false) {
   std::vector<uint32_t> stage_cmd;   // stage -> its COMPUTE command
   for (uint32_t t = 0; t < ntiles; ++t) {
     uint32_t m = full_tile ? TILE_M : gen.chance(3) ? 1 + gen.below(DIM) : 1 + gen.below(TILE_M);
-    uint32_t acc_addr = full_tile ? 0 : gen.below(ACC_ROWS - m * NC + 1);
+    uint32_t acc_addr = (full_tile || defer_writes) ? 0 : gen.below(ACC_ROWS - m * NC + 1);
     uint32_t passes = full_tile ? 4 : 1 + gen.below(3);
     for (uint32_t p = 0; p < passes; ++p) {
       Cmd c;
@@ -368,6 +385,9 @@ void run(uint32_t seed, uint32_t ntiles, Totals& tot, bool full_tile = false) {
   bool beats_pending = false, hold_dxa = false, hold_cmd = false;
   int64_t prev_first = -1, first_block_cycle = -1;
   uint32_t computes_in_tile = 0;
+  uint32_t retired_stores = 0;
+  bool reused_while_posted = false;
+  size_t expected_posted = 0;
   Drive d;
   while (next_done < cmds.size()) {
     d.fill_valid = false;
@@ -396,6 +416,9 @@ void run(uint32_t seed, uint32_t ntiles, Totals& tot, bool full_tile = false) {
     }
 
     Seen s = tb.step(d);
+    if (defer_writes && s.block_accepted && retired_stores != 0 && tb.pending_writes() != 0) {
+      reused_while_posted = true;
+    }
     tot.blocks += s.block_accepted;
     tot.writes += s.sram_write;
     tot.partial += s.partial_write;
@@ -426,6 +449,12 @@ void run(uint32_t seed, uint32_t ntiles, Totals& tot, bool full_tile = false) {
       tb.require(next_done < cmds.size() && s.completion_tag == cmds[next_done].tag,
                  "completion tag " + hex(s.completion_tag) + " out of order");
       tb.require(s.completion_error == 0, "completion error " + std::to_string(s.completion_error));
+      if (defer_writes && cmds[next_done].opcode == OP_STORE) {
+        ++retired_stores;
+        expected_posted += cmds[next_done].m * cmds[next_done].n_chunks;
+        tb.require(tb.memory().empty() && tb.pending_writes() == expected_posted,
+                   "STORE retirement precedes visibility of exactly its accepted writes");
+      }
       ++next_done;
       if (next_done == cmds.size() && full_tile) tot.tile_cycles = tb.cycle() - 1 - first_block_cycle;
     }
@@ -433,7 +462,18 @@ void run(uint32_t seed, uint32_t ntiles, Totals& tot, bool full_tile = false) {
                std::to_string(next_cmd) + " done " + std::to_string(next_done));
   }
 
-  // Memory: exactly the reference lines.
+  if (defer_writes) {
+    tb.require(reused_while_posted, "later COMPUTE reuses accumulator with earlier STORE writes pending");
+    for (uint32_t i = 0; i < 32; ++i) {
+      auto s = tb.step(Drive());
+      tb.require(!s.busy && !s.completion_valid, "all commands retire without waiting for sink drain");
+      tb.require(tb.memory().empty() && tb.pending_writes() == expected_posted, "writes remain buffered");
+    }
+    // This is test-environment progress, not an implementation of a software fence.
+    tb.drain_writes();
+  }
+
+  // Memory: exactly the reference lines after the sink has drained.
   auto& mem = tb.memory();
   tb.require(mem.size() == ref_mem.size(), std::to_string(mem.size()) + " lines written, expected " +
              std::to_string(ref_mem.size()));
@@ -480,6 +520,10 @@ int main(int argc, char** argv) {
     }
     Totals perf;
     run(99, 3, perf, true);
+    Totals posted;
+    run(2026, 3, posted, false, true);
+    std::cout << "PASS: CMU boundary retires " << posted.stores << " STOREs before sink drain; "
+              << posted.lines << " buffered C lines survive accumulator reuse\n";
     std::cout << "PASS: CMU boundary (ingress + sequencer -> datapath + C writer), " << tot.tiles << " tiles, "
               << tot.computes << " COMPUTE + " << tot.stores << " STORE commands, " << tot.blocks
               << " block ops, " << tot.writes << " SRAM writes (" << tot.partial << " partial), " << tot.lines

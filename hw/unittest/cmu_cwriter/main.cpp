@@ -19,6 +19,7 @@
 #include <cstring>
 #include <deque>
 #include <iostream>
+#include <map>
 #include <random>
 #include <stdexcept>
 #include <string>
@@ -207,11 +208,103 @@ uint64_t run_op(Testbench& tb, Gen& gen, const CmuCWriter::StoreOp& op, uint32_t
   return done_at - accepted_at;
 }
 
+void posted_completion() {
+  Testbench tb;
+  CmuCWriter::StoreOp idle;
+  tb.step(false, idle, false, false, true);
+  CmuCWriter::StoreOp op{7, 4, 2, 2, 0x10000000ull, 3 * LINE, 0xcafe};
+  std::map<uint64_t, std::vector<uint32_t>> expected, visible;
+  for (uint32_t i = 0; i < op.m; ++i) {
+    for (uint32_t j = 0; j < op.n_chunks; ++j) {
+      auto& row = tb.acc()[op.acc_addr + i * op.acc_stride + j];
+      for (uint32_t k = 0; k < DIM; ++k) {
+        row[k] = 0x10000 + i * 0x100 + j * DIM + k;
+      }
+      const uint64_t line = op.dst_addr / LINE + i * (op.dst_stride / LINE) + j;
+      expected[line] = row;
+      visible[line] = std::vector<uint32_t>(DIM, 0xdeadbeef);
+    }
+  }
+  const auto stale = visible;
+  tb.require(tb.step(true, op, true, false).store_ready, "posted store accepted");
+  const uint32_t lines = op.m * op.n_chunks;
+  while (tb.writes().size() < lines - 1) {
+    auto o = tb.step(false, idle, true, true);
+    tb.require(!o.store_done_valid, "store cannot retire before its final write");
+    tb.require(tb.cycle() < 100, "posted store timeout");
+  }
+  auto held = tb.step(false, idle, true, false);
+  tb.require(held.mem_req_valid, "final write offered");
+  for (uint32_t i = 0; i < 32; ++i) {
+    auto o = tb.step(false, idle, true, false);
+    tb.require(o.mem_req_valid && o.mem_req_addr == held.mem_req_addr
+               && o.mem_req_data == held.mem_req_data, "final write stable under backpressure");
+    tb.require(!o.store_done_valid && o.busy && !o.store_ready, "stalled final write cannot retire");
+    tb.require(tb.writes().size() == lines - 1, "stalled write was not accepted");
+  }
+  auto o = tb.step(false, idle, true, true);
+  tb.require(o.store_done_valid && o.store_done_tag == op.tag && tb.writes().size() == lines,
+             "retirement coincides with final acceptance without a response");
+  tb.require(visible == stale, "retirement leaves posted writes pending in the sink");
+
+  // The sink owns copies, so accumulator reuse must not alter pending writes.
+  for (auto& row : tb.acc()) {
+    for (auto& value : row) {
+      value = 0xbaadf00d;
+    }
+  }
+  for (uint32_t i = 0; i < 32; ++i) {
+    o = tb.step(false, idle, true, false);
+    tb.require(o.store_ready && !o.busy && !o.store_done_valid && !o.mem_req_valid && !o.acc_rd_valid,
+               "writer stays idle after its single retirement pulse");
+  }
+  while (!tb.writes().empty()) {
+    const auto w = tb.writes().front();
+    tb.writes().pop_front();
+    auto it = expected.find(w.line);
+    tb.require(it != expected.end() && it->second == w.data, "posted write retains its captured data");
+    visible[w.line] = w.data;
+    tb.require(!tb.step(false, idle, true, true).store_done_valid, "sink drain does not repeat retirement");
+  }
+  tb.require(visible == expected, "test sink contains all C lines after explicit drain");
+  std::cout << "PASS: posted STORE retirement, final-beat backpressure and accumulator reuse\n";
+}
+
+void reset_posted_store() {
+  Testbench tb;
+  CmuCWriter::StoreOp idle;
+  tb.step(false, idle, false, false, true);
+  CmuCWriter::StoreOp op{0, N_CHUNKS, 2, 2, 0x20000000ull, N_CHUNKS * LINE, 0xabcd};
+  tb.acc()[0] = std::vector<uint32_t>(DIM, 0x12345678);
+  tb.require(tb.step(true, op, true, false).store_ready, "reset case store accepted");
+  while (tb.writes().empty()) {
+    auto o = tb.step(false, idle, true, true);
+    tb.require(!o.store_done_valid, "partial store has not retired");
+    tb.require(tb.cycle() < 100, "reset case timeout");
+  }
+  const auto accepted = tb.writes().front();
+  tb.step(false, idle, false, false, true);
+  for (uint32_t i = 0; i < 16; ++i) {
+    auto o = tb.step(false, idle, true, true);
+    tb.require(o.store_ready && !o.busy && !o.store_done_valid && !o.mem_req_valid,
+               "reset aborts unretired work without a successful completion");
+    tb.require(tb.writes().size() == 1 && tb.writes().front().line == accepted.line
+               && tb.writes().front().data == accepted.data, "reset cannot retract an accepted write");
+  }
+  tb.writes().clear();
+  Gen gen(19);
+  op.tag += 1;
+  run_op(tb, gen, op, 0, 0);
+  std::cout << "PASS: reset aborts partial STORE while accepted writes remain pending\n";
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
   Verilated::commandArgs(argc, argv);
   try {
+    posted_completion();
+    reset_posted_store();
     uint64_t ops = 0, lines = 0, cycles = 0;
     for (uint32_t seed : {3u, 77u, 0xfeedu}) {
       Gen gen(seed);

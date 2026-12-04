@@ -137,8 +137,13 @@ cores never race on argument registers.
 | `COMPUTE` | A slot, B slot, accumulator region, tile dims, accumulate flag (0: the first K pass overwrites the region, as `virgo_compute(..., accum)` does); waits for both slots' landed bits |
 | `STORE_C` | accumulator region, global address, row stride |
 
-`DONE_COUNT` gives `virgo_fence(n)` semantics: wait until it reaches the
-number of commands issued minus `n`. `0xF000` sits above the console buffer
+`DONE_COUNT` tracks command retirement: wait until it reaches the number of
+commands issued minus `n`, with wraparound-safe comparisons. For STORE_C this
+alone does not guarantee output visibility. The software store-wait/fence
+must also provide the ordering and cache synchronization in the
+[completion contract](cmu_sequencer.md#store-retirement-and-software-visibility).
+That visibility operation and this MMIO adapter are not yet implemented.
+`0xF000` sits above the console buffer
 and exit code (which end near `0x8350`) and below `VX_MEM_USER_BASE_ADDR`.
 
 ### 3.2 Kernel flow (leader warp per socket)
@@ -150,7 +155,7 @@ for each K tile k:
     COMPUTE(slot s, accumulate = k > 0) ; unit waits until slot s has landed
     poll DONE_COUNT until COMPUTE(k-1) retired   ; slot 1-s free for k+2
     s = 1 - s
-STORE_C ; poll DONE_COUNT
+STORE_C ; wait for retirement and synchronize output visibility
 ```
 
 Ordering between the command stores (LSU path) and DXA issue (SFU path) is not
@@ -268,9 +273,11 @@ The C writer issues one 64 B line write per accumulator row through one
 memory port on the socket's arbiter (Person B's integration), rows in order and
 chunks in order within a row, up to one per cycle as the port accepts them.
 Vortex caches do not answer writes, so `done` pulses in the cycle the last
-write is **accepted** by the port: the point at which a core store is done
-too, ordered before any later request through the same arbiter. (The week-6
-draft said "acknowledged"; there is no acknowledgement to wait for.) Port:
+write is **accepted** by the port. The accumulator can then be reused, but
+downstream writes may still be buffered. Software consumption requires the
+[store visibility operation](cmu_sequencer.md#store-retirement-and-software-visibility);
+neither port acceptance nor a retirement counter promises global visibility.
+There is no per-write acknowledgement to wait for. Port:
 `VX_mem_bus_if` master, 64-byte lines, `rw = 1`, full byte enable, attribute
 and tag zero. The sequencer starts a store only after `done` from every block
 op that writes those rows.
@@ -302,7 +309,9 @@ for the C writer.
 - `cmu_cwriter`: random store ops (M, chunks, strides, addresses) with
   random accumulator-port and memory stalls; RTL = model every cycle; every
   line write's address, order and data against the store-op definition; done
-  in the cycle the last write is accepted. A full 128 × 64 tile (512 lines)
+  in the cycle the last write is accepted, including a stalled final beat.
+  Accepted writes may remain in the test sink after retirement and accumulator
+  reuse; reset does not retract them. A full 128 × 64 tile (512 lines)
   takes 514 cycles. A malformed op completes without writing and sets
   `protocol_error`.
 - `cmu_boundary` (joint with Person B): `VX_cmu_operand_ingress` and
@@ -506,8 +515,9 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
   core, so the faithful version means a new socket-level shared memory.
   Recommendation: keep the operand SRAM for the main results and report it
   as a v3.0 adaptation. To agree with Person B in week 6.
-- Completion by polling `DONE_COUNT` (as proposed and as Virgo does) rather than
-  Vortex's async-barrier pattern.
+- Command progress uses retirement-count polling. Software consumption after
+  STORE additionally requires the agreed visibility operation; implement and
+  verify its socket ordering/drain and consumer cache synchronization.
 - Protecting an operand slot from being overwritten while `COMPUTE` reads it:
   kernel polling (above) or back-pressure on DXA writes into a busy slot.
 - rtlsim size cap (128³ proposed) with larger sweeps in SimX only.

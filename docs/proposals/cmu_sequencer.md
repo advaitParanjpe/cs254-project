@@ -8,7 +8,10 @@ are not implemented by these tests; no full-system GEMM or speedup is claimed.
 
 The implemented contract follows Person A's
 [design §§3.4, 7.4 and 8.2 at `0af2fdf525`](https://github.com/advaitParanjpe/cs254-project/blob/0af2fdf52572e5b98e75b3125876fa979dfe6feb/docs/proposals/cmu_design.md),
-reviewed on 2026-11-14. The shared reference is Virgo's `asplos-ae` revision
+reviewed on 2026-11-14. The combined branch includes A's array, SRAMs, C writer
+and connected tests through `664182cb7`; the store-completion contract below
+supersedes the original acknowledgement requirement. The shared reference is
+Virgo's `asplos-ae` revision
 [`4a0b1c05cd13da417875642408b8121ab8dbc624`](https://github.com/ucb-bar/virgo/tree/4a0b1c05cd13da417875642408b8121ab8dbc624).
 This is a Vortex v3.0 adaptation with A's SystemVerilog array interface, not a
 binary-compatible port of Gemmini's raw instruction or CISC command interface.
@@ -86,10 +89,67 @@ across the final drain are not implemented. DMA into the other slot can
 proceed independently throughout compute.
 
 STORE holds its descriptor until the C writer accepts it, then waits for the
-matching `store_done` tag. The writer must assert done only after its last
-global write is acknowledged with the required visibility, as A's contract
-states. Request acceptance alone is not a store completion. Wrong/duplicate
-store completions set `protocol_error`.
+matching `store_done` tag. For a valid STORE, the writer pulses done on the
+edge accepting its final output write (`req_valid && req_ready`). Ordinary
+Vortex writes return no acknowledgement. At that point all output data has
+left the accumulator and the sequencer may reuse its rows. Wrong/duplicate
+store completions set `protocol_error`. This retirement event does not establish
+memory visibility; the software synchronization requirement is defined below.
+
+### Store retirement and software visibility
+
+The completion contract agreed on 2026-12-03 separates these events:
+
+| Event | Guarantee |
+|---|---|
+| Successful `store_done` | All output writes have been accepted at the C-writer memory port; the accumulator may be reused. |
+| Sequencer completion / future `DONE_COUNT` increment | The command has retired in order. A STORE's writes may still be buffered downstream. |
+| Successful software store-wait/fence | The selected stores have retired and their output is safe for the operation's documented consumers. |
+
+Only the first two hardware events exist at this boundary. The queued MMIO
+adapter, its `DONE_COUNT`, and the software visibility operation still require
+socket/SimX integration. ABI-1's idle-only FENCE is not that operation. Polling
+retirement counts remains useful for command progress and accumulator/operand
+reuse, but alone does not authorize reading C or releasing its destination
+buffer. Error completion must be distinguished from successful retirement;
+the adapter must expose sequencer errors and sticky block protocol errors.
+
+The integration must provide the following software contract:
+
+- A wait captures a target in the issuing core's accepted command sequence.
+  It covers all STOREs through that target, without waiting for unrelated
+  future submissions. Counter comparisons must handle wraparound. A wait
+  allowing `n` outstanding commands covers only its selected completed prefix.
+- After successful synchronization, subsequent C loads by the issuing core
+  and subsequent CMU DXA reads in the same socket must observe those stores.
+  Other participating cores must perform the documented acquire/cache
+  synchronization before consuming C; another core's polling is insufficient.
+- The socket adapter must establish write ordering/drain at the relevant
+  memory point and handle stale consumer cache lines. Acceptance into a
+  buffered arbiter is not proof of this guarantee. A CPU `vx_fence()` alone,
+  an arbitrary delay, or a read of one output line is not an established CMU
+  drain protocol. RTL and SimX must implement the same mechanism.
+- Software must give the CMU exclusive write ownership of the output region
+  during STORE and synchronization, including resolving dirty cached aliases
+  before handing it over. The acquire procedure must prevent old cached C
+  values from being reused. Cross-socket and host visibility require their
+  own documented runtime handoff; they are not implied by this local wait.
+- Kernel completion and buffer reuse must not bypass outstanding CMU stores.
+  Reset aborts unretired commands but cannot retract writes already accepted
+  by memory. Recovery must quiesce that path before reusing output buffers;
+  it must not report aborted work as a successful wait.
+
+The visibility mechanism is an integration acceptance criterion, not an
+implemented helper or a new register/opcode assignment. The software API must
+not advertise a successful visibility wait until that mechanism is verified.
+
+The required end-to-end regression will stall memory, issue STORE, observe
+retirement while writes remain pending, synchronize, and immediately consume
+C via a core load and a later DXA transfer. It must cover old C lines already
+cached by each participating core, multiple output lines/banks, concurrent
+traffic, back-to-back stores, errors, and reset with accepted writes pending.
+Both RTL and full SimX must return the new C after successful synchronization.
+The component regressions below establish acceptance semantics only.
 
 ## Operand ingress and ownership
 
@@ -130,10 +190,11 @@ not usable for compute; recovery currently requires a coordinated reset.
 Attempts to write an unreserved, already consumed or compute-owned slot stall.
 This is an internal protocol, not a software error-reporting API yet.
 
-Reset is synchronous, active high and cancels work rather than completing it.
+Reset is synchronous, active high and aborts unfinished commands rather than
+completing them; accepted memory writes can still take effect.
 Reset the sequencer, ingress, producer, array and writer together and discard
-old events. A fill, acquisition, release or completion never bypasses its
-registered state in the same edge. Sources must hold valid/payload until ready.
+old completion events. A fill, acquisition, release or completion never bypasses
+its registered state in the same edge. Sources must hold valid/payload until ready.
 
 ## DXA boundary harness
 
@@ -194,12 +255,36 @@ an unmodified XLEN=64 socket already supplies 32-byte CMU write beats.
 Paired CSV traces and logs are generated under each build's `cmu-results`;
 the scripts require byte-identical RTL/model traces. The operand model parity
 covers the **ingress**, using observed outputs of the DXA writer as inputs;
-it is not a new full-DXA SimX timing model. Numerical array computation and
-C-writer visibility need A's implementations and subsequent integration tests.
+it is not a new full-DXA SimX timing model. Full-system numerical computation
+and C-writer visibility need subsequent integration tests.
+
+The combined `cmu_cwriter` regression stalls the final write and checks that
+done pulses exactly on acceptance, with no write response. It holds accepted
+writes in a test sink after retirement, reuses the accumulator, and checks
+that the captured data survives; reset also cannot retract an accepted write.
+The `cmu_boundary` regression can defer all output writes until after ordered
+command retirement, including reuse of accumulator rows by later COMPUTEs.
+These test sinks model delayed visibility, not the future software wait/fence.
+
+Revalidated on 2026-12-03 in the XLEN=32 build with Verilator 5.028:
+
+| Test | Result |
+|---|---|
+| C writer | PASS: final-write stall, posted retirement, reset, and accumulator reuse; existing 183-store sweep checks 23,263 lines and 50,679 RTL/model cycles |
+| Connected boundary | PASS: 3 STOREs / 142 lines held until after retirement and accumulator reuse; existing 24-tile run checks 3,014 output lines and 47,877 RTL/model cycles |
+| Command / sequencer / operand ingress | PASS: all four client counts, all three sequencer geometries, and the real DXA-writer boundary |
+
+The full-tile boundary run remains 26,832 cycles for three tiles and the
+C-writer throughput remains 512 lines in 514 cycles. These are unit results.
+The build required exposing `VX_find_first`'s acyclic unpacked-array tree
+with Verilator `split_var` hints; no hardware logic or latency changed and
+the UNOPTFLAT check remains enabled. Source-layer boundary, TOML/YAML parsing
+and `git diff --check` also pass. Full-system software visibility is untested.
 
 ## Handoff and next integration
 
-- A implements the block/store valid-ready ports and tagged done pulses in §3.4.
+- A's branch at `664182cb7` implements the block/store valid-ready ports and
+  tagged done pulses in §3.4, including the C writer and connected boundary.
   B drives slot lifecycle and the specified 32-byte SRAM write port. No fixed
   completion latency is assumed. A's eleven datapath TOML values are reused;
   only the sequencer queue depth and argument-error code are new shared values.
@@ -209,15 +294,16 @@ C-writer visibility need A's implementations and subsequent integration tests.
   Do not wire its opaque descriptor words to these ports without defining ABI 2.
 - Next: queue-capable MMIO adapter and CMU DXA destination routing in
   `VX_socket`/SimX `Socket`, then A's SRAM/array and C-writer memory-port hookup.
+  The software visibility operation above is part of that integration.
   Full SimX and RTL numerical GEMM/parity follow those integrations.
 - The DXA-only operand memory is a documented adaptation. The required fused
   workload stays in scope: an intermediate P tile produced by cores must pass
   through global memory and DXA unless a shared-memory path is added. Charge
   that traffic and latency; A's §4.2 wording that fused kernels are "out of
   scope" does not remove the assignment requirement acknowledged in §7.4.
-- A's baseline tuning continues independently. At the reviewed revision,
-  §8.2 reports 40.6% at 512³ in SimX, with B-row prefetch not yet implemented in
-  RTL. Virgo Table 3's 60.5/72.8/77.0% are Hopper-style utilization for
-  256³/512³/1024³, not our current results or mandatory thresholds. Keep the
-  model-only prefetch out of any claim of matched RTL/SimX baseline parity
-  until its RTL implementation is tested.
+- A's design note at `664182cb7` reports 46.4% at 512³ for the tuned
+  Hopper-style baseline. Its B-row prefetch is implemented in RTL and SimX;
+  §8.2 records a one-core depth-2 parity gap of −2.9%. Those are A's reported
+  baseline results, not a full-system CMU measurement. Virgo Table 3's
+  60.5/72.8/77.0% are paper Hopper-style utilization for 256³/512³/1024³,
+  not our current results or mandatory thresholds.

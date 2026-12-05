@@ -337,6 +337,15 @@ one FPU block per core), one 16 KB L1I and L1D per core
 `DISPATCH_QUEUE_SIZE=8` (agreed with Person B; the default 4 caps the
 Hopper-style tensor unit near 30%, §8.2).
 
+Every design runs at one clock, 375 MHz. The unit's cell does a whole FMA in
+one cycle and closes at 387 MHz; the baseline tensor units close at
+840–910 MHz (§8.6). Virgo ran every design at 400 MHz. Time is cycles ÷
+375 MHz, so cycle ratios are time ratios. SimX's HBM2 model (`HBM2_2Gbps`,
+1 GHz) runs on its own clock against the 375 MHz core:
+`-DMEM_CLOCK_RATIO=0.375` in every design's `CONFIGS`
+(`MEM_CLOCK_RATIO=0.375 final_baselines.sh`). §8.1–8.4 used SimX's default
+of 1, which ticks HBM2 once per core cycle.
+
 | design | cores | tensor hardware | MACs | shared memory | Vortex settings |
 |---|---|---|---|---|---|
 | Volta-style | 8 | 1 WMMA block per core | 8 × 32 = 256 | 16 KB per core | `NUM_CORES=8 SOCKET_SIZE=4 LMEM_LOG_SIZE=14`, `sgemm2_tcu` |
@@ -380,6 +389,7 @@ The unit adds the same 32 KB over its baseline that Virgo adds over its own.
 | quantity | source |
 |---|---|
 | cycles | MPM core class |
+| time | cycles ÷ 375 MHz, the common clock (§4) |
 | MAC utilization | M·N·K ÷ (cycles × peak MACs per cycle of the design, §4) |
 | retired instructions, paper's sense | `KERNEL_INSTRS`, §6 |
 | tensor micro-ops | `INSTR_TCU` (counts micro-ops) |
@@ -387,8 +397,8 @@ The unit adds the same 32 KB over its baseline that Virgo adds over its own.
 | shared-memory read footprint (paper Table 4) | tile-buffer reads (`TCU_LMEM_READS`) × 32 B; the unit's own operand-SRAM reads |
 | shared-memory traffic | MEM class `LMEM_READS/WRITES` (all bank requests, DMA included), DXA `LMEM_WRITES` |
 | global traffic | MEM and L2 classes |
-| area, timing | Yosys/OpenSTA on the `tcu` DUT and a new unit DUT, same clock |
-| energy | active energy: Σ accesses × energy per access (register file, shared memory, operand and accumulator SRAM, from one source such as CACTI) + OpenSTA logic power with rtlsim SAIF, minus idle |
+| area, timing | Yosys/OpenSTA, ASAP7, every target at 375 MHz (§8.6) |
+| energy | active energy: Σ accesses × energy per access (register file, shared memory, operand and accumulator SRAM, from one source such as CACTI) + OpenSTA logic power at 375 MHz with rtlsim SAIF, minus idle |
 
 The open-source flow blackboxes every SRAM, including the GPR banks, so it
 reports SRAM area only as a per-bit estimate and no SRAM power; the per-access
@@ -467,7 +477,8 @@ Hopper-style baseline; comparing against them would overstate the unit's
 advantage. Timebox: about 3 days or 50% MAC utilization at 512³ on 4 cores,
 whichever comes first; the result is reported either way.
 
-Outcome (2026-11-14): 46.4% at 512³ and 49.3% at 1K³, with two baseline
+Outcome (2026-11-14): 46.4% at 512³ and 49.3% at 1K³ with SimX's default
+memory timing (48.5% and 56.9% with the comparison's, §4 and §8), with two baseline
 hardware changes the kernel alone could not avoid: dispatch queue 8 for every
 design and a 2-row B prefetch in the tensor unit's tile buffer (§8.2). The
 rest of the gap to the paper is a per-WGMMA start-up through the tensor unit's
@@ -519,20 +530,12 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
   already stored. At 512³ they cost 2.4% and 3.2% of the run (§8.5). To decide
   before the equal-MAC runs.
 - DXA reads in flight (`VX_CFG_DXA_MAX_INFLIGHT`, 8). With one DXA worker per
-  socket, 8 reads cover the unit's 11.7 B/cycle only up to about 43 cycles of
-  read latency; the baseline's DXA runs at about 33–38 (§8.5). 16 would leave
-  margin; 32 did not change the baseline at dispatch queue 4 (§8.2), to
-  recheck at queue 8. To agree with Person B and set the same in every
+  socket, 8 reads cover the unit's 11.7 B/cycle up to about 43 cycles of
+  read latency. The baseline's DXA runs at about 23–25 with the comparison's
+  memory timing (33–38 with SimX's default, §8.5), so 8 is enough; 16 would
+  leave margin. 32 did not change the baseline at dispatch queue 4 (§8.2),
+  to recheck at queue 8. To agree with Person B and set the same in every
   design.
-- Clock for the comparison (§8.6). The unit's cell does a whole fp32 FMA in
-  one cycle, as in Virgo, and closes at about 387 MHz in ASAP7. The baseline's
-  pipelined tensor unit closes at 840–910 MHz. Virgo ran every design at
-  400 MHz. Options:
-  - **A common clock both designs meet (375 MHz).** Recommended: it is
-    Virgo's method and needs no RTL change, and the cycle ratios of §8.5
-    become time ratios.
-  - **Pipeline the cell's FMA (2–3 stages).** It would need a new A skew and
-    longer drain latency, and departs from Virgo's `tile_latency = 0`.
 - Accumulator offload overlaps Project 14; the contribution here is
   cluster-level sharing and decode-shaped (skinny) GEMMs.
 - One fused kernel is required (assignment, Method step 4). Virgo used the
@@ -550,16 +553,25 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
 fp32 out; every run matches the CPU reference. §8.3–8.4 are the earlier runs
 on upstream `942e381aa`, kept for their findings. §8.5 has preliminary
 numbers for the unit, from its RTL with a DXA model, until the SimX
-integration exists. §8.6 is area and timing.
+integration exists. §8.6 is area and timing. §8.1–8.4 use SimX's default
+memory timing (HBM2 ticked once per core cycle); the final baselines below
+and §8.5 use the comparison's: a 375 MHz core against 1 GHz HBM2 (§4).
 
 **Final baselines for the comparison** (frozen hardware of §4: dispatch
-queue 8 in every core; Hopper-style adds the 2-row B prefetch). Cycles (MAC
-utilization), `p8-runs/final_baselines.sh`, logs in `p8-runs/logs/v30final`:
+queue 8 in every core; Hopper-style adds the 2-row B prefetch), 375 MHz core
+and 1 GHz HBM2. Cycles (MAC utilization),
+`MEM_CLOCK_RATIO=0.375 p8-runs/final_baselines.sh`, logs in
+`p8-runs/logs/v30hbm`:
 
 | design | 256³ | 512³ | 1K³ | paper |
 |---|---|---|---|---|
-| Volta-style, stock `sgemm2_tcu` | 1,259,942 (5.2%) | 10,036,388 (5.2%) | 85,067,610 (4.9%) | 25.6 / 30.3 / 30.3% |
-| Hopper-style, `sgemm_tcu_wg_tuned` | 183,222 (35.8%) | 1,131,106 (46.4%) | 8,502,836 (49.3%) | 60.5 / 72.8 / 77.0% |
+| Volta-style, stock `sgemm2_tcu` | 1,246,826 (5.3%) | 9,939,928 (5.3%) | 83,071,266 (5.1%) | 25.6 / 30.3 / 30.3% |
+| Hopper-style, `sgemm_tcu_wg_tuned` | 168,835 (38.8%) | 1,080,644 (48.5%) | 7,373,164 (56.9%) | 60.5 / 72.8 / 77.0% |
+
+With SimX's default memory timing (`p8-runs/logs/v30final`) they were
+1,259,942 / 10,036,388 / 85,067,610 cycles (5.2 / 5.2 / 4.9%) and
+183,222 / 1,131,106 / 8,502,836 (35.8 / 46.4 / 49.3%). Instruction and
+register counts do not change.
 
 Per thousand MACs at 1K³ (warp-wide register accesses, tensor-unit share in
 parentheses): Hopper-style 21 GPR reads (17), 18 writes (16), 3.96 M kernel
@@ -880,18 +892,20 @@ The model:
 - **C writes:** accepted at one line per cycle.
 
 **Choosing L.** SimX times a DXA transfer from the worker's start to its last
-write. In the final Hopper-style runs, a 96-line transfer takes 501, 445 and
-505 cycles at 256³, 512³ and 1K³, with all 8 slots often full. With 8 reads
+write. In the final Hopper-style runs, a 96-line transfer takes 328, 306 and
+337 cycles at 256³, 512³ and 1K³, with all 8 slots often full. With 8 reads
 in flight, such a transfer takes about L + 12 (L + 1) cycles, so
-L ≈ 33–38. L = 35 is the reference point below.
+L ≈ 24, 23 and 25, and each size runs at its own L below. With SimX's
+default memory timing the transfers took 501, 445 and 505 cycles
+(L ≈ 33–38), and an earlier version of this section used L = 35.
 
 Cycles (MAC utilization at 256 MACs), and Hopper-style cycles ÷ unit cycles:
 
 | | 256³ | 512³ | 1K³ |
 |---|---|---|---|
-| Hopper-style (§8, SimX) | 183,222 (35.8%) | 1,131,106 (46.4%) | 8,502,836 (49.3%) |
-| unit, L = 35 | 73,317 (89.4%), **2.50×** | 557,693 (94.0%), **2.03×** | 4,383,069 (95.7%), **1.94×** |
-| unit, L = 60 | 97,279 (67.4%), 1.88× | 759,871 (69.0%), 1.49× | 6,060,607 (69.2%), 1.40× |
+| Hopper-style (§8, SimX) | 168,835 (38.8%) | 1,080,644 (48.5%) | 7,373,164 (56.9%) |
+| unit, L = 24 / 23 / 25 | 72,789 (90.0%), **2.32×** | 557,117 (94.1%), **1.94×** | 4,382,589 (95.7%), **1.68×** |
+| unit, L = 60 | 97,279 (67.4%), 1.74× | 759,871 (69.0%), 1.42× | 6,060,607 (69.2%), 1.22× |
 
 MAC utilization against read latency at 512³:
 
@@ -902,24 +916,27 @@ MAC utilization against read latency at 512³:
 
 Findings:
 
-1. **With DXA as fast as the baseline's, the unit needs about half the
-   cycles**: 2.03× fewer at 512³ and 1.94× fewer at 1K³. At 256³ the ratio is
-   2.50×, because the baseline loses more there to its C stores (§8.2).
+1. **With DXA as fast as the baseline's, the unit needs 1.7–2.3× fewer
+   cycles**: 1.94× at 512³ and 1.68× at 1K³. At 256³ the ratio is 2.32×,
+   because the baseline loses more there to its C stores (§8.2). The ratio
+   falls with size because the baseline's utilization rises (39 → 57%)
+   while the unit is already at 90–96%.
 2. **Below the DXA knee, what remains is the unit's own overhead.** At 512³
-   the 557,693 cycles break down as:
+   the 557,117 cycles break down as:
 
    | part | cycles | share |
    |---|---|---|
-   | block ops | 524,288 | 94.0% |
+   | block ops | 524,288 | 94.1% |
    | 224 gaps between COMPUTEs, 59 cycles each | 13,216 | 2.4% |
    | 31 tile boundaries, 576 cycles each, mostly the 514-cycle STORE | 17,856 | 3.2% |
-   | start-up (1,759) and tail (574) | 2,333 | 0.4% |
+   | start-up (1,183) and tail (574) | 1,757 | 0.3% |
 
    The overlap items in §7.4 would take it to about 99.5%.
-3. **The DXA knee is close to the measured latency.** 8 reads in flight
-   deliver 512 B per L + 1 cycles. A stage needs 24 KB per 2,107 cycles
-   (11.7 B/cycle), so above L ≈ 43 every COMPUTE waits on DXA, and the
-   STORE hides inside that wait. At L = 120 the unit is slower than the
+3. **The DXA knee is at about 1.8× the measured latency.** 8 reads in
+   flight deliver 512 B per L + 1 cycles. A stage needs 24 KB per 2,107
+   cycles (11.7 B/cycle), so above L ≈ 43 every COMPUTE waits on DXA, and
+   the STORE hides inside that wait. The baseline's L is 23–25 (33–38 with
+   SimX's default memory timing). At L = 120 the unit is slower than the
    baseline. 16 reads in flight move the knee to about L = 86 (§7.4).
 4. **The unit reads half the operand bytes.** Its 128 × 64 tile needs 24 KB
    per K step: 6 MiB at 512³ and 48 MiB at 1K³. The baseline's DXA reads
@@ -999,6 +1016,11 @@ Findings:
    matches Gemmini's with `tile_latency = 0`, as Virgo configures it: the
    whole FMA sits between two cells' registers.
    Virgo synthesized its designs at 400 MHz (16 nm, §5.3) and does not
-   report a higher clock for any of them. At a common clock both designs meet (375 MHz), the cycle
-   ratios of §8.5 are time ratios. Clocking each design at its own Fmax would
-   need the core's Fmax too, and a pipelined cell (§7.4).
+   report a higher clock for any of them. The comparison does the same:
+   every design runs at 375 MHz (§4), which the unit meets with 0.05 ns of
+   slack, so the cycle ratios of §8.5 are time ratios. The slack is from
+   synthesis at the TT corner without placement. If placement lowers the
+   cell's Fmax, the common clock goes down with it and the cycle ratios
+   still hold. Pipelining the cell's FMA (2–3 stages, a new A skew and a
+   longer drain) would let the unit clock near the baseline, but departs
+   from Virgo's `tile_latency = 0` and was not taken.

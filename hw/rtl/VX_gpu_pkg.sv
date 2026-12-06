@@ -1681,7 +1681,8 @@ package VX_gpu_pkg;
     localparam TCACHE_MEM_ARB_IDX   = DCACHE_MEM_ARB_IDX + 1;
     localparam RTCACHE_MEM_ARB_IDX  = TCACHE_MEM_ARB_IDX + `VX_CFG_EXT_TEX_ENABLED;
     localparam DXA_MEM_ARB_IDX      = RTCACHE_MEM_ARB_IDX + `VX_CFG_EXT_RTU_ENABLED;
-    localparam SOCKET_MEM_ARB_REQS  = 2 + `VX_CFG_EXT_TEX_ENABLED + `VX_CFG_EXT_RTU_ENABLED + `VX_CFG_EXT_DXA_ENABLED;
+    localparam CMU_MEM_ARB_IDX = DXA_MEM_ARB_IDX + `VX_CFG_EXT_DXA_ENABLED;
+    localparam SOCKET_MEM_ARB_REQS  = 2 + `VX_CFG_EXT_TEX_ENABLED + `VX_CFG_EXT_RTU_ENABLED + `VX_CFG_EXT_DXA_ENABLED + `VX_CFG_EXT_CMU_ENABLED;
 
     // Widest tag among the socket arb inputs (DXA adapts to the given budget)
 `ifdef VX_CFG_EXT_TEX_ENABLE

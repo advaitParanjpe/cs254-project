@@ -507,15 +507,16 @@ private:
         lw.smem_word_addr   = sword;
         lw.cl_byte_offset   = cl_off;
         lw.smem_byte_offset = s_off;
-        // Row-major: one contiguous write of the whole span. Scatter (K-major
-        // or tiled Flat/BlockMajor): each element is its own write (elem_bytes).
-        lw.valid_length     = scatter ? elem_bytes : gspan;
+        // Keep element granularity even for contiguous spans: the drain stage
+        // gathers only elements in one banked row, which can be narrower than
+        // the cache-line read. This preserves one GMEM read per cache line.
+        lw.valid_length     = elem_bytes;
         lw.cfill            = cfill;
         lw.oob              = elem_oob;
         lw.last             = false;
         lw.scatter          = scatter;
-        lw.km_num_elems     = scatter ? num_elems : 1;
-        lw.km_lane_stride   = dest_kmajor ? per_lane_stride_bytes : 0;
+        lw.km_num_elems     = num_elems;
+        lw.km_lane_stride   = dest_kmajor ? per_lane_stride_bytes : elem_bytes;
         lw.dest_layout      = uint8_t(layout);
         lw.tile_k_row       = outer[0];   // tiled scatter: K-row (dim1)
         lw.tile_n_base      = e0;          // tiled scatter: N (dim0) span start

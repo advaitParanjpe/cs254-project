@@ -17,6 +17,9 @@
 #include "cluster.h"
 #include "constants.h"
 #include "types.h"
+#ifdef VX_CFG_EXT_CMU_ENABLE
+#include "cmu_socket.h"
+#endif
 #ifdef VX_CFG_EXT_DXA_ENABLE
 #include "dxa_core.h"
 #include "local_mem.h"
@@ -177,6 +180,15 @@ public:
     dxa_core_ = DxaCore::Create(sname, simobject_);
 #endif
 
+#ifdef VX_CFG_EXT_CMU_ENABLE
+    snprintf(sname, 100, "%s-cmu", name.c_str());
+    cmu_ = CmuSocket::Create(sname);
+    snprintf(sname, 100, "%s-cmu-status", name.c_str());
+    auto cmu_status = RegSlice<bool>::Create(sname, 1);
+    cmu_->busy_out.bind(&cmu_status->In);
+    cmu_status->Out.bind(&simobject_->cmu_busy_in);
+#endif
+
     // find overlap
     uint32_t overlap = __MIN(VX_CFG_ICACHE_MEM_PORTS, VX_CFG_L1_MEM_PORTS);
 
@@ -210,7 +222,7 @@ public:
     // it cannot starve core fetch/load traffic (matches the hardware socket arb).
     __unused(overlap);
     constexpr uint32_t kSocketArbIns = 2
-        + VX_CFG_EXT_TEX_ENABLED + VX_CFG_EXT_RTU_ENABLED + VX_CFG_EXT_DXA_ENABLED;
+        + VX_CFG_EXT_TEX_ENABLED + VX_CFG_EXT_RTU_ENABLED + VX_CFG_EXT_DXA_ENABLED + VX_CFG_EXT_CMU_ENABLED;
     snprintf(sname, 100, "%s-mem_arb0", name.c_str());
     auto sock_arb = MemArbiter::Create(sname, ArbiterType::Priority, kSocketArbIns, 1);
     icaches_->mem_req_out.at(0).bind(&sock_arb->ReqIn.at(0));
@@ -231,6 +243,11 @@ public:
     constexpr uint32_t kDxaArbIdx = 2 + VX_CFG_EXT_TEX_ENABLED + VX_CFG_EXT_RTU_ENABLED;
     dxa_core_->gmem_req_out.at(0).bind(&sock_arb->ReqIn.at(kDxaArbIdx));
     sock_arb->RspOut.at(kDxaArbIdx).bind(&dxa_core_->gmem_rsp_in.at(0));
+  #endif
+  #ifdef VX_CFG_EXT_CMU_ENABLE
+    constexpr uint32_t kCmuArbIdx = 2 + VX_CFG_EXT_TEX_ENABLED + VX_CFG_EXT_RTU_ENABLED + VX_CFG_EXT_DXA_ENABLED;
+    cmu_->mem_req_out.bind(&sock_arb->ReqIn.at(kCmuArbIdx));
+    sock_arb->RspOut.at(kCmuArbIdx).bind(&cmu_->mem_rsp_in);
   #endif
     bind_mem_port(0, sock_arb->ReqOut.at(0), sock_arb->RspIn.at(0));
 
@@ -277,8 +294,16 @@ public:
         icaches_->core_rsp_out.at(i).at(0).bind(&cores_.at(i)->icache_rsp_in.at(0));
 
       for (uint32_t j = 0; j < VX_CFG_DCACHE_NUM_REQS; ++j) {
+#ifdef VX_CFG_EXT_CMU_ENABLE
+        auto p = i * VX_CFG_DCACHE_NUM_REQS + j;
+        cores_.at(i)->dcache_req_out.at(j).bind(&cmu_->core_req_in.at(p));
+        cmu_->core_rsp_out.at(p).bind(&cores_.at(i)->dcache_rsp_in.at(j));
+        cmu_->cache_req_out.at(p).bind(&dcaches_->core_req_in.at(i).at(j));
+        dcaches_->core_rsp_out.at(i).at(j).bind(&cmu_->cache_rsp_in.at(p));
+#else
         cores_.at(i)->dcache_req_out.at(j).bind(&dcaches_->core_req_in.at(i).at(j));
         dcaches_->core_rsp_out.at(i).at(j).bind(&cores_.at(i)->dcache_rsp_in.at(j));
+#endif
       }
     }
 
@@ -331,7 +356,12 @@ public:
     for (uint32_t c = 0; c < cores_per_socket; ++c) {
       Core* core = cores_.at(c).get();
       for (uint32_t p = 0; p < DxaCore::LMEM_PORTS_PER_CORE; ++p) {
+#ifdef VX_CFG_EXT_CMU_ENABLE
+        dxa_core_->lmem_req_out.at(c).bind(&cmu_->dxa_req_in.at(c));
+        auto& ch = cmu_->lmem_req_out.at(c);
+#else
         auto& ch = dxa_core_->lmem_req_out.at(c * DxaCore::LMEM_PORTS_PER_CORE + p);
+#endif
         ch.bind(&core->local_mem()->DmaInputs.at(p));
         ch.tx_callback([core](const MemReq& req, uint64_t /*cycles*/) {
           if (req.is_write() && req.flags.dxa_notify_done) {
@@ -445,6 +475,9 @@ private:
   CacheCluster::Ptr       dcaches_;
 #ifdef VX_CFG_EXT_DXA_ENABLE
   DxaCore::Ptr            dxa_core_;
+#ifdef VX_CFG_EXT_CMU_ENABLE
+  std::shared_ptr<CmuSocket> cmu_;
+#endif
 #endif
 #ifdef VX_CFG_EXT_TEX_ENABLE
   TexCore::Ptr            tex_core_;
@@ -465,6 +498,7 @@ Socket::Socket(const SimContext& ctx,
                 uint32_t socket_id,
                 Cluster* cluster)
   : SimObject(ctx, name)
+  , cmu_busy_in(this)
   , mem_req_out(VX_CFG_L1_MEM_PORTS, this)
   , mem_rsp_in(VX_CFG_L1_MEM_PORTS, this)
   , socket_id_(socket_id)
@@ -477,11 +511,18 @@ Socket::~Socket() {
 }
 
 void Socket::on_reset() {
-  // Cores are SimObjects; reset by SimPlatform.
+  cmu_busy_ = false;
+}
+
+void Socket::on_tick() {
+  if (!cmu_busy_in.empty()) {
+    cmu_busy_ = cmu_busy_in.peek();
+    cmu_busy_in.pop();
+  }
 }
 
 bool Socket::running() const {
-  return impl_->running();
+  return cmu_busy_ || impl_->running();
 }
 
 int Socket::get_exitcode() const {

@@ -632,6 +632,7 @@ public:
   // tag namespace and counts toward the response-sink credit on mem_rsp_in.
   static constexpr uint32_t AMO_PASSTHRU_CAP = 8;
 
+  SimChannel<bool> flush_req_in, flush_rsp_out;
   SimChannel<MemReq> core_req_in;
   SimChannel<MemRsp> core_rsp_out;
 
@@ -649,7 +650,7 @@ public:
             const Cache::Config &config,
             const params_t &params,
             uint32_t bank_id)
-      : SimObject<CacheBank>(ctx, name), core_req_in(this), core_rsp_out(this), mem_req_out(this), mem_rsp_in(this, config.mshr_size + AMO_PASSTHRU_CAP), config_(config), params_(params), bank_id_(bank_id), sets_(params.sets_per_bank, set_t(params.lines_per_set, params.sectors_per_line)), mshr_(config.mshr_size), pipe_req_(TFifo<bank_req_t>::Create("", config.latency)), rand_ctr_(0), adm_seq_ctr_(0)
+      : SimObject<CacheBank>(ctx, name), flush_req_in(this), flush_rsp_out(this), core_req_in(this), core_rsp_out(this), mem_req_out(this), mem_rsp_in(this, config.mshr_size + AMO_PASSTHRU_CAP), config_(config), params_(params), bank_id_(bank_id), sets_(params.sets_per_bank, set_t(params.lines_per_set, params.sectors_per_line)), mshr_(config.mshr_size), pipe_req_(TFifo<bank_req_t>::Create("", config.latency)), rand_ctr_(0), adm_seq_ctr_(0)
 #if VX_CFG_EXT_A_ENABLED
       , amo_unit_(__MAX(2u, (uint32_t)VX_CFG_AMO_RS_SIZE))
 #endif
@@ -666,8 +667,9 @@ public:
   // a writeback request for every dirty line via mem_req_out (write-back only;
   // write-through caches have nothing to evict). flush_done() reports when the
   // walk finishes AND the cache is otherwise idle.
-  void flush_begin() {
-    if (!config_.write_back) {
+  void flush_begin(bool invalidate = false) {
+    invalidate_ = invalidate;
+    if (!config_.write_back && !invalidate) {
       flushing_ = false;
       flush_set_idx_ = 0;
       flush_way_idx_ = 0;
@@ -688,6 +690,7 @@ public:
 protected:
   void on_reset() {
     perf_stats_ = Cache::PerfStats();
+    channel_flush_ = invalidate_ = false;
     pending_mshr_size_ = 0;
     pending_amo_probes_ = 0;
     pipe_fill_count_ = 0;
@@ -719,6 +722,14 @@ protected:
   }
 
   void on_tick() {
+    if (channel_flush_ && !flushing_ && mem_req_out.size() == 0 && flush_rsp_out.try_send(true, 0)) {
+      channel_flush_ = false;
+    }
+    if (!channel_flush_ && !flush_req_in.empty()) {
+      flush_req_in.pop();
+      channel_flush_ = true;
+      flush_begin(true);
+    }
     // The core-response port takes one response per tick; the pipeline has
     // priority and the forward drain yields (crsp_sent_).
     crsp_sent_ = false;
@@ -753,9 +764,9 @@ protected:
     // and no replay/forward/flush work. pending_fill_reqs_ == 0 also keeps
     // the mem_latency accumulation exact. flush_begin() re-arms explicitly;
     // any packet reserved toward core_req_in/mem_rsp_in re-arms on arrival.
-    if (this->core_req_in.size() == 0 && this->mem_rsp_in.size() == 0
+    if (this->core_req_in.size() == 0 && this->mem_rsp_in.size() == 0 && flush_req_in.size() == 0
      && pipe_req_->size() == 0 && !mshr_.has_ready_reqs()
-     && !fwd_active_ && !flushing_ && pending_fill_reqs_ == 0) {
+     && !fwd_active_ && !flushing_ && !channel_flush_ && pending_fill_reqs_ == 0) {
       this->tick_sleep();
     }
   }
@@ -1661,6 +1672,7 @@ private:
     // and invisible to empty(), and a replay in that window still carries a
     // store that must merge before its line is walked.
     if (pending_fill_reqs_ != 0
+     || core_req_in.size() != 0
      || pipe_req_->size() != 0
      || !mshr_.empty()) {
       return;
@@ -1686,13 +1698,22 @@ private:
             sec.dirty = false;
             sec.dirty_mask = 0;
           }
+          if (invalidate_) {
+            sec.valid = false;
+          }
           ++flush_sector_idx_;
         }
         flush_sector_idx_ = 0;
         ++flush_way_idx_;
+        if (invalidate_ && config_.write_back && flush_way_idx_ < set.lines.size()) {
+          return;
+        }
       }
       ++flush_set_idx_;
       flush_way_idx_ = 0;
+      if (invalidate_ && flush_set_idx_ < params_.sets_per_bank) {
+        return;
+      }
     }
     flushing_ = false;
     DT(3, this->name() << " flush-done");
@@ -1740,6 +1761,7 @@ private:
 
   // Flush walk state.
   bool     flushing_;
+  bool     channel_flush_ = false, invalidate_ = false;
   uint32_t flush_set_idx_;
   uint32_t flush_way_idx_;
   uint32_t flush_sector_idx_;
@@ -1771,7 +1793,7 @@ private:
 class Cache::Impl {
 public:
   Impl(Cache *simobject, const Config &config)
-      : simobject_(simobject), config_(config), params_(config), banks_(1 << config.B), nc_mem_arbs_(config.mem_ports) {
+      : simobject_(simobject), config_(config), params_(config), banks_(1 << config.B), nc_mem_arbs_(config.mem_ports), flush_req_(banks_.size(), simobject), flush_rsp_(banks_.size(), simobject), flush_done_(banks_.size(), false) {
     char sname[100];
 
     uint32_t num_banks = (1 << config.B);
@@ -1823,6 +1845,11 @@ public:
     for (uint32_t i = 0, n = num_banks; i < n; ++i) {
       snprintf(sname, 100, "%s-bank%d", simobject->name().c_str(), i);
       banks_.at(i) = CacheBank::Create(sname, config, params_, i);
+      flush_req_[i].bind(&banks_[i]->flush_req_in);
+      banks_[i]->flush_rsp_out.bind(&flush_rsp_[i]);
+      bank_core_xbar_->ReqOut.at(i).tx_callback([this](const MemReq&, uint64_t) {
+        --bank_inflight_;
+      });
 
       // bind core ports
       bank_core_xbar_->ReqOut.at(i).bind(&banks_.at(i)->core_req_in);
@@ -1835,6 +1862,9 @@ public:
   }
 
   void reset() {
+    flush_state_ = flush_port_ = 0;
+    bank_inflight_ = 0;
+    std::fill(flush_done_.begin(), flush_done_.end(), false);
     if (config_.bypass)
       return;
     // calculate cache initialization cycles
@@ -1876,6 +1906,54 @@ public:
       }
     }
 
+    if (flush_state_ == 0) {
+      for (uint32_t p = 0; p < config_.num_inputs; ++p) {
+        if (!simobject_->core_req_in[p].empty() && simobject_->core_req_in[p].peek().op == MemOp::FLUSH) {
+          flush_port_ = p;
+          flush_state_ = 1;
+          std::fill(flush_done_.begin(), flush_done_.end(), false);
+          break;
+        }
+      }
+    }
+    if (flush_state_ == 1) {
+      if (bank_inflight_ != 0) {
+        return;
+      }
+      for (auto& ch : flush_req_) {
+        if (ch.full()) {
+          return;
+        }
+      }
+      for (auto& ch : flush_req_) {
+        ch.send(true, 0);
+      }
+      flush_state_ = 2;
+      return;
+    }
+    if (flush_state_ == 2) {
+      bool complete = true;
+      for (uint32_t b = 0; b < banks_.size(); ++b) {
+        if (!flush_rsp_[b].empty()) {
+          flush_done_[b] = true;
+          flush_rsp_[b].pop();
+        }
+        complete &= flush_done_[b];
+      }
+      if (complete) {
+        flush_state_ = 3;
+      }
+      return;
+    }
+    if (flush_state_ == 3) {
+      const auto& req = simobject_->core_req_in[flush_port_].peek();
+      if (processBypassRequest(req, flush_port_)) {
+        simobject_->core_req_in[flush_port_].pop();
+        flush_state_ = 0;
+      }
+      return;
+    }
+
     // schedule core requests
     for (uint32_t req_id = 0, n = config_.num_inputs; req_id < n; ++req_id) {
       auto &core_req_in = simobject_->core_req_in.at(req_id);
@@ -1888,6 +1966,7 @@ public:
         }
       } else {
         if (bank_core_xbar_->ReqIn.at(req_id).try_send(core_req, 0)) {
+          ++bank_inflight_;
           core_req_in.pop();
         }
       }
@@ -1955,6 +2034,10 @@ private:
   std::vector<MemArbiter::Ptr> nc_mem_arbs_;
   MemCrossBar::Ptr bank_core_xbar_;
   uint32_t init_cycles_;
+  std::vector<SimChannel<bool>> flush_req_, flush_rsp_;
+  std::vector<bool> flush_done_;
+  uint32_t flush_state_ = 0, flush_port_ = 0;
+  int32_t bank_inflight_ = 0;
 };
 
 ///////////////////////////////////////////////////////////////////////////////

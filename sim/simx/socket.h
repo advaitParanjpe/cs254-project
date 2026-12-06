@@ -48,6 +48,7 @@ public:
 #endif
   };
 
+  SimChannel<bool> cmu_busy_in;
   std::vector<SimChannel<MemReq>> mem_req_out;
   std::vector<SimChannel<MemRsp>> mem_rsp_in;
 
@@ -100,8 +101,10 @@ public:
 
 protected:
   void on_reset();
+  void on_tick();
 
 private:
+  bool cmu_busy_ = false;
   uint32_t socket_id_;
   Cluster* cluster_;
 

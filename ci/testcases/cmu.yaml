@@ -1,0 +1,37 @@
+category: cmu
+defaults:
+  xlen: [32]
+  tier: smoke
+  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8
+  touches: [hw/rtl/cmu, sim/simx/cmu, hw/rtl/VX_socket.sv, sim/simx/socket.cpp, hw/rtl/dxa, sim/simx/dxa, sim/simx/mem/cache.cpp, sw/kernel/include/vx_cmu.h, tests/regression/cmu_gemm, VX_types.toml, VX_config.toml]
+tests:
+- id: parity-gemm
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m16 -k64
+- id: parity-gemv
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m1 -k64
+- id: parity-partial-accumulate
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m17 -k128
+- id: parity-slot-reuse
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m128 -k256
+- id: afu-gemm
+  via: blackbox
+  drivers: [xrt]
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m16 -k64

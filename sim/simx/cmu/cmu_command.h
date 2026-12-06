@@ -3,6 +3,8 @@
 #include <array>
 #include <cstdint>
 #include <vector>
+#include <deque>
+#include <VX_config.h>
 #include <VX_types.h>
 
 namespace vortex {
@@ -40,6 +42,8 @@ public:
     bool command_ready = false;
     bool completion_valid = false;
     uint32_t completion_error = 0;
+    uint32_t slot_status = 0;
+    bool protocol_error = false;
   };
 
   struct Outputs {
@@ -54,6 +58,7 @@ public:
 
   explicit CmuCommandModel(uint32_t clients);
   Outputs outputs() const;
+  Outputs outputs(const Inputs& inputs) const;
   void tick(const Inputs& inputs);
 
 private:
@@ -61,13 +66,16 @@ private:
   struct Client {
     CmuDescriptor staging{};
     uint32_t done_count = 0;
+    uint32_t submit_count = 0;
+    uint32_t wait_count = 0;
+    uint32_t sticky_error = 0;
     uint32_t done_tag = 0;
     uint32_t done_error = 0;
     bool done_valid = false;
   };
 
   void reset();
-  CmuMmioResponse access(const CmuMmioRequest& request, bool was_busy);
+  CmuMmioResponse access(const CmuMmioRequest& request, bool was_busy, const Inputs& inputs);
   void complete(uint32_t core, uint32_t tag, uint32_t error);
 
   std::vector<Client> clients_;
@@ -75,6 +83,8 @@ private:
   bool response_valid_ = false;
   CmuMmioResponse response_{};
   CmuCommand command_{};
+  std::deque<CmuCommand> queue_;
+  uint32_t response_core_ = 0;
 };
 
 }

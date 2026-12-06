@@ -54,6 +54,10 @@ static constexpr uint32_t kBankRowWords  = kLmemBanks * (VX_CFG_XLEN / 32);
 static constexpr uint32_t kBBlockWords   = kFedpWords * cfg::tcN;
 static constexpr uint32_t kBBlockWordsSp = cfg::tcK * cfg::tcN * 2;
 // One bank row holds kBSubBlocks consecutive dense B blocks.
+// B rows fetched ahead (VX_CFG_TCU_BPREFETCH_ENABLE).
+static constexpr uint32_t kBPfDepth = VX_CFG_TCU_BPREFETCH_DEPTH;
+static_assert(kBPfDepth >= 1, "VX_CFG_TCU_BPREFETCH_DEPTH must be at least 1");
+
 static constexpr uint32_t kBSubBlocks =
     (VX_CFG_NUM_THREADS > kBBlockWords) ? (VX_CFG_NUM_THREADS / kBBlockWords) : 1;
 // A sparse B block spanning two 32-bit bank rows takes two reads.
@@ -402,7 +406,7 @@ public:
     cta_owner_a_.fill(-1);
   #ifdef VX_CFG_TCU_WGMMA_ENABLE
     abuf_.fill(abuf_slot_t{});
-    bbuf_ = bbuf_slot_t{};
+    this->reset_bbufs();
   #endif
     cur_block_ = 0;
   #ifdef TCU_META_ENABLE
@@ -720,7 +724,7 @@ public:
           tbuf->invalidate_a(b);
         }
       }
-      bbuf_ = bbuf_slot_t{};
+      this->reset_bbufs();
       tbuf->invalidate_b();
     }
   #endif
@@ -737,6 +741,7 @@ public:
 
   // The shared B buffer and its refill key.
   struct bbuf_slot_t {
+    uint32_t slot = 0;      // TcuTbuf B slot holding this row
     bool     valid = false;
     bool     fetching = false;
     bool     first_refetched = false;
@@ -854,6 +859,32 @@ public:
     if (rep >= 0) {
       auto& r = reqs.at(rep);
       bbuf_slot_t key = this->bbuf_key(r);
+  #ifdef VX_CFG_TCU_BPREFETCH_ENABLE
+      // A prefetch only serves the WGMMA it was made for; drop it when the
+      // next one starts, since its row may have been rewritten since.
+      if (r.is_first_uop) {
+        for (uint32_t i = 0; i < kBPfDepth; ++i) {
+          if (bbuf_pf_[i].valid || bbuf_pf_[i].fetching) {
+            this->drop_bbuf_pf(i);
+          }
+        }
+      }
+      // The prefetched row is the one wanted: it becomes the serving slot,
+      // and the old serving slot is free for the next prefetch. No uop firing
+      // this cycle reads the old row (all must share the representative key).
+      if (!(bbuf_.valid && bbuf_.same_row(key))
+       && (bbuf_pf_[0].valid || bbuf_pf_[0].fetching) && bbuf_pf_[0].same_row(key)) {
+        uint32_t freed = bbuf_.slot;
+        bbuf_ = bbuf_pf_[0];
+        for (uint32_t i = 0; i + 1 < kBPfDepth; ++i) {
+          bbuf_pf_[i] = bbuf_pf_[i + 1];
+        }
+        bbuf_pf_[kBPfDepth - 1] = bbuf_slot_t{};
+        bbuf_pf_[kBPfDepth - 1].slot = freed;
+        tbuf->invalidate_b(freed);
+        this->update_b_order();
+      }
+  #endif
       bool resident = bbuf_.valid && bbuf_.same_row(key)
                    && (!key.kmajor || !r.is_first_uop || bbuf_.first_refetched);
       if (resident) {
@@ -863,16 +894,52 @@ public:
         ++perf_stats_.tbuf_stalls;
         if (!bbuf_.fetching) {
           bool first_refetched = bbuf_.first_refetched;
+          uint32_t slot = bbuf_.slot;
           bbuf_ = key;
+          bbuf_.slot = slot;
           bbuf_.fetching = true;
           bbuf_.first_refetched = first_refetched;
           DT(3, simobject_->name() << " bbuf: alloc desc_b=0x" << std::hex << r.desc_b
                 << std::dec << ", sparse=" << r.is_sparse << ", step_k=" << r.step_k
                 << ", step_n=" << r.step_n << ", row=0x" << std::hex << key.row
                 << std::dec << ", wid=" << r.wid);
-          tbuf->fill_b(this->b_refill(r));
+          tbuf->fill_b(this->b_refill(r), bbuf_.slot);
         }
       }
+  #ifdef VX_CFG_TCU_BPREFETCH_ENABLE
+      // Fetch the next kBPfDepth block-major B rows of this WGMMA into the
+      // prefetch slots (slot i holds the row i + 1 ahead), once its first uop
+      // has fired, so a prefetch never outlives its WGMMA.
+      if (!r.is_first_uop && !key.kmajor && !key.sparse && bbuf_.same_row(key)
+       && (bbuf_.valid || bbuf_.fetching)) {
+        uint32_t n_steps = xtile_n_of(r.cd_nregs) / cfg::tcN;
+        uint32_t row0 = (r.step_k * n_steps + r.step_n) / kBSubBlocks;
+        for (uint32_t i = 0; i < kBPfDepth; ++i) {
+          uint32_t next = (row0 + i + 1) * kBSubBlocks;
+          if (next >= n_steps * wg_cfg::k_steps) {
+            break;
+          }
+          tbuf_req_t nr = r;
+          nr.step_k = next / n_steps;
+          nr.step_n = next % n_steps;
+          nr.is_first_uop = false;
+          bbuf_slot_t want = this->bbuf_key(nr);
+          auto& e = bbuf_pf_[i];
+          if ((e.valid || e.fetching) && e.same_row(want)) {
+            continue;
+          }
+          if (e.valid || e.fetching) {
+            this->drop_bbuf_pf(i);
+          }
+          uint32_t slot = e.slot;
+          e = want;
+          e.slot = slot;
+          e.fetching = true;
+          tbuf->fill_b(this->b_refill(nr), slot);
+          ++perf_stats_.tbuf_prefetches;
+        }
+      }
+  #endif
     }
 
     // Per-block A buffers.
@@ -916,7 +983,7 @@ public:
     }
 
     // Buffer state for the next cycle.
-    if (bbuf_.fetching && !tbuf->filling_b()) {
+    if (bbuf_.fetching && !tbuf->filling_b(bbuf_.slot)) {
       bbuf_.fetching = false;
       bbuf_.valid = true;
       if (rep >= 0 && reqs.at(rep).is_first_uop) {
@@ -925,6 +992,14 @@ public:
     } else if (rep >= 0 && bbuf_ready && !reqs.at(rep).is_first_uop) {
       bbuf_.first_refetched = false;
     }
+  #ifdef VX_CFG_TCU_BPREFETCH_ENABLE
+    for (auto& e : bbuf_pf_) {
+      if (e.fetching && !tbuf->filling_b(e.slot)) {
+        e.fetching = false;
+        e.valid = true;
+      }
+    }
+  #endif
     for (uint32_t b = 0; b < VX_CFG_NUM_TCU_BLOCKS; ++b) {
       auto& r = reqs.at(b);
       auto& slot = abuf_.at(b);
@@ -941,6 +1016,37 @@ public:
 
     return ready_mask;
   }
+
+  // Serving B slot 0, prefetch slots 1..kBPfDepth, read priority in that order.
+  void reset_bbufs() {
+    bbuf_ = bbuf_slot_t{};
+    for (uint32_t i = 0; i < kBPfDepth; ++i) {
+      bbuf_pf_[i] = bbuf_slot_t{};
+      bbuf_pf_[i].slot = i + 1;
+    }
+    this->update_b_order();
+  }
+
+  void update_b_order() {
+    std::array<uint32_t, 1 + kBPfDepth> order;
+    order[0] = bbuf_.slot;
+    for (uint32_t i = 0; i < kBPfDepth; ++i) {
+      order[1 + i] = bbuf_pf_[i].slot;
+    }
+    if (auto& tbuf = simobject_->tbuf()) {   // not yet created during construction
+      tbuf->set_b_order(order.data(), order.size());
+    }
+  }
+
+#ifdef VX_CFG_TCU_BPREFETCH_ENABLE
+  // Free prefetch slot i and drop whatever its buffer holds or awaits.
+  void drop_bbuf_pf(uint32_t i) {
+    uint32_t slot = bbuf_pf_[i].slot;
+    bbuf_pf_[i] = bbuf_slot_t{};
+    bbuf_pf_[i].slot = slot;
+    simobject_->tbuf()->invalidate_b(slot);
+  }
+#endif
 
   // Decode a warp's WGMMA descriptors into LMEM base and row stride.
   void decode_descs(uint32_t wid, uint32_t fmt_s, bool is_a_smem) {
@@ -1580,6 +1686,8 @@ private:
 #ifdef VX_CFG_TCU_WGMMA_ENABLE
   std::array<abuf_slot_t, VX_CFG_NUM_TCU_BLOCKS> abuf_;
   bbuf_slot_t bbuf_;
+  // Prefetch slots, nearest row first (VX_CFG_TCU_BPREFETCH_ENABLE).
+  std::array<bbuf_slot_t, kBPfDepth> bbuf_pf_;
 #endif
 };
 

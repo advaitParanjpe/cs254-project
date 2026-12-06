@@ -8,7 +8,7 @@ VX_CSR_MPM_USER = 0xB03
 VX_CSR_MPM_USER_H = 0xB83
 
 [cmu]
-VX_CMU_ABI_VERSION = 1
+VX_CMU_ABI_VERSION = 2
 VX_CMU_DESC_WORDS = 16
 VX_CMU_REG_VERSION = 0x000
 VX_CMU_REG_DOORBELL = 0x004
@@ -16,6 +16,10 @@ VX_CMU_REG_STATUS = 0x008
 VX_CMU_REG_DONE_COUNT = 0x00c
 VX_CMU_REG_DONE_TAG = 0x010
 VX_CMU_REG_DONE_ERROR = 0x014
+VX_CMU_REG_SUBMIT_COUNT = 0x018
+VX_CMU_REG_SLOT_STATUS = 0x01c
+VX_CMU_REG_ERROR = 0x020
+VX_CMU_REG_WAIT_COUNT = 0x040
 VX_CMU_REG_DESC_BASE = 0x100
 VX_CMU_OP_LOAD = 1
 VX_CMU_OP_COMPUTE = 2
@@ -25,6 +29,20 @@ VX_CMU_OK = 0
 VX_CMU_ERR_ACCESS = 1
 VX_CMU_ERR_OPCODE = 2
 VX_CMU_ERR_BUSY = 3
+VX_CMU_ERR_ARGUMENT = 4
+VX_CMU_ERR_PROTOCOL = 5
+VX_CMU_MMIO_BASE = 0x0000f000
+VX_CMU_MMIO_SIZE = 0x1000
+VX_CMU_DXA_BASE = 0x00010000
+VX_CMU_DESC_TAG = 0
+VX_CMU_DESC_SLOT = 1
+VX_CMU_DESC_M = 2
+VX_CMU_DESC_ACC = 3
+VX_CMU_DESC_ACCUMULATE = 4
+VX_CMU_DESC_NCHUNKS = 5
+VX_CMU_DESC_DST_LO = 6
+VX_CMU_DESC_DST_HI = 7
+VX_CMU_DESC_STRIDE = 8
 
 # Device-identity constants: read-only mvendorid/marchid/mimpid CSR contents.
 [isa]
@@ -802,6 +820,18 @@ VX_CSR_MPM_TCU_TBUF_CACHE_HITS= 0xB04  # B tile reuse hits from tile buffer cach
 VX_CSR_MPM_TCU_TBUF_CACHE_HITS_H = 0xB84
 VX_CSR_MPM_TCU_LMEM_READS     = 0xB05  # tile buffer local memory reads
 VX_CSR_MPM_TCU_LMEM_READS_H   = 0xB85
+# Register-file traffic in warp-wide register accesses (one GPR bank row per
+# access at SIMD_WIDTH == NUM_THREADS). Modeled in SimX only; RTL reads 0.
+VX_CSR_MPM_TCU_GPR_READS      = 0xB06  # GPR reads by TCU uops
+VX_CSR_MPM_TCU_GPR_READS_H    = 0xB86
+VX_CSR_MPM_TCU_GPR_WRITES     = 0xB07  # GPR writes by TCU uops
+VX_CSR_MPM_TCU_GPR_WRITES_H   = 0xB87
+VX_CSR_MPM_GPR_READS          = 0xB08  # GPR reads, all instructions
+VX_CSR_MPM_GPR_READS_H        = 0xB88
+VX_CSR_MPM_GPR_WRITES         = 0xB09  # GPR writes, all instructions
+VX_CSR_MPM_GPR_WRITES_H       = 0xB89
+VX_CSR_MPM_KERNEL_INSTRS      = 0xB0A  # retired instructions, each macro-op counted once (SimX only)
+VX_CSR_MPM_KERNEL_INSTRS_H    = 0xB8A
 
 [csr_mpm_tex]
 # PERF: texture unit (per-core; summed across blocks)

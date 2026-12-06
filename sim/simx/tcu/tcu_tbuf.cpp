@@ -27,7 +27,10 @@ constexpr uint64_t kLineMask = ~uint64_t(VX_CFG_MEM_BLOCK_SIZE - 1);
 // Q+1 buffers share one LMEM port. Buffer IDs, in priority order:
 //   0 .. VX_CFG_NUM_TCU_BLOCKS-1   → abuf[b]
 //   VX_CFG_NUM_TCU_BLOCKS          → bbuf
-constexpr uint32_t kNumBuffers = VX_CFG_NUM_TCU_BLOCKS + 1;
+// B slots: one serving uops plus VX_CFG_TCU_BPREFETCH_DEPTH prefetch slots,
+// which are only filled with VX_CFG_TCU_BPREFETCH_ENABLE.
+constexpr uint32_t kNumBSlots  = 1 + VX_CFG_TCU_BPREFETCH_DEPTH;
+constexpr uint32_t kNumBuffers = VX_CFG_NUM_TCU_BLOCKS + kNumBSlots;
 constexpr uint32_t kAOffset    = 0;
 constexpr uint32_t kBOffset    = VX_CFG_NUM_TCU_BLOCKS;
 
@@ -95,6 +98,15 @@ public:
     for (auto& b : bufs_) {
       b.reset();
     }
+    for (uint32_t i = 0; i < kNumBSlots; ++i) {
+      b_order_.at(i) = i;
+    }
+  }
+
+  void set_b_order(const uint32_t* order, uint32_t n) {
+    for (uint32_t i = 0; i < n && i < kNumBSlots; ++i) {
+      b_order_.at(i) = order[i];
+    }
   }
 
   Buffer& buf(uint32_t source) {
@@ -143,8 +155,14 @@ public:
 
     // An abuf issues its next read in the cycle its previous one returns;
     // the bbuf issues it the cycle after.
+    // Fixed priority: A buffers, then the serving B slot, then the prefetch
+    // B slots, nearest row first.
     uint64_t cycle = SimPlatform::instance().cycles();
-    for (uint32_t s = 0; s < kNumBuffers; ++s) {
+    for (uint32_t i = 0; i < kNumBuffers; ++i) {
+      uint32_t s = i;
+      if (i >= kBOffset) {
+        s = kBOffset + b_order_.at(i - kBOffset);
+      }
       auto& b = bufs_.at(s);
       if (b.pending_.empty() || !b.inflight_.empty()) {
         continue;
@@ -152,7 +170,7 @@ public:
       if (cycle <= b.fill_cycle_) {
         continue;
       }
-      if (s == kBOffset && b.rsp_seen_) {
+      if (s >= kBOffset && b.rsp_seen_) {
         continue;
       }
       this->issue(s, b);
@@ -193,12 +211,13 @@ private:
   }
 
   std::string buf_name(uint32_t source) const {
-    return (source == kBOffset) ? std::string("bbuf")
+    return (source >= kBOffset) ? ("bbuf" + std::to_string(source - kBOffset))
                                 : ("abuf" + std::to_string(source - kAOffset));
   }
 
   TcuTbuf* simobject_;
   std::array<Buffer, kNumBuffers> bufs_;
+  std::array<uint32_t, kNumBSlots> b_order_{};
 };
 
 TcuTbuf::TcuTbuf(const SimContext& ctx, const char* name)
@@ -216,21 +235,33 @@ void TcuTbuf::on_tick()  { impl_->tick(); }
 void TcuTbuf::fill_a(uint32_t b, std::vector<LmemRead> reads) {
   impl_->buf(kAOffset + b).fill(std::move(reads));
 }
-void TcuTbuf::fill_b(std::vector<LmemRead> reads) {
-  impl_->buf(kBOffset).fill(std::move(reads));
+void TcuTbuf::fill_b(std::vector<LmemRead> reads, uint32_t slot) {
+  impl_->buf(kBOffset + slot).fill(std::move(reads));
 }
 
 bool TcuTbuf::filling_a(uint32_t b) const { return impl_->buf(kAOffset + b).filling(); }
-bool TcuTbuf::filling_b() const           { return impl_->buf(kBOffset).filling(); }
+bool TcuTbuf::filling_b(uint32_t slot) const { return impl_->buf(kBOffset + slot).filling(); }
+void TcuTbuf::set_b_order(const uint32_t* order, uint32_t n) { impl_->set_b_order(order, n); }
 
 std::shared_ptr<mem_block_t> TcuTbuf::read_a(uint32_t b, uint64_t line_addr) const {
   return impl_->buf(kAOffset + b).read(line_addr);
 }
 std::shared_ptr<mem_block_t> TcuTbuf::read_b(uint64_t line_addr) const {
-  return impl_->buf(kBOffset).read(line_addr);
+  // The serving slot holds the line; with one slot in use the other is empty.
+  for (uint32_t slot = 0; slot < kNumBSlots; ++slot) {
+    if (auto line = impl_->buf(kBOffset + slot).read(line_addr)) {
+      return line;
+    }
+  }
+  return nullptr;
 }
 
 void TcuTbuf::invalidate_a(uint32_t b) { impl_->buf(kAOffset + b).invalidate(); }
-void TcuTbuf::invalidate_b()           { impl_->buf(kBOffset).invalidate(); }
+void TcuTbuf::invalidate_b() {
+  for (uint32_t slot = 0; slot < kNumBSlots; ++slot) {
+    impl_->buf(kBOffset + slot).invalidate();
+  }
+}
+void TcuTbuf::invalidate_b(uint32_t slot) { impl_->buf(kBOffset + slot).invalidate(); }
 
 uint64_t TcuTbuf::reads() const { return impl_->reads(); }

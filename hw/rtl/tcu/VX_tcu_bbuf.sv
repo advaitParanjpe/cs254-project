@@ -146,6 +146,48 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
                             ? block_index
                             : 5'(block_index >> TOTAL_SHIFT);
 
+    // -----------------------------------------------------------------------
+    // B-row prefetch (VX_CFG_TCU_BPREFETCH_ENABLE; CS254A Project 8).
+    //   A ring of PF_DEPTH+1 bank-rows holds the row serving the uops (once
+    //   the WGMMA has moved past slot A's demand fetch) and the next PF_DEPTH
+    //   dense block-major rows of the same WGMMA. When a uop wants the first
+    //   prefetched row, the serving pointer advances to it, even if its read
+    //   has not returned, and the row it leaves is refilled with the next row
+    //   ahead. Reads issue one per cycle: demand (slot A) first, then the ring
+    //   from the serving row outward. Each read is tagged with its ring row
+    //   (tag value k+1; 0 = demand). The first compute uop of a WGMMA (or a
+    //   setup) drops the prefetched rows; a dropped row with a read in flight
+    //   is reused only after that response returns, and the data is discarded.
+    //   Mirrors SimX TcuUnit/TcuTbuf. Only where a bank-row is one dense block
+    //   (TOTAL_SHIFT == 0); sparse and K-major B keep the slot A/B path.
+    // -----------------------------------------------------------------------
+`ifdef VX_CFG_TCU_BPREFETCH_ENABLE
+    localparam bit PF_EN    = (TOTAL_SHIFT == 0);
+    localparam     PF_DEPTH = `VX_CFG_TCU_BPREFETCH_DEPTH;
+`else
+    localparam bit PF_EN    = 1'b0;
+    localparam     PF_DEPTH = 1;
+`endif
+    localparam NR     = PF_DEPTH + 1;          // ring rows
+    localparam RIDXW  = `CLOG2(NR);
+    localparam TAGV_W = TCU_LMEM_TAG_VALUE_W;
+    `STATIC_ASSERT (!PF_EN || (TAGV_W >= `CLOG2(NR + 1)), ("tag value too narrow for the ring"))
+
+    // Blocks per WGMMA: K steps (1 with the 2*TC_K dot product, else 2) x N steps.
+    localparam WG_K_STEPS = (2 * TCU_TC_K) / TCU_WG_FEDP_K;
+    logic [5:0] wg_num_blocks;
+    always_comb begin
+        case (req_cd_nregs)
+            2'd0:    wg_num_blocks = 6'(4  * WG_K_STEPS);
+            2'd1:    wg_num_blocks = 6'(8  * WG_K_STEPS);
+            default: wg_num_blocks = 6'(16 * WG_K_STEPS);
+        endcase
+    end
+
+    function automatic logic [RIDXW-1:0] ring_idx(input logic [RIDXW-1:0] base, input int k);
+        ring_idx = RIDXW'((int'(base) + k) % NR);
+    endfunction
+
     // Dense within-physical-bank-row selector (XLEN>32 only). Picks which
     // of the XLEN_RATIO logical 32-bit bank-rows to copy into slot A.
     localparam SUB_HALF_W = (LG_XLEN_RATIO == 0) ? 1 : LG_XLEN_RATIO;
@@ -263,11 +305,72 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
     wire req_wants_kmajor =
         req_is_first_uop ? (desc_b_ldm_words != '0) : slot_row_major_r;
 
-    wire bank_row_resident = req_wants_kmajor
+    wire bank_row_resident_a = req_wants_kmajor
         ? bank_row_resident_kmajor
         : (req_is_sparse ? bank_row_resident_sparse : bank_row_resident_dense);
-    wire need_fetch        = req_valid && !bank_row_resident;
+
+    // Prefetch ring state (see "B-row prefetch" above).
+    logic [NR-1:0]                      rv_valid_r;   // row data present
+    logic [NR-1:0]                      rv_fetch_r;   // allocated, data pending
+    logic [NR-1:0]                      rv_sent_r;    // read issued for this allocation
+    logic [NR-1:0]                      rv_infl_r;    // a read is outstanding
+    logic [NR-1:0]                      rv_drop_r;    // discard that read's data
+    logic [NR-1:0][BANK_ADDR_WIDTH-1:0] rv_addr_r;
+    logic [RIDXW-1:0]                   head_r;       // serving ring row when !srv_is_a_r
+    logic                               srv_is_a_r;   // slot A (demand fetch) serves
+
+    wire req_dense_bm = !req_is_sparse && !req_wants_kmajor;
+    wire pf_serve     = PF_EN && req_dense_bm;        // the ring logic decides residency
+    wire pf_mode      = pf_serve && req_valid;
+    wire a_dense      = !slot_is_sparse_r && !slot_row_major_r;
+
+    // Rotation: the serving row lacks the wanted row, the first prefetch row
+    // has (or is fetching) it.
+    wire [RIDXW-1:0] pf0_idx = srv_is_a_r ? head_r : ring_idx(head_r, 1);
+    wire srv_has_valid = srv_is_a_r
+        ? bank_row_resident_dense
+        : (rv_valid_r[head_r] && (rv_addr_r[head_r] == fetch_addr_dense));
+    wire pf0_has = (rv_valid_r[pf0_idx] || rv_fetch_r[pf0_idx])
+                && (rv_addr_r[pf0_idx] == fetch_addr_dense);
+    wire rotate  = pf_mode && !req_is_first_uop && !srv_has_valid && pf0_has;
+
+    // Serving row after this cycle's rotation.
+    wire             e_srv_is_a = srv_is_a_r && !rotate;
+    wire [RIDXW-1:0] e_head     = rotate ? pf0_idx : head_r;
+    wire e_has_valid = e_srv_is_a
+        ? bank_row_resident_dense
+        : (rv_valid_r[e_head] && (rv_addr_r[e_head] == fetch_addr_dense));
+    wire e_has_fetch = e_srv_is_a
+        ? (slot_fetching_r && a_dense && (slot_a_addr_r == fetch_addr_dense))
+        : (rv_fetch_r[e_head] && (rv_addr_r[e_head] == fetch_addr_dense));
+
+    wire bank_row_resident = pf_serve ? e_has_valid : bank_row_resident_a;
+    wire need_fetch        = req_valid && !bank_row_resident && !(pf_serve && e_has_fetch);
     wire alloc_en          = need_fetch && !slot_fetching_r;
+
+    // Prefetch allocation: the next PF_DEPTH rows of this WGMMA, after its
+    // first uop, once the serving row (A after a demand fetch) has this row.
+    wire n_srv_is_a  = e_srv_is_a || alloc_en;
+    wire pf_alloc_ok = pf_mode && !req_is_first_uop && !req_setup
+                    && (alloc_en || e_has_valid || e_has_fetch);
+    logic [PF_DEPTH-1:0]                      pfa_en, pfa_drop;
+    logic [PF_DEPTH-1:0][RIDXW-1:0]           pfa_idx;
+    logic [PF_DEPTH-1:0][BANK_ADDR_WIDTH-1:0] pfa_addr;
+    always_comb begin
+        for (int i = 0; i < PF_DEPTH; ++i) begin
+            automatic logic [RIDXW-1:0] idx = n_srv_is_a ? ring_idx(e_head, i) : ring_idx(e_head, i + 1);
+            automatic logic [BANK_ADDR_WIDTH-1:0] addr = fetch_addr_dense + BANK_ADDR_WIDTH'(i + 1);
+            automatic logic exists = (6'(block_index) + 6'(i + 1)) < wg_num_blocks;
+            automatic logic holds  = (rv_valid_r[idx] || rv_fetch_r[idx]) && (rv_addr_r[idx] == addr);
+            pfa_idx[i]  = idx;
+            pfa_addr[i] = addr;
+            pfa_en[i]   = pf_alloc_ok && exists && !holds && !rv_infl_r[idx];
+            pfa_drop[i] = pf_alloc_ok && exists && !holds && rv_infl_r[idx] && !rv_drop_r[idx];
+        end
+    end
+    // Drop the prefetched rows (not the serving one) when a WGMMA starts;
+    // a setup drops everything.
+    wire drop_pf = PF_EN && (req_setup || (req_valid && req_is_first_uop));
 
     assign bbuf_ready = !req_valid || bank_row_resident;
     wire fire = req_valid && bbuf_ready;
@@ -339,11 +442,19 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
     wire km_more_to_request =
         slot_row_major_r ? (km_req_ctr_r < KM_CTR_W'(TCU_TC_N))
                          : (km_req_ctr_r == '0);
+    // Responses: tag value 0 = demand (slots A/B), k+1 = ring row k.
+    wire [TAGV_W-1:0] rsp_tagv     = tcu_lmem_if.rsp_data.tag.value;
+    wire              rsp_is_ring  = PF_EN && (rsp_tagv != '0);
+    wire [RIDXW-1:0]  rsp_ring_idx = RIDXW'(rsp_tagv - TAGV_W'(1));
+    wire rsp_dem       = tcu_lmem_if.rsp_valid && !rsp_is_ring;
+    wire rsp_ring      = tcu_lmem_if.rsp_valid && rsp_is_ring;
+    wire rsp_ring_keep = rsp_ring && rv_fetch_r[rsp_ring_idx] && !rv_drop_r[rsp_ring_idx];
+
     wire can_issue  = in_fetch && !req_inflight_r && km_more_to_request;
     wire km_final_rsp = slot_row_major_r
-                     && tcu_lmem_if.rsp_valid
+                     && rsp_dem
                      && (km_rsp_ctr_r == KM_CTR_W'(TCU_TC_N - 1));
-    wire bm_final_rsp = !slot_row_major_r && tcu_lmem_if.rsp_valid;
+    wire bm_final_rsp = !slot_row_major_r && rsp_dem;
     wire last_rsp  = in_fetch && (km_final_rsp || bm_final_rsp);
 
     // Issue address: K-major path uses km_lmem_addr (re-derived per
@@ -352,16 +463,35 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
         slot_row_major_r ? km_lmem_addr
                          : (in_fetch_b ? slot_b_addr_r : slot_a_addr_r);
 
-    assign tcu_lmem_if.req_valid       = can_issue;
+    // Ring reads go when no demand read is ready: the first allocated row
+    // without an outstanding read, from the serving row outward.
+    logic             ring_issue;
+    logic [RIDXW-1:0] ring_issue_idx;
+    always_comb begin
+        ring_issue     = 1'b0;
+        ring_issue_idx = '0;
+        for (int r = NR - 1; r >= 0; --r) begin
+            automatic logic [RIDXW-1:0] idx = ring_idx(head_r, r);
+            if (rv_fetch_r[idx] && !rv_sent_r[idx] && !rv_infl_r[idx]) begin
+                ring_issue     = 1'b1;
+                ring_issue_idx = idx;
+            end
+        end
+    end
+    wire ring_can_issue = PF_EN && ring_issue && !can_issue;
+    wire dem_req_fire   = can_issue && tcu_lmem_if.req_ready;
+    wire ring_req_fire  = ring_can_issue && tcu_lmem_if.req_ready;
+
+    assign tcu_lmem_if.req_valid       = can_issue || ring_can_issue;
     assign tcu_lmem_if.req_data.rw     = 1'b0;
-    assign tcu_lmem_if.req_data.addr   = active_lmem_addr;
+    assign tcu_lmem_if.req_data.addr   = can_issue ? active_lmem_addr : rv_addr_r[ring_issue_idx];
     assign tcu_lmem_if.req_data.data   = '0;
     assign tcu_lmem_if.req_data.byteen = '0;
     assign tcu_lmem_if.req_data.attr   = '0;
     assign tcu_lmem_if.req_data.tag.uuid  = req_uuid;
-    assign tcu_lmem_if.req_data.tag.value = '0;
+    assign tcu_lmem_if.req_data.tag.value = can_issue ? '0 : (TAGV_W'(ring_issue_idx) + TAGV_W'(1));
     assign tcu_lmem_if.rsp_ready       = 1'b1;
-    `UNUSED_VAR (tcu_lmem_if.rsp_data.tag)
+    `UNUSED_VAR (tcu_lmem_if.rsp_data.tag.uuid)
 
     always_ff @(posedge clk) begin
         if (reset) begin
@@ -397,9 +527,9 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
                 km_rsp_ctr_r    <= '0;
                 refetched_for_first_uop_r <= 1'b0;
             end else begin
-                if (tcu_lmem_if.rsp_valid)
+                if (rsp_dem)
                     req_inflight_r <= 1'b0;
-                if (tcu_lmem_if.req_valid && tcu_lmem_if.req_ready)
+                if (dem_req_fire)
                     req_inflight_r <= 1'b1;
 
                 // Latch descriptor fields on the first compute uop.
@@ -416,11 +546,11 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
 
                 // K-major req/rsp counters advance independently of FSM state
                 // (single-outstanding still enforced via req_inflight_r).
-                if (slot_row_major_r && tcu_lmem_if.req_valid && tcu_lmem_if.req_ready) begin
+                if (slot_row_major_r && dem_req_fire) begin
                     km_req_ctr_r      <= km_req_ctr_r + KM_CTR_W'(1);
                     km_word_off_req_r <= km_word_off_req_r + KM_OFF_W'(slot_ldm_words_r);
                 end
-                if (slot_row_major_r && tcu_lmem_if.rsp_valid && !km_final_rsp) begin
+                if (slot_row_major_r && rsp_dem && !km_final_rsp) begin
                     km_rsp_ctr_r      <= km_rsp_ctr_r + KM_CTR_W'(1);
                     km_word_off_rsp_r <= km_word_off_rsp_r + KM_OFF_W'(slot_ldm_words_r);
                 end
@@ -484,6 +614,77 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
     end
 
     // -----------------------------------------------------------------------
+    // Prefetch ring control
+    // -----------------------------------------------------------------------
+
+    always_ff @(posedge clk) begin
+        if (reset || !PF_EN) begin
+            rv_valid_r <= '0;
+            rv_fetch_r <= '0;
+            rv_sent_r  <= '0;
+            rv_infl_r  <= '0;
+            rv_drop_r  <= '0;
+            rv_addr_r  <= '0;
+            head_r     <= '0;
+            srv_is_a_r <= 1'b1;
+        end else begin
+            if (rsp_ring) begin
+                rv_infl_r[rsp_ring_idx] <= 1'b0;
+                if (rv_drop_r[rsp_ring_idx]) begin
+                    rv_drop_r[rsp_ring_idx] <= 1'b0;
+                end else if (rv_fetch_r[rsp_ring_idx]) begin
+                    rv_fetch_r[rsp_ring_idx] <= 1'b0;
+                    rv_valid_r[rsp_ring_idx] <= 1'b1;
+                end
+            end
+            if (ring_req_fire) begin
+                rv_sent_r[ring_issue_idx] <= 1'b1;
+                rv_infl_r[ring_issue_idx] <= 1'b1;
+            end
+            if (rotate) begin
+                if (srv_is_a_r) begin
+                    srv_is_a_r <= 1'b0;
+                end else begin
+                    head_r <= ring_idx(head_r, 1);
+                    rv_valid_r[head_r] <= 1'b0;     // the row left behind is free
+                end
+            end
+            if (pf_serve && alloc_en) begin
+                srv_is_a_r <= 1'b1;                 // the demand fetch into slot A serves
+            end
+            if (drop_pf) begin
+                for (int k = 0; k < NR; ++k) begin
+                    if (req_setup || srv_is_a_r || (RIDXW'(k) != head_r)) begin
+                        rv_valid_r[k] <= 1'b0;
+                        rv_fetch_r[k] <= 1'b0;
+                        rv_sent_r[k]  <= 1'b0;
+                        if ((rv_infl_r[k] && !(rsp_ring && (rsp_ring_idx == RIDXW'(k))))
+                         || (ring_req_fire && (ring_issue_idx == RIDXW'(k)))) begin
+                            rv_drop_r[k] <= 1'b1;
+                        end
+                    end
+                end
+                if (req_setup) begin
+                    srv_is_a_r <= 1'b1;
+                end
+            end
+            for (int i = 0; i < PF_DEPTH; ++i) begin
+                if (pfa_en[i]) begin
+                    rv_addr_r[pfa_idx[i]]  <= pfa_addr[i];
+                    rv_fetch_r[pfa_idx[i]] <= 1'b1;
+                    rv_valid_r[pfa_idx[i]] <= 1'b0;
+                    rv_sent_r[pfa_idx[i]]  <= 1'b0;
+                end
+                if (pfa_drop[i]) begin
+                    rv_drop_r[pfa_idx[i]]  <= 1'b1;
+                    rv_fetch_r[pfa_idx[i]] <= 1'b0;
+                    rv_valid_r[pfa_idx[i]] <= 1'b0;
+                end
+            end
+        end
+    end
+
+    // -----------------------------------------------------------------------
     // Storage (LUTRAM): two slots × NUM_BANKS 32-bit words.
     //   slot A is always written on FETCH_A response (dense + sparse).
     //   slot B is written on FETCH_B response (sparse only).
@@ -512,7 +713,7 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
         storage_a_wren  = '0;
         storage_b_wdata = '0;
         storage_b_wren  = '0;
-        if (tcu_lmem_if.rsp_valid) begin
+        if (rsp_dem) begin
             if (slot_row_major_r && slot_is_sparse_r) begin
                 // K-major sparse: per N-row r (= km_rsp_ctr_r = column j) the
                 // response carries this column's K dimension z-major with the
@@ -581,6 +782,30 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
     end
 
     wire [B_BUF_WORDS-1:0][31:0] storage_a_rdata, storage_b_rdata;
+    wire [B_BUF_WORDS-1:0][31:0] ring_rdata;
+
+    if (PF_EN) begin : g_ring
+        VX_dp_ram #(
+            .DATAW   (B_BUF_WORDS * 32),
+            .SIZE    (NR),
+            .LUTRAM  (1),
+            .OUT_REG (0),
+            .RDW_MODE("W")
+        ) ring_ram (
+            .clk   (clk),
+            .reset (reset),
+            .read  (1'b1),
+            .write (rsp_ring_keep),
+            .wren  (1'b1),
+            .waddr (rsp_ring_idx),
+            .wdata (tcu_lmem_if.rsp_data.data[0 +: B_BUF_WORDS * 32]),
+            .raddr (e_head),
+            .rdata (ring_rdata)
+        );
+    end else begin : g_no_ring
+        assign ring_rdata = '0;
+        `UNUSED_VAR (rsp_ring_keep)
+    end
 
     VX_dp_ram #(
         .DATAW   (B_BUF_WORDS * 32),
@@ -593,7 +818,7 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
         .clk   (clk),
         .reset (reset),
         .read  (1'b1),
-        .write (in_fetch_a && tcu_lmem_if.rsp_valid),
+        .write (in_fetch_a && rsp_dem),
         .wren  (storage_a_wren),
         .waddr (1'b0),
         .wdata (storage_a_wdata),
@@ -612,8 +837,8 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
         .clk   (clk),
         .reset (reset),
         .read  (1'b1),
-        .write ((in_fetch_b && tcu_lmem_if.rsp_valid)
-             || (in_fetch_a && tcu_lmem_if.rsp_valid && slot_is_sparse_r
+        .write ((in_fetch_b && rsp_dem)
+             || (in_fetch_a && rsp_dem && slot_is_sparse_r
                  && (slot_row_major_r || sparse_b_from_a))),
         .wren  (storage_b_wren),
         .waddr (1'b0),
@@ -657,7 +882,9 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
                     end
                 end
             end else if (lane < int'(B_BUF_WORDS)) begin
-                rs2_mux[lane] = `VX_CFG_XLEN'(storage_a_rdata[lane]);
+                // Dense: slot A, or the serving ring row under the prefetch.
+                rs2_mux[lane] = `VX_CFG_XLEN'((pf_serve && !e_srv_is_a) ? ring_rdata[lane]
+                                                                         : storage_a_rdata[lane]);
             end
         end
     end
@@ -708,10 +935,21 @@ module VX_tcu_bbuf import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
             if (tcu_lmem_if.req_valid && tcu_lmem_if.req_ready)
                 `TRACE(3, ("%t: %s bbuf: rd_req addr=0x%0h\n",
                     $time, INSTANCE_ID, tcu_lmem_if.req_data.addr))
-            if (tcu_lmem_if.rsp_valid)
+            if (rsp_dem)
                 `TRACE(3, ("%t: %s bbuf: rd_rsp\n", $time, INSTANCE_ID))
             if (last_rsp)
                 `TRACE(3, ("%t: %s bbuf: bank-row READY\n", $time, INSTANCE_ID))
+            if (rotate)
+                `TRACE(3, ("%t: %s bbuf: ring rotate to row %0d addr=0x%0h\n", $time, INSTANCE_ID, pf0_idx, rv_addr_r[pf0_idx]))
+            for (int i = 0; i < PF_DEPTH; ++i)
+                if (pfa_en[i])
+                    `TRACE(3, ("%t: %s bbuf: ring alloc row %0d addr=0x%0h\n", $time, INSTANCE_ID, pfa_idx[i], pfa_addr[i]))
+            if (ring_req_fire)
+                `TRACE(3, ("%t: %s bbuf: ring rd_req row %0d addr=0x%0h\n", $time, INSTANCE_ID, ring_issue_idx, rv_addr_r[ring_issue_idx]))
+            if (rsp_ring)
+                `TRACE(3, ("%t: %s bbuf: ring rd_rsp row %0d\n", $time, INSTANCE_ID, rsp_ring_idx))
+            if (drop_pf && (|(rv_valid_r | rv_fetch_r)))
+                `TRACE(3, ("%t: %s bbuf: ring drop\n", $time, INSTANCE_ID))
         end
     end
 `endif

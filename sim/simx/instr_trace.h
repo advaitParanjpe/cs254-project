@@ -74,6 +74,10 @@ public:
   // Cycle the instruction entered its warp's instruction buffer.
   uint64_t ibuf_time;
 
+  // Clear on every micro-op of a macro instruction except the last, so commit
+  // can count the instructions the kernel issued rather than micro-ops.
+  bool macro_last;
+
   instr_trace_t(uint64_t uuid)
     : uuid(uuid)
     , cid(0)
@@ -97,6 +101,7 @@ public:
     , fetch_stall(false)
     , resume_warp(false)
     , ibuf_time(0)
+    , macro_last(true)
     , log_once_(false)
   {}
 
@@ -124,6 +129,7 @@ public:
     , fetch_stall(rhs.fetch_stall)
     , resume_warp(rhs.resume_warp)
     , ibuf_time(rhs.ibuf_time)
+    , macro_last(rhs.macro_last)
     , log_once_(false)
   {}
 

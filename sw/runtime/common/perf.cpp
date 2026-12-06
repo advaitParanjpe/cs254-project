@@ -639,21 +639,41 @@ extern "C" vx_result_t vx_device_dump_perf(vx_device_h hdevice, FILE *stream) {
       break;
     }
     uint64_t tot_tbuf_stalls = 0, tot_tbuf_cache_hits = 0, tot_lmem_reads = 0;
+    uint64_t tot_gpr_reads = 0, tot_gpr_writes = 0, tot_tcu_gpr_reads = 0, tot_tcu_gpr_writes = 0;
+    uint64_t tot_kernel_instrs = 0;
     for (uint32_t core_id = 0; core_id < num_cores; ++core_id) {
       uint64_t tbuf_stalls = 0, tbuf_cache_hits = 0, lmem_reads = 0;
+      uint64_t gpr_reads = 0, gpr_writes = 0, tcu_gpr_reads = 0, tcu_gpr_writes = 0;
+      uint64_t kernel_instrs = 0;
       CHECK_ERR(vx_device_mpm_query(hdevice, mpm_class, VX_CSR_MPM_TCU_TBUF_STALLS, core_id, &tbuf_stalls),  { return err; });
       CHECK_ERR(vx_device_mpm_query(hdevice, mpm_class, VX_CSR_MPM_TCU_TBUF_CACHE_HITS,  core_id, &tbuf_cache_hits), { return err; });
       CHECK_ERR(vx_device_mpm_query(hdevice, mpm_class, VX_CSR_MPM_TCU_LMEM_READS,    core_id, &lmem_reads),   { return err; });
+      CHECK_ERR(vx_device_mpm_query(hdevice, mpm_class, VX_CSR_MPM_GPR_READS,         core_id, &gpr_reads),      { return err; });
+      CHECK_ERR(vx_device_mpm_query(hdevice, mpm_class, VX_CSR_MPM_GPR_WRITES,        core_id, &gpr_writes),     { return err; });
+      CHECK_ERR(vx_device_mpm_query(hdevice, mpm_class, VX_CSR_MPM_TCU_GPR_READS,     core_id, &tcu_gpr_reads),  { return err; });
+      CHECK_ERR(vx_device_mpm_query(hdevice, mpm_class, VX_CSR_MPM_TCU_GPR_WRITES,    core_id, &tcu_gpr_writes), { return err; });
+      CHECK_ERR(vx_device_mpm_query(hdevice, mpm_class, VX_CSR_MPM_KERNEL_INSTRS,     core_id, &kernel_instrs),  { return err; });
       perf_print_core(stream, core_id,
-        "tcu: tbuf_stalls=%" PRIu64 ", tbuf_cache_hits=%" PRIu64 ", lmem_reads=%" PRIu64,
-        tbuf_stalls, tbuf_cache_hits, lmem_reads);
+        "tcu: tbuf_stalls=%" PRIu64 ", tbuf_cache_hits=%" PRIu64 ", lmem_reads=%" PRIu64
+        ", gpr_reads=%" PRIu64 " (tcu=%" PRIu64 "), gpr_writes=%" PRIu64 " (tcu=%" PRIu64 ")"
+        ", kernel_instrs=%" PRIu64,
+        tbuf_stalls, tbuf_cache_hits, lmem_reads, gpr_reads, tcu_gpr_reads, gpr_writes, tcu_gpr_writes,
+        kernel_instrs);
       tot_tbuf_stalls  += tbuf_stalls;
       tot_tbuf_cache_hits += tbuf_cache_hits;
       tot_lmem_reads   += lmem_reads;
+      tot_gpr_reads    += gpr_reads;
+      tot_gpr_writes   += gpr_writes;
+      tot_tcu_gpr_reads  += tcu_gpr_reads;
+      tot_tcu_gpr_writes += tcu_gpr_writes;
+      tot_kernel_instrs  += kernel_instrs;
     }
     perf_print(stream,
-      "tcu: total_tbuf_stalls=%" PRIu64 ", total_tbuf_cache_hits=%" PRIu64 ", total_lmem_reads=%" PRIu64,
-      tot_tbuf_stalls, tot_tbuf_cache_hits, tot_lmem_reads);
+      "tcu: total_tbuf_stalls=%" PRIu64 ", total_tbuf_cache_hits=%" PRIu64 ", total_lmem_reads=%" PRIu64
+      ", total_gpr_reads=%" PRIu64 " (tcu=%" PRIu64 "), total_gpr_writes=%" PRIu64 " (tcu=%" PRIu64 ")"
+      ", total_kernel_instrs=%" PRIu64,
+      tot_tbuf_stalls, tot_tbuf_cache_hits, tot_lmem_reads,
+      tot_gpr_reads, tot_tcu_gpr_reads, tot_gpr_writes, tot_tcu_gpr_writes, tot_kernel_instrs);
   } break;
 
   case VX_DCR_MPM_CLASS_TEX: {

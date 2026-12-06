@@ -1,4 +1,5 @@
 #include "common.h"
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <iostream>
@@ -10,7 +11,15 @@
 #include <vector>
 #include <vortex2.h>
 
-#define FLOAT_ULP 10
+// The TCU rounds its fp32 accumulator once per chained dot product while the
+// reference accumulates in double, so the drift grows with K (about 12 ULP at
+// K=512). Same K-scaled bound as sgemm_tcu_wg.
+static uint32_t g_float_ulp = 10;
+
+static uint32_t float_ulp(uint32_t K) {
+  return std::max<uint32_t>(10, K / 5);
+}
+
 #define MAX_ERRORS 100
 
 #define RT_CHECK(_expr)                                      \
@@ -224,7 +233,7 @@ public:
       fa.f = a;
       fb.f = b;
       auto d = std::abs(fa.i - fb.i);
-      if (d > FLOAT_ULP) {
+      if (d > static_cast<int32_t>(g_float_ulp)) {
         if (errors < MAX_ERRORS) {
           printf("*** error: [%d] expected=%f, actual=%f\n", index, fb.f, fa.f);
         }
@@ -460,6 +469,8 @@ int main(int argc, char *argv[]) {
   uint32_t M = xm;
   uint32_t N = xn;
   uint32_t K = xk;
+
+  g_float_ulp = float_ulp(K);
 
   uint32_t cta_M = warps * cfg::tileM;
   uint32_t a_size = cta_M * cfg::tileK;

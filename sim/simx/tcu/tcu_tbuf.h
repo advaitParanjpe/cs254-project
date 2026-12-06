@@ -54,17 +54,24 @@ public:
   // Drop the buffer's contents and fetch `reads` in order. `b` indexes the
   // per-block A buffer.
   void fill_a(uint32_t b, std::vector<LmemRead> reads);
-  void fill_b(std::vector<LmemRead> reads);
+  // `slot` picks one of the two B row buffers (slot 1: prefetch, only with
+  // VX_CFG_TCU_BPREFETCH_ENABLE).
+  void fill_b(std::vector<LmemRead> reads, uint32_t slot = 0);
 
   bool filling_a(uint32_t b) const;
-  bool filling_b() const;
+  bool filling_b(uint32_t slot = 0) const;
+
+  // Read priority among the B slots: order[0] is the slot serving uops, then
+  // the prefetch slots nearest first. `n` entries.
+  void set_b_order(const uint32_t* order, uint32_t n);
 
   std::shared_ptr<mem_block_t> read_a(uint32_t b, uint64_t line_addr) const;
   std::shared_ptr<mem_block_t> read_b(uint64_t line_addr) const;
 
   // Drop the buffer's contents and abandon a fill in progress.
   void invalidate_a(uint32_t b);
-  void invalidate_b();
+  void invalidate_b();               // both slots
+  void invalidate_b(uint32_t slot);
 
   // Bank-row reads issued since the last reset (perf counter).
   uint64_t reads() const;

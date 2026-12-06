@@ -38,6 +38,7 @@ public:
   }
 
   CmuCommandModel::Outputs output() const { return model_.outputs(); }
+  bool ready(const CmuCommandModel::Inputs& in) const { return model_.outputs(in).request_ready; }
 
   void reset() {
     CmuCommandModel::Inputs in;
@@ -59,12 +60,14 @@ public:
     dut_.cmd_ready = in.command_ready;
     dut_.done_valid = in.completion_valid;
     dut_.done_error = in.completion_error;
+    dut_.slot_status = in.slot_status;
+    dut_.protocol_error = in.protocol_error;
     dut_.eval();
     dut_.clk = 1;
     dut_.eval();
     model_.tick(in);
     ++cycle_;
-    auto expected = model_.outputs();
+    auto expected = model_.outputs(in);
     auto actual = rtl_output();
     trace(model_trace_, expected);
     trace(rtl_trace_, actual);
@@ -168,6 +171,32 @@ private:
   std::ofstream model_trace_;
 };
 
+void blocking_wait(Testbench& tb) {
+  tb.reset();
+  tb.write(0, VX_CMU_REG_WAIT_COUNT, 1);
+  CmuCommandModel::Inputs in;
+  in.request_valid = true;
+  in.request = {0, 0, VX_CMU_REG_WAIT_COUNT, false, 0, 0};
+  for (unsigned i = 0; i < 8; ++i) {
+    tb.require(!tb.ready(in), "wait blocks until target retirement");
+    tb.step(in);
+    tb.require(!tb.output().response_valid, "blocked wait has no response");
+  }
+  tb.write(0, VX_CMU_REG_DOORBELL, VX_CMU_OP_FENCE);
+  tb.step();
+  tb.dispatch_and_complete();
+  tb.require(tb.read(0, VX_CMU_REG_WAIT_COUNT) == 0, "wait returns success at target");
+  tb.write(0, VX_CMU_REG_WAIT_COUNT, 2);
+  in.protocol_error = true;
+  tb.require(tb.ready(in), "protocol failure releases blocked wait");
+  tb.step(in);
+  tb.require(tb.output().response.data == VX_CMU_ERR_PROTOCOL, "wait returns protocol error");
+  tb.reset();
+  tb.write(0, VX_CMU_REG_WAIT_COUNT, 0xffffffffu);
+  tb.require(tb.read(0, VX_CMU_REG_WAIT_COUNT) == 0, "wait target compares modulo 32 bits");
+  tb.reset();
+}
+
 void directed(Testbench& tb) {
   constexpr uint32_t other = CMU_TEST_CLIENTS - 1;
   tb.require(tb.read(0, VX_CMU_REG_VERSION) == VX_CMU_ABI_VERSION, "version");
@@ -191,8 +220,6 @@ void directed(Testbench& tb) {
   auto snapshot = tb.output().command.words;
   tb.write(other, VX_CMU_REG_DESC_BASE, 0x12345678);
   tb.require(tb.output().command.words == snapshot, "staging cannot alter pending command");
-  tb.write(0, VX_CMU_REG_DOORBELL, VX_CMU_OP_LOAD, VX_CMU_ERR_BUSY);
-  tb.write(0, VX_CMU_REG_DOORBELL, VX_CMU_OP_FENCE, VX_CMU_ERR_BUSY);
   tb.write(0, VX_CMU_REG_DOORBELL, 0, VX_CMU_ERR_OPCODE);
   tb.require(tb.read(0, VX_CMU_REG_STATUS) == 1, "busy status while output is stalled");
   tb.dispatch_and_complete(7);
@@ -201,7 +228,8 @@ void directed(Testbench& tb) {
   tb.require(tb.read(other, VX_CMU_REG_DONE_ERROR) == 7, "backend error preserved");
   tb.require(tb.read(other, VX_CMU_REG_STATUS) == 2, "completion status");
   tb.write(other, VX_CMU_REG_DOORBELL, VX_CMU_OP_FENCE);
-  tb.require(!tb.output().busy && !tb.output().command_valid, "fence completes locally when idle");
+  tb.require(tb.output().busy && tb.output().command_valid, "fence requires backend synchronization");
+  tb.dispatch_and_complete();
   tb.require(tb.read(other, VX_CMU_REG_DONE_COUNT) == 2, "fence retirement");
   tb.require(tb.read(other, VX_CMU_REG_DONE_TAG) == 0x12345678, "fence tag");
   tb.require(tb.read(other, VX_CMU_REG_DONE_ERROR) == 0, "fence error");
@@ -212,8 +240,8 @@ void directed(Testbench& tb) {
   tb.write(0, VX_CMU_REG_DESC_BASE, 99, VX_CMU_ERR_ACCESS, 0x3);
   tb.write(0, VX_CMU_REG_DOORBELL, VX_CMU_OP_STORE, VX_CMU_ERR_ACCESS, 0);
   tb.write(0, VX_CMU_REG_DOORBELL, 0x10000001, VX_CMU_ERR_OPCODE);
-  tb.read(0, VX_CMU_REG_DOORBELL, VX_CMU_ERR_ACCESS);
-  tb.read(0, VX_CMU_REG_DESC_BASE + 4 * VX_CMU_DESC_WORDS, VX_CMU_ERR_ACCESS);
+  tb.read(0, VX_CMU_REG_DOORBELL);
+  tb.read(0, VX_CMU_REG_DESC_BASE + 4 * VX_CMU_DESC_WORDS);
   if (CMU_TEST_CLIENTS == 1 || CMU_TEST_CLIENTS == 3) {
     tb.read(CMU_TEST_CLIENTS, VX_CMU_REG_STATUS, VX_CMU_ERR_ACCESS);
   }
@@ -254,13 +282,14 @@ void directed(Testbench& tb) {
   in.request = {0, 101, VX_CMU_REG_DOORBELL, true, VX_CMU_OP_LOAD, 0xf};
   in.completion_valid = true;
   tb.step(in);
-  tb.require(tb.output().response.error == VX_CMU_ERR_BUSY && !tb.output().busy,
-             "submission on retirement edge sees pre-edge busy");
+  tb.require(tb.output().response.error == VX_CMU_OK && tb.output().busy,
+             "submission on retirement edge enters the queue");
   in = {};
   in.response_ready = true;
   tb.step(in);
   tb.require(tb.read(0, VX_CMU_REG_DONE_COUNT) == 1, "simultaneous completion retained");
 
+  tb.dispatch_and_complete();
   tb.write(0, VX_CMU_REG_DOORBELL, VX_CMU_OP_LOAD);
   tb.reset();
   tb.require(!tb.output().busy && !tb.output().response_valid, "reset pending command");
@@ -271,6 +300,38 @@ void directed(Testbench& tb) {
   tb.reset();
   tb.require(tb.read(0, VX_CMU_REG_DONE_COUNT) == 0, "reset running command");
   tb.require(tb.read(0, VX_CMU_REG_DESC_BASE) == 0, "reset descriptor");
+}
+
+void queued(Testbench& tb) {
+  tb.reset();
+  for (uint32_t i = 0; i <= VX_CFG_CMU_CMD_QUEUE_DEPTH; ++i) {
+    uint32_t core = i % CMU_TEST_CLIENTS;
+    tb.write(core, VX_CMU_REG_DESC_BASE, 100 + i);
+    tb.write(core, VX_CMU_REG_DOORBELL, i == 0 ? VX_CMU_OP_STORE : VX_CMU_OP_FENCE);
+  }
+  CmuCommandModel::Inputs in;
+  in.request_valid = true;
+  in.request = {0, 77, VX_CMU_REG_DOORBELL, true, VX_CMU_OP_COMPUTE, 0xf};
+  for (unsigned i = 0; i < 8; ++i) {
+    tb.require(!tb.ready(in), "full queue backpressures doorbells");
+    tb.step(in);
+  }
+  tb.require(tb.read(0, VX_CMU_REG_SUBMIT_COUNT) == VX_CFG_CMU_CMD_QUEUE_DEPTH / CMU_TEST_CLIENTS + 1,
+             "full queue does not accept stalled submissions");
+  for (uint32_t i = 0; i <= VX_CFG_CMU_CMD_QUEUE_DEPTH; ++i) {
+    tb.require(tb.output().command_valid, "queued command available");
+    tb.require(tb.output().command.core == i % CMU_TEST_CLIENTS, "FIFO preserves owner");
+    tb.require(tb.output().command.words[0] == 100 + i, "FIFO preserves snapshot");
+    in = {};
+    in.command_ready = true;
+    tb.step(in);
+    in = {};
+    in.completion_valid = true;
+    tb.step(in);
+    tb.step();
+  }
+  tb.require(!tb.output().busy, "queued prefix drained");
+  tb.reset();
 }
 
 void randomized(Testbench& tb, uint32_t seed) {
@@ -302,7 +363,7 @@ void randomized(Testbench& tb, uint32_t seed) {
     in.command_ready = (rng() % 5 == 0);
     in.completion_valid = tb.output().completion_ready && (rng() % 8 == 0);
     in.completion_error = rng();
-    const bool accepted = in.request_valid && tb.output().request_ready;
+    const bool accepted = in.request_valid && tb.ready(in);
     tb.step(in);
     if (accepted || in.reset) {
       in.request_valid = false;
@@ -323,7 +384,9 @@ int main(int argc, char** argv) {
       throw std::runtime_error("usage: cmu_cmd [trace-prefix]");
     }
     Testbench tb(trace_prefix);
+    blocking_wait(tb);
     directed(tb);
+    queued(tb);
     for (uint32_t seed : {1u, 254u, 0xc0ffeeu}) {
       randomized(tb, seed);
     }

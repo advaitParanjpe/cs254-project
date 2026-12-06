@@ -48,6 +48,14 @@ public:
     return total_stalls_;
   }
 
+  uint64_t gpr_reads() const {
+    return gpr_reads_;
+  }
+
+  uint64_t tcu_gpr_reads() const {
+    return tcu_gpr_reads_;
+  }
+
   // DTM debug-only accessor: returns a mutable ref to the integer
   // register file entry for warp slot `slot`, register `reg`, lane `lane`.
   // Used exclusively by sim/simx/dtm/debug_module.cpp (single-hart debug,
@@ -74,6 +82,8 @@ private:
   uint32_t num_threads_;
 
   uint32_t total_stalls_ = 0;
+  uint64_t gpr_reads_ = 0;
+  uint64_t tcu_gpr_reads_ = 0;
   instr_trace_t* cur_trace_ = nullptr;
   uint64_t       release_cycle_ = 0;
 

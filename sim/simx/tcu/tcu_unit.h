@@ -62,12 +62,14 @@ public:
 		uint64_t latency = 0;
 		uint64_t tbuf_stalls = 0;      // cycles a WGMMA uop waits on its A stripe or the B row, summed over buffers
 		uint64_t tbuf_cache_hits = 0;  // cycles the resident B row serves the representative block
+		uint64_t tbuf_prefetches = 0;  // B rows fetched ahead (VX_CFG_TCU_BPREFETCH_ENABLE)
 		uint64_t lmem_reads = 0;       // bank-row reads issued by the A and B buffers
 
 		PerfStats& operator+=(const PerfStats& rhs) {
 			this->latency          += rhs.latency;
 			this->tbuf_stalls      += rhs.tbuf_stalls;
 			this->tbuf_cache_hits  += rhs.tbuf_cache_hits;
+			this->tbuf_prefetches  += rhs.tbuf_prefetches;
 			this->lmem_reads       += rhs.lmem_reads;
 			return *this;
 		}

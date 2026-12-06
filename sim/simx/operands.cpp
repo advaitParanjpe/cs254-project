@@ -150,6 +150,22 @@ uint32_t Operands::total_stalls() const {
   return total;
 }
 
+uint64_t Operands::gpr_reads() const {
+  uint64_t total = 0;
+  for (const auto& opc_unit : opc_units_) {
+    total += opc_unit->gpr_reads();
+  }
+  return total;
+}
+
+uint64_t Operands::tcu_gpr_reads() const {
+  uint64_t total = 0;
+  for (const auto& opc_unit : opc_units_) {
+    total += opc_unit->tcu_gpr_reads();
+  }
+  return total;
+}
+
 Word& Operands::dtm_ireg(uint32_t wid, uint32_t reg) {
   // DTM debug single-hart access: lane is selected by Core (we are inside
   // one issue-lane already), so the wid we receive is whole-warp; we look

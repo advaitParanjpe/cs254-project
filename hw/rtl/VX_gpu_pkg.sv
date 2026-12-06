@@ -1410,7 +1410,14 @@ package VX_gpu_pkg;
     // (Sparse metadata does not fetch from LMEM — it preloads into the
     // VX_tcu_sp_meta SRAM via TCU_LD ahead of the MMA dispatch.)
     localparam TCU_LMEM_ATTR_W = 1;
-    localparam TCU_LMEM_BLK_TAG_W = UUID_WIDTH + 1;
+    // Tag value: with the B-row prefetch the bbuf tags each read with its
+    // destination (0 = demand slot, k+1 = prefetch ring row k).
+`ifdef VX_CFG_TCU_BPREFETCH_ENABLE
+    localparam TCU_LMEM_TAG_VALUE_W = `CLOG2(`VX_CFG_TCU_BPREFETCH_DEPTH + 2);
+`else
+    localparam TCU_LMEM_TAG_VALUE_W = 1;
+`endif
+    localparam TCU_LMEM_BLK_TAG_W = UUID_WIDTH + TCU_LMEM_TAG_VALUE_W;
     localparam TCU_LMEM_NUM_MASTERS = `VX_CFG_NUM_TCU_BLOCKS + 1;
     localparam TCU_LMEM_TAG_W = TCU_LMEM_BLK_TAG_W + `ARB_SEL_BITS(TCU_LMEM_NUM_MASTERS, 1);
 
@@ -1674,7 +1681,8 @@ package VX_gpu_pkg;
     localparam TCACHE_MEM_ARB_IDX   = DCACHE_MEM_ARB_IDX + 1;
     localparam RTCACHE_MEM_ARB_IDX  = TCACHE_MEM_ARB_IDX + `VX_CFG_EXT_TEX_ENABLED;
     localparam DXA_MEM_ARB_IDX      = RTCACHE_MEM_ARB_IDX + `VX_CFG_EXT_RTU_ENABLED;
-    localparam SOCKET_MEM_ARB_REQS  = 2 + `VX_CFG_EXT_TEX_ENABLED + `VX_CFG_EXT_RTU_ENABLED + `VX_CFG_EXT_DXA_ENABLED;
+    localparam CMU_MEM_ARB_IDX = DXA_MEM_ARB_IDX + `VX_CFG_EXT_DXA_ENABLED;
+    localparam SOCKET_MEM_ARB_REQS  = 2 + `VX_CFG_EXT_TEX_ENABLED + `VX_CFG_EXT_RTU_ENABLED + `VX_CFG_EXT_DXA_ENABLED + `VX_CFG_EXT_CMU_ENABLED;
 
     // Widest tag among the socket arb inputs (DXA adapts to the given budget)
 `ifdef VX_CFG_EXT_TEX_ENABLE

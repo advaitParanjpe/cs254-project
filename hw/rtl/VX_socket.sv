@@ -191,6 +191,13 @@ module VX_socket import VX_gpu_pkg::*, VX_tlb_pkg::*;
         .TAG_WIDTH (DCACHE_MEM_TAG_WIDTH)
     ) dcache_mem_bus_if[L1_MEM_PORTS]();
 
+`ifdef VX_CFG_EXT_CMU_ENABLE
+    VX_mem_bus_if #(
+        .DATA_SIZE (DCACHE_WORD_SIZE),
+        .TAG_WIDTH (DCACHE_TAG_WIDTH)
+    ) cmu_cache_bus_if[`VX_CFG_SOCKET_SIZE * DCACHE_NUM_REQS]();
+`endif
+
     VX_cache_cluster #(
         .INSTANCE_ID    (`SFORMATF(("%s-dcache", INSTANCE_ID))),
         .NUM_UNITS      (`VX_CFG_NUM_DCACHES),
@@ -225,7 +232,11 @@ module VX_socket import VX_gpu_pkg::*, VX_tlb_pkg::*;
     `endif
         .clk            (clk),
         .reset          (reset),
+    `ifdef VX_CFG_EXT_CMU_ENABLE
+        .core_bus_if    (cmu_cache_bus_if),
+    `else
         .core_bus_if    (dcache_phys_bus_if),
+    `endif
         .mem_bus_if     (dcache_mem_bus_if)
     );
 
@@ -699,6 +710,24 @@ module VX_socket import VX_gpu_pkg::*, VX_tlb_pkg::*;
         `UNUSED_PIN (busy)
     );
 
+`ifdef VX_CFG_EXT_CMU_ENABLE
+    VX_mem_bus_if #(
+        .DATA_SIZE (DXA_LMEM_WORD_SIZE), .TAG_WIDTH (DXA_LMEM_OUT_TAG_W),
+        .ATTR_WIDTH (DXA_LMEM_ATTR_W), .ADDR_WIDTH (DXA_LMEM_ADDR_W)
+    ) dxa_normal_bus_if[1](), cmu_dxa_bus_if();
+    wire cmu_dest = dxa_lmem_bus_if[0].req_data.addr[16-$clog2(DXA_LMEM_WORD_SIZE)];
+    assign cmu_dxa_bus_if.req_valid = dxa_lmem_bus_if[0].req_valid && cmu_dest;
+    assign cmu_dxa_bus_if.req_data = dxa_lmem_bus_if[0].req_data;
+    assign cmu_dxa_bus_if.rsp_ready = 1'b1;
+    assign dxa_normal_bus_if[0].req_valid = dxa_lmem_bus_if[0].req_valid && !cmu_dest;
+    assign dxa_normal_bus_if[0].req_data = dxa_lmem_bus_if[0].req_data;
+    assign dxa_normal_bus_if[0].rsp_ready = dxa_lmem_bus_if[0].rsp_ready;
+    assign dxa_lmem_bus_if[0].req_ready = cmu_dest ? cmu_dxa_bus_if.req_ready : dxa_normal_bus_if[0].req_ready;
+    assign dxa_lmem_bus_if[0].rsp_valid = dxa_normal_bus_if[0].rsp_valid;
+    assign dxa_lmem_bus_if[0].rsp_data = dxa_normal_bus_if[0].rsp_data;
+    `UNUSED_VAR ({cmu_dxa_bus_if.rsp_valid, cmu_dxa_bus_if.rsp_data})
+`endif
+
     // Route DXA lmem requests to per-core buses using core_local_id from tag.
     // Tag value layout: {core_id[NC_BITS-1:0], engine_value[0]}
     // core_local_id = core_id[CORE_LOCAL_BITS-1:0]
@@ -709,6 +738,24 @@ module VX_socket import VX_gpu_pkg::*, VX_tlb_pkg::*;
         .ATTR_WIDTH  (DXA_LMEM_ATTR_W),
         .ADDR_WIDTH  (DXA_LMEM_ADDR_W)
     ) per_core_dxa_lmem_bus_if[`VX_CFG_SOCKET_SIZE]();
+
+    VX_mem_bus_if #(
+        .DATA_SIZE (DXA_LMEM_WORD_SIZE), .TAG_WIDTH (DXA_LMEM_OUT_TAG_W),
+        .ATTR_WIDTH (DXA_LMEM_ATTR_W), .ADDR_WIDTH (LMEM_DMA_ADDR_WIDTH)
+    ) per_core_dxa_local_bus_if[`VX_CFG_SOCKET_SIZE]();
+    for (genvar c = 0; c < `VX_CFG_SOCKET_SIZE; ++c) begin : g_dxa_local_addr
+        assign per_core_dxa_local_bus_if[c].req_valid = per_core_dxa_lmem_bus_if[c].req_valid;
+        assign per_core_dxa_local_bus_if[c].req_data.rw = per_core_dxa_lmem_bus_if[c].req_data.rw;
+        assign per_core_dxa_local_bus_if[c].req_data.addr = LMEM_DMA_ADDR_WIDTH'(per_core_dxa_lmem_bus_if[c].req_data.addr);
+        assign per_core_dxa_local_bus_if[c].req_data.data = per_core_dxa_lmem_bus_if[c].req_data.data;
+        assign per_core_dxa_local_bus_if[c].req_data.byteen = per_core_dxa_lmem_bus_if[c].req_data.byteen;
+        assign per_core_dxa_local_bus_if[c].req_data.attr = per_core_dxa_lmem_bus_if[c].req_data.attr;
+        assign per_core_dxa_local_bus_if[c].req_data.tag = per_core_dxa_lmem_bus_if[c].req_data.tag;
+        assign per_core_dxa_lmem_bus_if[c].req_ready = per_core_dxa_local_bus_if[c].req_ready;
+        assign per_core_dxa_lmem_bus_if[c].rsp_valid = per_core_dxa_local_bus_if[c].rsp_valid;
+        assign per_core_dxa_lmem_bus_if[c].rsp_data = per_core_dxa_local_bus_if[c].rsp_data;
+        assign per_core_dxa_local_bus_if[c].rsp_ready = per_core_dxa_lmem_bus_if[c].rsp_ready;
+    end
 
     wire [`UP(DXA_LMEM_CORE_LOCAL_BITS)-1:0] dxa_lmem_core_sel;
     if (`VX_CFG_SOCKET_SIZE > 1) begin : g_dxa_lmem_sel
@@ -730,12 +777,30 @@ module VX_socket import VX_gpu_pkg::*, VX_tlb_pkg::*;
         .clk        (clk),
         .reset      (reset),
         .bus_sel    (dxa_lmem_core_sel),
+    `ifdef VX_CFG_EXT_CMU_ENABLE
+        .bus_in_if  (dxa_normal_bus_if),
+    `else
         .bus_in_if  (dxa_lmem_bus_if),
+    `endif
         .bus_out_if (per_core_dxa_lmem_bus_if)
     );
 `endif // VX_CFG_EXT_DXA_ENABLE
 
     ///////////////////////////////////////////////////////////////////////////
+
+    wire cmu_busy;
+`ifdef VX_CFG_EXT_CMU_ENABLE
+    VX_mem_bus_if #(
+        .DATA_SIZE (`VX_CFG_L1_LINE_SIZE), .TAG_WIDTH (SOCKET_MEM_TAG_WIDTH)
+    ) cmu_mem_bus_if();
+    VX_cmu_socket cmu (
+        .clk(clk), .reset(reset),
+        .core_bus_if(dcache_phys_bus_if), .cache_bus_if(cmu_cache_bus_if),
+        .dxa_bus_if(cmu_dxa_bus_if), .mem_bus_if(cmu_mem_bus_if), .busy(cmu_busy)
+    );
+`else
+    assign cmu_busy = 1'b0;
+`endif
 
     // L2-facing memory ports. Port 0 arbitrates icache and dcache with the
     // socket-resident units' memory ports (tcache, rtcache, DXA gmem) as
@@ -764,6 +829,10 @@ module VX_socket import VX_gpu_pkg::*, VX_tlb_pkg::*;
         `endif
         `ifdef VX_CFG_EXT_DXA_ENABLE
             `ASSIGN_VX_MEM_BUS_IF (socket_arb_in_if[DXA_MEM_ARB_IDX], dxa_gmem_bus_if[0]);
+        `endif
+
+        `ifdef VX_CFG_EXT_CMU_ENABLE
+            `ASSIGN_VX_MEM_BUS_IF (socket_arb_in_if[CMU_MEM_ARB_IDX], cmu_mem_bus_if);
         `endif
 
             VX_mem_bus_arb #(
@@ -862,7 +931,7 @@ module VX_socket import VX_gpu_pkg::*, VX_tlb_pkg::*;
 
         `ifdef VX_CFG_EXT_DXA_ENABLE
             .dxa_req_bus_if (per_core_dxa_req_bus_if[core_id]),
-            .dxa_lmem_bus_if(per_core_dxa_lmem_bus_if[core_id]),
+            .dxa_lmem_bus_if(per_core_dxa_local_bus_if[core_id]),
         `endif
 
         `ifdef VX_CFG_EXT_TEX_ENABLE
@@ -905,6 +974,6 @@ module VX_socket import VX_gpu_pkg::*, VX_tlb_pkg::*;
     end
     wire busy_r;
     `BUFFER_EX(busy_r, dcr_bus_if.req_valid | (|per_core_busy), 1'b1, 1, (`VX_CFG_SOCKET_SIZE > 1));
-    assign busy = busy_r | dcr_bus_if.req_valid | kmu_bus_if[0].valid | (|per_core_kmu_valid);
+    assign busy = busy_r | cmu_busy | dcr_bus_if.req_valid | kmu_bus_if[0].valid | (|per_core_kmu_valid);
 
 endmodule

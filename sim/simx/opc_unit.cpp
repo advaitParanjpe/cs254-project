@@ -41,6 +41,8 @@ OpcUnit::~OpcUnit() {}
 
 void OpcUnit::on_reset() {
   total_stalls_ = 0;
+  gpr_reads_ = 0;
+  tcu_gpr_reads_ = 0;
   cur_trace_ = nullptr;
   release_cycle_ = 0;
   // The register files are excluded: they are storage, not pipeline state, and
@@ -68,6 +70,19 @@ static uint32_t compute_bank_conflicts(const instr_trace_t* trace) {
   return stalls;
 }
 
+static uint32_t count_gpr_reads(const instr_trace_t* trace) {
+  uint32_t reads = 0;
+  for (uint32_t i = 0; i < NUM_SRC_REGS; ++i) {
+    auto& reg = trace->src_regs[i];
+    if (reg.type == RegType::None)
+      continue;
+    if (reg.type == RegType::Integer && reg.id() == 0)
+      continue; // x0 is hardwired, not a bank read
+    ++reads;
+  }
+  return reads;
+}
+
 void OpcUnit::on_tick() {
   auto cur_cycle = SimPlatform::instance().cycles();
 
@@ -84,6 +99,13 @@ void OpcUnit::on_tick() {
     auto trace = Input.peek();
     uint32_t stalls = compute_bank_conflicts(trace);
     total_stalls_ += stalls;
+    uint32_t reads = count_gpr_reads(trace);
+    gpr_reads_ += reads;
+  #ifdef VX_CFG_EXT_TCU_ENABLE
+    if (trace->fu_type == FUType::TCU) {
+      tcu_gpr_reads_ += reads;
+    }
+  #endif
     cur_trace_ = trace;
     release_cycle_ = cur_cycle + 1 + stalls;
     Input.pop();

@@ -540,8 +540,10 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
   FlashAttention-3 forward pass (sequence 1024, head dimension 64, one head,
   batch 1) on its FP32 configuration, against the Ampere-style design only.
   Here the cores cannot write the operand SRAM (§4.2 row 4), so GEMM-2's P
-  tile would go core → global memory → DXA. Owner: Person B; approach to be
-  decided.
+  tile would go core → global memory → DXA. Person B implements this
+  ownership path in the [fused MLP workload](cmu_fused.md), using two GEMMs
+  with SIMT ReLU and FP16 conversion between them. Attention remains outside
+  this workload.
 
 ---
 

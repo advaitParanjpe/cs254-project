@@ -38,6 +38,8 @@ Coordinate edits to `VX_config.toml` and `VX_types.toml` together.
 | Sequencer/ingress contract | `docs/proposals/cmu_sequencer.md` | Matches Person A's §3.4 datapath draft |
 | Socket integration | `docs/proposals/cmu_socket.md` | ABI-2 MMIO, DXA routing and cache visibility contract |
 | Full-system regression | `tests/regression/cmu_gemm/`, `ci/testcases/cmu.yaml` | GEMM/GEMV, accumulation, slot reuse, CPU aliases and DXA readback |
+| Fused MLP | `tests/regression/{cmu,tcu,wgmma}_fused/` | Matched single-launch CMU/WMMA/tuned-WGMMA workloads, shared CPU reference and parity/XRT cases |
+| Fused comparison | `ci/cmu_fused_compare.py` | WMMA and four-core equal-MAC WGMMA profiles; reproducible cycle/instruction/memory-request sweeps with raw logs and source snapshots |
 | Original command contract | `docs/proposals/cmu_person_b.md` | ABI-1 history and project ownership |
 
 The [new contract](docs/proposals/cmu_sequencer.md) follows Person A's
@@ -118,18 +120,38 @@ OBJCACHE= VX_XLEN=32 python -m pytest ci -m cmu --strict-markers -v -s
 
 `OBJCACHE=` disables Verilator's optional compiler cache when `ccache` is absent.
 The catalog sets eight threads on each case; the loader does not inherit
-`shape` from category defaults. Four cases compare SimX and RTL retired
-instructions exactly and cycles within 5%; the fifth runs GEMM through XRT
-simulation. See [socket validation](docs/proposals/cmu_socket.md#validation)
+`shape` from category defaults. Thirteen cases compare SimX and RTL retired
+instructions exactly and cycles within 5%; five cases run through XRT
+simulation. Three SimX-only fused cases check maximum dimensions and FP16 rounding.
+The two/four-core cases rotate output ownership and validate every consumer using independent write-back L1 caches. See [socket validation](docs/proposals/cmu_socket.md#validation)
 for results and coverage limits.
 
 ## Next work
 
-1. Extend socket visibility coverage to multiple cores and output ownership handoff.
+1. Extend the [fused MLP comparison](docs/proposals/cmu_fused.md) with decode-shape
+   and scaling experiments. CMU, WMMA and tuned WGMMA fused kernels, the shared
+   CPU reference, parity/XRT cases and a four-core equal-MAC runner are implemented.
 2. Person A: datapath follow-up and area/timing/power; the PE, array, SRAMs,
    C writer and tuned baseline are present on the combined branch.
-3. Person B: fused kernels and experiment sweeps, including equal-MAC baseline
+3. Person B: decode-shape and 2/4-core experiment sweeps, including equal-MAC baseline
    comparisons using the same execution window.
 4. Keep full-system parity and XRT simulation checks passing as integration evolves.
+
+### Person B remaining work estimate
+
+After multicore correctness validation, the remaining work is primarily kernels
+and evaluation, rather than another command/datapath implementation:
+
+| Work package | Deliverable | Estimated focused days |
+|---|---|---:|
+| Decode and equal-MAC sweeps | GEMV/skinny shapes, 2/4-core runs, matched baseline and execution windows, reproducible raw results | 2–4 |
+| Analysis and final deliverables | Figures, interpretation, joint report and presentation | 2–3 |
+
+This is a planning estimate of **4–7 Person B working days**, not a measured
+completion percentage or a deadline. Major parity/integration bugs could add
+time. Person A still owns datapath follow-up and area/timing/power; their
+measurements and the jointly agreed baseline are dependencies for the final
+comparison. Multicore correctness tests alone do not constitute scaling or
+performance results.
 
 The project is being built fresh against Virgo. No tinyNPU code is included.

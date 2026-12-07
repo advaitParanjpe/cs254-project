@@ -94,6 +94,7 @@ public:
       VX_CFG_DCACHE_LATENCY,         // pipeline latency (capacity-scaled, matches hardware)
       VX_CFG_DCACHE_REPL_POLICY,     // replacement policy
       (VX_CFG_DCACHE_ENABLED != 0) && (VX_CFG_L2_ENABLED == 0) && (VX_CFG_L3_ENABLED == 0), // is_llc
+      VX_CFG_SOCKET_SIZE == VX_CFG_NUM_DCACHES ? 1 : 0, // dedicated L1 bypass response register
     });
 
 #ifdef VX_CFG_EXT_TEX_ENABLE

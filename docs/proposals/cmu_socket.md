@@ -79,7 +79,84 @@ are in `build_cmu/cmu-parity-ci.log` and `build_cmu/cmu-abi2-sweep.log`.
 The test catalog must put `shape: {threads: 8}` on each entry because the loader
 does not inherit category-level shape defaults.
 
-These checks cover one core's full-system visibility path and multiple clients
-at the standalone command boundary. Cross-core consumers, dirty-output-buffer
-handoff, fused kernels, area/power and equal-MAC performance comparisons remain
-unvalidated. XRT simulation is AFU coverage, not a physical FPGA run.
+The original checks above cover one core's visibility path and multiple clients
+at the standalone command boundary. Multicore coverage is described below.
+The [fused MLP workload](cmu_fused.md) adds a single-launch SIMT/CMU pipeline.
+Area/power and equal-MAC performance comparisons remain outstanding. XRT simulation is AFU coverage, not a physical FPGA run.
+
+## Multicore ownership regression
+
+`cmu_gemm -p2` and `-p4` launch one full-core workgroup on each core of one
+shared-CMU socket. Each workgroup reserves all four warps to guarantee
+simultaneous residency. The catalog uses one independent L1 per core and
+write-back L1 caches. M must be at least the
+number of peers so each CPU dirties output rows. These are deliberate test
+configuration overrides, not changes to the default architecture.
+
+Each core writes disjoint C rows and issues its own CMU FENCE before handing
+the output to the CMU. All consumers then load clean aliases. After a global
+barrier, the selected producer runs the existing accumulated GEMM and fences;
+every consumer independently fences, reads the complete result through the CPU,
+and reads the first row through DXA. A final barrier prevents early CPU reuse.
+Producer ownership rotates through all cores, exercising each MMIO client and
+reusing operand slots, accumulator and output storage. The reduction length
+alternates between 64 and 128 in the catalog cases, so a previous round's
+result cannot pass as a fresh result; the final round always uses the full K.
+Host validation retains
+all producer/consumer samples (4 for two cores, 16 for four), and status records
+occupy separate cache lines to avoid dirty false sharing.
+
+The catalog adds `parity-handoff-2core`, `parity-handoff-4core`, and
+`afu-handoff-2core`. The parity cases retain exact instruction matching and the
+existing 5% cycle tolerance. Run from a freshly configured build:
+
+```bash
+OBJCACHE= VX_XLEN=32 python -m pytest ci -m cmu -k handoff --strict-markers -v -s
+```
+
+These tests validate an explicit exclusive-ownership protocol. They do not
+claim coherent concurrent CPU/CMU writes, multicore performance scaling, or
+physical FPGA validation.
+
+An exploratory one-warp-per-core run passed numerical checks and exact
+instruction parity (18,380 instructions), but measured 155,726 SimX cycles
+versus 166,672 RTL cycles: a 6.57% gap above the unchanged 5% limit.
+Temporary phase timestamps showed differences across CPU-memory and compute
+phases, not just the CMU fence. This was measured before the cache timing
+correction below. The one-warp variant has not been revalidated after that
+correction; the accepted catalog configuration uses four warps. The historical
+log is `build_cmu/cmu-handoff-2core.log`; instrumentation was removed afterward.
+
+### Cache timing alignment
+
+The ownership workload exposed missing registered stages in SimX's cache
+interconnect. `VX_cache_cluster` registers the shared-core arbiter and every
+multi-cache memory arbiter, including the two-input case; the generic SimX
+arbiter default only inserted latency above two inputs. The model now selects
+those stages explicitly. Dedicated L1 data caches also retain the registered
+response stage in `VX_cache_bypass`; `Cache::Config::core_rsp_delay` models that
+stage for both cached and bypass responses. The instruction-cache wrapper has
+no non-cacheable bypass stage and does not receive that extra delay.
+
+No RTL timing, cache geometry defaults, or parity tolerances were changed.
+
+### Multicore validation results
+
+Validated December 6, 2026: all eight CMU catalog cases pass, including both
+XRT simulation cases. An independent `core:parity-vecadd` check also passes:
+98,320 instructions on both models, 289,600 SimX cycles versus 293,078 RTL
+cycles (1.19%). The final run reports **9 passed**. The final ownership tests retain every producer/consumer
+sample and vary the reduction length across handoffs.
+
+| Case | Instructions (both) | SimX cycles | RTL cycles | Gap |
+|---|---:|---:|---:|---:|
+| Two-core ownership | 23,913 | 71,498 | 68,571 | 4.27% |
+| Four-core ownership | 73,890 | 153,464 | 149,522 | 2.64% |
+
+All CPU, CMU-output and DXA numerical comparisons pass. The four existing
+single-core parity cases remain below 1.6%. Results and complete reproduction
+commands are recorded in `build_cmu/cmu-final-validation.log`. Catalog lint,
+software/simulator isolation, SimX threading-boundary checks and whitespace
+validation also pass. These ownership workloads include deliberate poisoning,
+fences and readbacks; their cycles are correctness-test timings, not benchmark
+numbers for a CMU-versus-TCU performance claim.

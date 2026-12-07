@@ -43,6 +43,7 @@ public:
 		uint8_t latency;        // pipeline latency
 		uint8_t repl_policy;    // replacement policy (ReplPolicy)
 		bool    is_llc;					// is last-level cache
+		uint8_t core_rsp_delay = 0; // registered cache-wrapper response stage
 	};
 
 	struct PerfStats {

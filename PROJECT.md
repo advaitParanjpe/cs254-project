@@ -5,6 +5,11 @@ tensor-core baseline. Follow [Virgo](https://arxiv.org/abs/2408.12073) closely;
 record any necessary Vortex adaptations in the
 [design draft](docs/proposals/cmu_person_b.md).
 
+**Person A / Claude:** read the
+[current handoff and remaining-work checklist](docs/proposals/cmu_person_a_handoff.md)
+before continuing. It links the completed Person B integration/evaluation and
+the remaining physical-cost measurements and joint deliverables.
+
 ## Repository
 
 - GitHub: https://github.com/advaitParanjpe/cs254-project (private).
@@ -39,14 +44,17 @@ Coordinate edits to `VX_config.toml` and `VX_types.toml` together.
 | Socket integration | `docs/proposals/cmu_socket.md` | ABI-2 MMIO, DXA routing and cache visibility contract |
 | Full-system regression | `tests/regression/cmu_gemm/`, `ci/testcases/cmu.yaml` | GEMM/GEMV, accumulation, slot reuse, CPU aliases and DXA readback |
 | Fused MLP | `tests/regression/{cmu,tcu,wgmma}_fused/` | Matched single-launch CMU/WMMA/tuned-WGMMA workloads, shared CPU reference and parity/XRT cases |
-| Fused comparison | `ci/cmu_fused_compare.py` | WMMA and four-core equal-MAC WGMMA profiles; reproducible cycle/instruction/memory-request sweeps with raw logs and source snapshots |
+| Fused comparison | `ci/cmu_fused_compare.py`, `ci/cmu_decode_report.py` | Ten decode/occupancy shapes on 2/4 cores, equal-MAC comparison at four cores, verified raw evidence and figures |
+| Shared activation | `tests/regression/cmu_fused/activation.h` | Inline FP16 round-to-nearest-even conversion for all three device kernels; independent native-reference numerical test |
 | Original command contract | `docs/proposals/cmu_person_b.md` | ABI-1 history and project ownership |
 
 The [new contract](docs/proposals/cmu_sequencer.md) follows Person A's
 128×64×64 stage, 64-KB operand SRAM and 32-KB accumulator. It documents the
 adaptations from Virgo and the typed interfaces. The working tree now includes
 socket/MMIO integration described in [ABI 2](docs/proposals/cmu_socket.md).
-Area, power and comparative performance evaluation remain outstanding.
+The [decode/scaling evaluation](docs/proposals/cmu_decode_scaling.md) records
+comparative launch-cycle results. Area, power and frequency normalization
+remain outstanding.
 
 The [completion contract](docs/proposals/cmu_sequencer.md#store-retirement-and-software-visibility)
 defines STORE retirement as acceptance of all output writes. Software must
@@ -120,34 +128,32 @@ OBJCACHE= VX_XLEN=32 python -m pytest ci -m cmu --strict-markers -v -s
 
 `OBJCACHE=` disables Verilator's optional compiler cache when `ccache` is absent.
 The catalog sets eight threads on each case; the loader does not inherit
-`shape` from category defaults. Thirteen cases compare SimX and RTL retired
-instructions exactly and cycles within 5%; five cases run through XRT
+`shape` from category defaults. Seventeen cases compare SimX and RTL retired
+instructions exactly and cycles within 5%; six cases run through XRT
 simulation. Three SimX-only fused cases check maximum dimensions and FP16 rounding.
 The two/four-core cases rotate output ownership and validate every consumer using independent write-back L1 caches. See [socket validation](docs/proposals/cmu_socket.md#validation)
 for results and coverage limits.
 
 ## Next work
 
-1. Extend the [fused MLP comparison](docs/proposals/cmu_fused.md) with decode-shape
-   and scaling experiments. CMU, WMMA and tuned WGMMA fused kernels, the shared
-   CPU reference, parity/XRT cases and a four-core equal-MAC runner are implemented.
+1. Integrate the completed [decode/scaling study](docs/proposals/cmu_decode_scaling.md)
+   into the joint report and presentation, preserving its resource and occupancy limits.
 2. Person A: datapath follow-up and area/timing/power; the PE, array, SRAMs,
    C writer and tuned baseline are present on the combined branch.
-3. Person B: decode-shape and 2/4-core experiment sweeps, including equal-MAC baseline
-   comparisons using the same execution window.
+3. Person B: profile stage/stall contributions to limited WGMMA scaling and
+   follow up the legacy library-conversion timing drift documented in the study.
 4. Keep full-system parity and XRT simulation checks passing as integration evolves.
 
 ### Person B remaining work estimate
 
-After multicore correctness validation, the remaining work is primarily kernels
-and evaluation, rather than another command/datapath implementation:
+The decode and equal-MAC sweep deliverable is complete. Remaining work is
+interpretation, joint reporting and integration of Person A's measurements:
 
 | Work package | Deliverable | Estimated focused days |
 |---|---|---:|
-| Decode and equal-MAC sweeps | GEMV/skinny shapes, 2/4-core runs, matched baseline and execution windows, reproducible raw results | 2–4 |
 | Analysis and final deliverables | Figures, interpretation, joint report and presentation | 2–3 |
 
-This is a planning estimate of **4–7 Person B working days**, not a measured
+This is a planning estimate of **2–3 Person B working days**, not a measured
 completion percentage or a deadline. Major parity/integration bugs could add
 time. Person A still owns datapath follow-up and area/timing/power; their
 measurements and the jointly agreed baseline are dependencies for the final

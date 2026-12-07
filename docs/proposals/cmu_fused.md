@@ -242,3 +242,19 @@ an XRT case at M=33/K=192, and a SimX M=128/K=4096 rounding-boundary case:
 ```bash
 OBJCACHE= VX_XLEN=32 python -m pytest ci -m cmu -k wgmma-fused --strict-markers -v -s
 ```
+
+## Decode/scaling milestone
+
+The [decode and two/four-core study](cmu_decode_scaling.md) extends this
+contract with ten shapes, audited raw evidence and regenerated figures.
+`--profile=wgmma-scaling --cores=2|4 --decode-shapes` keeps WGMMA's per-core
+geometry fixed; only four cores match CMU's installed MAC capacity.
+
+All three device kernels now share `cmu_fused/activation.h`, which converts
+FP32 to FP16 with round-to-nearest, ties-to-even using integer operations.
+It removes the target runtime conversion call while preserving subnormals,
+overflow, signed zero and quiet NaN payloads. ReLU is applied before conversion.
+The host reference still uses a native `_Float16` cast. The standalone numerical
+test checks 1,256,000 values, including every finite FP16 rounding boundary
+and its adjacent FP32 values. Earlier cycle tables describe the previous
+library-conversion implementation; use the decode study for current results.

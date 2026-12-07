@@ -3,6 +3,7 @@
 #include <vx_intrinsics.h>
 #include <vx_dxa.h>
 #include "common.h"
+#include "activation.h"
 #include "layout.h"
 
 namespace vt = vortex::tensor;
@@ -61,11 +62,11 @@ static void gemm(kernel_arg_t* arg, bool second) {
 __kernel void kernel_main(kernel_arg_t* __UNIFORM__ arg) {
   gemm(arg, false);
   auto hidden = reinterpret_cast<const float*>(uintptr_t(arg->hidden));
-  auto activated = reinterpret_cast<_Float16*>(uintptr_t(arg->activated));
-  auto local = reinterpret_cast<_Float16*>(__local_mem());
+  auto activated = reinterpret_cast<uint16_t*>(uintptr_t(arg->activated));
+  auto local = reinterpret_cast<uint16_t*>(__local_mem());
   for (uint32_t i = threadIdx.x; i < fw::rows * 64; i += blockDim.x) {
     const uint32_t global = blockIdx.x * fw::rows * 64 + i;
-    const _Float16 value = _Float16(hidden[global] > 0.0f ? hidden[global] : 0.0f);
+    const uint16_t value = fused::relu_half(hidden[global]);
     activated[global] = value;
     local[fw::a_index(i / 64, i % 64)] = value;
   }

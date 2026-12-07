@@ -1,4 +1,5 @@
 all:
+	$(MAKE) -C issue_arbiter
 	$(MAKE) -C cmu_cmd
 	$(MAKE) -C cmu_pe
 	$(MAKE) -C cmu_array
@@ -39,6 +40,7 @@ all:
 	$(MAKE) -C tex_lerp
 
 run:
+	$(MAKE) -C issue_arbiter run
 	$(MAKE) -C cmu_cmd run
 	$(MAKE) -C cmu_pe run
 	$(MAKE) -C cmu_array run
@@ -145,6 +147,7 @@ run-tcu-dsp:
 	$(call tcu_tfr_suite)
 
 clean:
+	$(MAKE) -C issue_arbiter clean
 	$(MAKE) -C cmu_cmd clean
 	$(MAKE) -C cmu_pe clean
 	$(MAKE) -C cmu_array clean

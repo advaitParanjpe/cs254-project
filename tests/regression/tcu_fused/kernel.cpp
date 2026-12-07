@@ -2,6 +2,7 @@
 #include <vx_tensor.h>
 #include <vx_intrinsics.h>
 #include "common.h"
+#include "activation.h"
 
 namespace vt = vortex::tensor;
 using ctx = vt::wmma_context<VX_CFG_NUM_THREADS, vt::fp16, vt::fp32>;
@@ -34,13 +35,13 @@ __kernel void kernel_main(kernel_arg_t* __UNIFORM__ arg) {
   auto b = reinterpret_cast<const ctx::input_t*>(uintptr_t(arg->b));
   auto w = reinterpret_cast<const ctx::input_t*>(uintptr_t(arg->w));
   auto hidden = reinterpret_cast<float*>(uintptr_t(arg->hidden));
-  auto activated = reinterpret_cast<_Float16*>(uintptr_t(arg->activated));
+  auto activated = reinterpret_cast<uint16_t*>(uintptr_t(arg->activated));
   auto output = reinterpret_cast<float*>(uintptr_t(arg->output));
   auto status = reinterpret_cast<uint32_t*>(uintptr_t(arg->status));
   gemm(a, b, hidden, arg->m, arg->k);
   const uint32_t rows = ((arg->m + ctx::tileM - 1) / ctx::tileM) * ctx::tileM;
   for (uint32_t i = threadIdx.x; i < rows * 64; i += blockDim.x) {
-    activated[i] = _Float16(hidden[i] > 0.0f ? hidden[i] : 0.0f);
+    activated[i] = fused::relu_half(hidden[i]);
   }
   __syncthreads();
   gemm(reinterpret_cast<const ctx::input_t*>(activated), w, output, arg->m, 64);

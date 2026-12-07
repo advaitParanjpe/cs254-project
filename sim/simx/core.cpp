@@ -30,6 +30,7 @@
 #include "dxa_core.h"
 #include "lsu_mem_adapter.h"
 #include "scoreboard.h"
+#include "issue_arbiter.h"
 #include "operands.h"
 #include "dispatcher.h"
 #include "func_unit.h"
@@ -69,7 +70,7 @@ public:
     , fetch_latch_(ctx, "fetch_latch", 2, 2)
     , decode_latch_(ctx, "decode_latch", 1, 2)
     , pending_icache_(VX_CFG_NUM_WARPS)
-    , ibuffer_arbs_(VX_CFG_ISSUE_WIDTH, {ArbiterType::GTO, PER_ISSUE_WARPS})
+    , ibuffer_arbs_(VX_CFG_ISSUE_WIDTH, IssueArbiter(PER_ISSUE_WARPS))
     , issue_lock_owner_(VX_CFG_ISSUE_WIDTH, kLockOpen)
     , fu_credits_(VX_CFG_ISSUE_WIDTH, std::vector<uint32_t>((uint32_t)FUType::Count, 0))
     , fu_full_(VX_CFG_ISSUE_WIDTH, BitVector<>((uint32_t)FUType::Count, 0))
@@ -248,6 +249,9 @@ public:
     std::static_pointer_cast<AluUnit>(func_units_.at((int)FUType::ALU))->branch_ctl_out.bind(&simobject_->branch_ctl_in);
     std::static_pointer_cast<SfuUnit>(func_units_.at((int)FUType::SFU))->warp_ctl_out.bind(&simobject_->warp_ctl_in);
   #ifdef VX_CFG_EXT_TCU_ENABLE
+    // The TCU lane skid buffer registers ready: a full input cannot accept
+    // a replacement in the cycle the TCU consumes its head.
+    dispatchers_.at((int)FUType::TCU) = SimPlatform::instance().create_object<Dispatcher>(name.c_str(), simobject_, VX_CFG_DISPATCH_QUEUE_SIZE, VX_CFG_NUM_TCU_BLOCKS, VX_CFG_NUM_TCU_LANES, 1);
     snprintf(sname, 100, "%s-tcu", name.c_str());
     tcu_unit_ = SimPlatform::instance().create_object<TcuUnit>(sname, simobject_);
     func_units_.at((int)FUType::TCU) = tcu_unit_;
@@ -274,8 +278,7 @@ public:
   #endif
   #endif
 
-    // initialize dispatchers after the units they feed, so a unit takes its
-    // input before the dispatcher fills it in the same cycle.
+    // Initialize the remaining dispatchers after the units they feed.
     {
       // A reduced-width ALU or FPU registers the op once more on its way in.
       uint32_t alu_dly = AluUnit::kGather ? 2 : 1;
@@ -284,9 +287,6 @@ public:
       dispatchers_.at((int)FUType::FPU) = SimPlatform::instance().create_object<Dispatcher>(name.c_str(), simobject_, VX_CFG_DISPATCH_QUEUE_SIZE, VX_CFG_NUM_FPU_BLOCKS, VX_CFG_NUM_FPU_LANES, fpu_dly);
       dispatchers_.at((int)FUType::LSU) = SimPlatform::instance().create_object<Dispatcher>(name.c_str(), simobject_, VX_CFG_DISPATCH_QUEUE_SIZE, VX_CFG_NUM_LSU_BLOCKS, VX_CFG_NUM_LSU_LANES, 1);
       dispatchers_.at((int)FUType::SFU) = SimPlatform::instance().create_object<Dispatcher>(name.c_str(), simobject_, VX_CFG_DISPATCH_QUEUE_SIZE, VX_CFG_NUM_SFU_BLOCKS, VX_CFG_NUM_SFU_LANES, 1);
-    #ifdef VX_CFG_EXT_TCU_ENABLE
-      dispatchers_.at((int)FUType::TCU) = SimPlatform::instance().create_object<Dispatcher>(name.c_str(), simobject_, VX_CFG_DISPATCH_QUEUE_SIZE, VX_CFG_NUM_TCU_BLOCKS, VX_CFG_NUM_TCU_LANES, 1);
-    #endif
       for (uint32_t fu = 0; fu < (uint32_t)FUType::Count; ++fu) {
         auto& dispatch = dispatchers_.at(fu);
         auto& func_unit = func_units_.at(fu);
@@ -650,7 +650,7 @@ public:
 
       if (ready_set.any()) {
         // select one instruction from ready set
-        auto w = ibuffer_arbs_.at(iw).grant(ready_set);
+        auto w = ibuffer_arbs_.at(iw).select(ready_set);
         uint32_t wid = w * VX_CFG_ISSUE_WIDTH + iw;
         auto& ibuffer = ibuffers_.at(wid);
         auto trace = ibuffer->peek();
@@ -661,6 +661,7 @@ public:
 
         // to operand stage
         if (operands_.at(iw)->Input.try_send(uop_trace)) {
+          ibuffer_arbs_.at(iw).accept(w);
           // capture register operands at issue (Operands owns regfile)
           operands_.at(iw)->fetch_operands(uop_trace);
           // spend a dispatch credit for the target FU
@@ -1123,7 +1124,7 @@ private:
   // before retirement; commit() grants among them fixed-priority.
   std::vector<std::vector<std::unique_ptr<SimChannel<instr_trace_t*>>>> commit_queues_;
 
-  std::vector<Arbiter> ibuffer_arbs_;
+  std::vector<IssueArbiter> ibuffer_arbs_;
 
   static constexpr uint32_t kLockOpen = ~0u;
   std::vector<uint32_t> issue_lock_owner_; // [iw] slot-local warp holding the issue lock

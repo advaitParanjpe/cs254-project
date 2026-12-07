@@ -960,7 +960,7 @@ public:
   }
 
   void reset() override {
-    last_grant_ = 0;
+    last_grant_ = size_ - 1;
   }
 
 private:
@@ -1516,6 +1516,9 @@ void TxArbiter<Type>::on_tick() {
 
   // process inputs
   for (uint32_t o = 0; o < O; ++o) {
+    // RTL advances arbitration only on an accepted output-buffer write.
+    if (Outputs.at(o).full())
+      continue;
     BitVector<> requests(R);
     for (uint32_t r = 0; r < R; ++r) {
       uint32_t i = o * R + r;

@@ -3,6 +3,7 @@
 #include <vx_dxa.h>
 #include <vx_cmu.h>
 #include "common.h"
+#include "activation.h"
 
 namespace cmu = vortex::cmu;
 
@@ -60,7 +61,7 @@ __kernel void kernel_main(kernel_arg_t* arg) {
   auto error = reinterpret_cast<volatile uint32_t*>(__local_mem());
   auto status = reinterpret_cast<uint32_t*>(uintptr_t(arg->status));
   auto hidden = reinterpret_cast<const float*>(uintptr_t(arg->hidden));
-  auto activated = reinterpret_cast<_Float16*>(uintptr_t(arg->activated));
+  auto activated = reinterpret_cast<uint16_t*>(uintptr_t(arg->activated));
   if (threadIdx.x == 0) {
     *error = cmu::read(VX_CMU_REG_VERSION) == VX_CMU_ABI_VERSION ? 0 : 0x100;
   }
@@ -70,7 +71,7 @@ __kernel void kernel_main(kernel_arg_t* arg) {
   }
   if (!*error) {
     for (uint32_t i = threadIdx.x; i < arg->m * 64; i += blockDim.x) {
-      activated[i] = _Float16(hidden[i] > 0.0f ? hidden[i] : 0.0f);
+      activated[i] = fused::relu_half(hidden[i]);
     }
     __syncthreads();
     // DXA bypasses L1: publish all SIMT stores before transferring ownership.

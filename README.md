@@ -5,18 +5,22 @@ Course project based on **Vortex v3.0**, following the
 [reference implementation](https://github.com/ucb-bar/virgo).
 
 **Start here:** [project setup and collaboration](PROJECT.md) ·
-[design draft and Person B work](docs/proposals/cmu_person_b.md).
+[Person A / Claude handoff](docs/proposals/cmu_person_a_handoff.md).
 
 **Person A (branch `person-a/array`):** design and results in
 [docs/proposals/cmu_design.md](docs/proposals/cmu_design.md); instructions to
 reproduce the progress report in [ci/p8/README.md](ci/p8/README.md).
 
-**Person B (branch `person-b/cmu-command`):** a command-front-end prototype, an
-array-facing sequencer and a protected DXA operand-write boundary, with matching
-RTL/C++ unit tests. See the [sequencer and boundary contract](docs/proposals/cmu_sequencer.md).
+**Person B (branch `person-b/cmu-command`):** ABI-2 command/sequencer/DXA
+control, GPU/socket and SimX integration, GEMM/GEMV/fused-MLP workloads, and
+the completed decode/two-four-core performance study. See the
+[socket contract](docs/proposals/cmu_socket.md) and
+[current evaluation](docs/proposals/cmu_decode_scaling.md).
 
-GPU/SimX integration and performance evaluation remain pending. The original
-Vortex documentation follows below.
+The project is in final evaluation and write-up. Person A's area/timing/power
+measurements and the joint report/presentation remain; the handoff above
+records the details and validation evidence. The original Vortex documentation
+follows below.
 
 ---
 

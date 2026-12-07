@@ -225,7 +225,8 @@ public:
     constexpr uint32_t kSocketArbIns = 2
         + VX_CFG_EXT_TEX_ENABLED + VX_CFG_EXT_RTU_ENABLED + VX_CFG_EXT_DXA_ENABLED + VX_CFG_EXT_CMU_ENABLED;
     snprintf(sname, 100, "%s-mem_arb0", name.c_str());
-    auto sock_arb = MemArbiter::Create(sname, ArbiterType::Priority, kSocketArbIns, 1);
+    // The boundary slices below implement the RTL arbiter's registered outputs.
+    auto sock_arb = MemArbiter::Create(sname, ArbiterType::Priority, kSocketArbIns, 1, 0, 0);
     icaches_->mem_req_out.at(0).bind(&sock_arb->ReqIn.at(0));
     sock_arb->RspOut.at(0).bind(&icaches_->mem_rsp_in.at(0));
     dcaches_->mem_req_out.at(0).bind(&sock_arb->ReqIn.at(1));

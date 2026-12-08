@@ -1,0 +1,4 @@
+PASS: CMU command block, 1 clients, 60285 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 2 clients, 60376 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 3 clients, 60471 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 4 clients, 60562 cycles checked (directed + 3 random seeds)

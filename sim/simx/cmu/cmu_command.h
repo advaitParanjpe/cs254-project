@@ -44,6 +44,7 @@ public:
     uint32_t completion_error = 0;
     uint32_t slot_status = 0;
     bool protocol_error = false;
+    bool prefetch_ready = false;
   };
 
   struct Outputs {
@@ -54,6 +55,8 @@ public:
     CmuCommand command{};
     bool completion_ready = false;
     bool busy = false;
+    bool prefetch_valid = false, prefetch_slot = false;
+    uint32_t prefetch_m = 0;
   };
 
   explicit CmuCommandModel(uint32_t clients);

@@ -30,13 +30,21 @@ CmuCommandModel::Outputs CmuCommandModel::outputs(const Inputs& in) const {
   const auto& r = in.request;
   bool doorbell = r.write && r.address == VX_CMU_REG_DOORBELL
       && r.byte_enable == 0xf && r.core < clients_.size()
-      && r.data >= VX_CMU_OP_LOAD && r.data <= VX_CMU_OP_FENCE;
+      && r.data >= VX_CMU_OP_LOAD && r.data <= (VX_CFG_CMU_EPILOGUE_ENABLED ? VX_CMU_OP_EPILOGUE : VX_CMU_OP_FENCE);
   out.request_ready = !response_valid_ && !(doorbell && queue_.size() == VX_CFG_CMU_CMD_QUEUE_DEPTH);
   if (!r.write && r.address == VX_CMU_REG_WAIT_COUNT && r.core < clients_.size()) {
     const auto& client = clients_[r.core];
     out.request_ready &= int32_t(client.done_count - client.wait_count) >= 0
         || client.sticky_error || in.protocol_error;
   }
+  const bool valid_prefetch = VX_CFG_CMU_PREFETCH_ENABLED && r.write
+      && r.address == VX_CMU_REG_PREFETCH && r.byte_enable == 0xf
+      && r.core < clients_.size() && !(r.data >> 17)
+      && (r.data & 0xffff) && (r.data & 0xffff) <= VX_CFG_CMU_TILE_M;
+  out.prefetch_valid = in.request_valid && !response_valid_ && valid_prefetch;
+  out.prefetch_slot = (r.data >> 16) & 1;
+  out.prefetch_m = r.data & 0xffff;
+  out.request_ready &= !valid_prefetch || in.prefetch_ready;
   out.response_valid = response_valid_;
   out.response = response_;
   out.command_valid = state_ == State::Pending;
@@ -88,6 +96,7 @@ CmuMmioResponse CmuCommandModel::access(const CmuMmioRequest& request,
     case VX_CMU_REG_SUBMIT_COUNT: response.data = client.submit_count; break;
     case VX_CMU_REG_SLOT_STATUS: response.data = inputs.slot_status; break;
     case VX_CMU_REG_WAIT_COUNT:
+    case VX_CMU_REG_PREFETCH:
     case VX_CMU_REG_ERROR:
       response.data = inputs.protocol_error ? VX_CMU_ERR_PROTOCOL : client.sticky_error;
       break;
@@ -95,13 +104,18 @@ CmuMmioResponse CmuCommandModel::access(const CmuMmioRequest& request,
     }
     return response;
   }
-  if (request.address == VX_CMU_REG_WAIT_COUNT) {
+  if (request.address == VX_CMU_REG_PREFETCH) {
+    if (!VX_CFG_CMU_PREFETCH_ENABLED || (request.data >> 17)
+        || !(request.data & 0xffff) || (request.data & 0xffff) > VX_CFG_CMU_TILE_M) {
+      response.error = VX_CMU_ERR_ARGUMENT;
+    }
+  } else if (request.address == VX_CMU_REG_WAIT_COUNT) {
     client.wait_count = request.data;
   } else if (request.address == VX_CMU_REG_ERROR && request.data == 0) {
     client.sticky_error = 0;
   } else if (request.address != VX_CMU_REG_DOORBELL) {
     response.error = VX_CMU_ERR_ACCESS;
-  } else if (request.data < VX_CMU_OP_LOAD || request.data > VX_CMU_OP_FENCE) {
+  } else if (request.data < VX_CMU_OP_LOAD || request.data > (VX_CFG_CMU_EPILOGUE_ENABLED ? VX_CMU_OP_EPILOGUE : VX_CMU_OP_FENCE)) {
     response.error = VX_CMU_ERR_OPCODE;
   } else {
     queue_.push_back({request.core, request.data, client.staging});

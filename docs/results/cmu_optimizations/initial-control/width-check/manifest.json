@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "complete": true,
+  "variant": "combined",
+  "configs": "-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_WRITE_WINDOW=8 -DVX_CFG_CMU_PREFETCH_ENABLE -DVX_CFG_CMU_EPILOGUE_ENABLE",
+  "timestamp": "2026-12-08T23:40:06.557415+00:00",
+  "revision": "ecf3291d9ec04ffd3eb0df685931f67088d90e2b",
+  "status": " M VX_config.toml\n M VX_types.toml\n M ci/test_cmu_cmd.sh\n M ci/testcases/cmu.yaml\n M ci/testcases/unittest.yaml\n M hw/rtl/cmu/VX_cmu_cmd.sv\n M hw/rtl/cmu/VX_cmu_core.sv\n M hw/rtl/cmu/VX_cmu_engine.sv\n M hw/unittest/Makefile\n M hw/unittest/cmu_cmd/main.cpp\n M sim/simx/cmu/cmu_command.cpp\n M sim/simx/cmu/cmu_command.h\n M sim/simx/cmu/cmu_core.cpp\n M sim/simx/cmu/cmu_core.h\n M sim/simx/cmu/cmu_socket.cpp\n M sw/kernel/include/vx_cmu.h\n M tests/regression/cmu_fused/kernel.cpp\n M tests/regression/cmu_fused/main.cpp\n?? ci/cmu_optimization_compare.py\n?? ci/test_cmu_optimizations.sh\n?? docs/proposals/cmu_optimizations.md\n?? docs/results/cmu_optimizations/\n?? hw/rtl/cmu/VX_cmu_epilogue.sv\n?? hw/rtl/cmu/VX_cmu_write_window.sv\n?? hw/unittest/cmu_epilogue/\n?? hw/unittest/cmu_write_window/\n?? sim/simx/cmu/cmu_epilogue.h\n?? sim/simx/cmu/cmu_write_window.h\n",
+  "build_config": "# Copyright \u00a9 2019-2023\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this file except in compliance with the License.\n# You may obtain a copy of the License at\n# http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n\nVORTEX_VERSION ?= 3.0\n\nVORTEX_HOME ?= /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex\n\nVERILATOR_PATH ?= $(TOOLDIR)/verilator\n\n# Checksum Verilator PCH so ccache invalidates on model-layout changes.\nexport CCACHE_PCH_EXTSUM := true\n\nXLEN ?= 32\n\nTOOLDIR ?= /home/advaitparanjpe/Desktop/cs254-project/tools-v3.0.1\n\nOSVERSION ?= ubuntu/focal\n\nINSTALLDIR ?= /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_combined/install\n\nLLVM_PATH ?= $(TOOLDIR)/llvm-vortex\n\nLIBC_PATH ?= $(TOOLDIR)/libc$(XLEN)\nLIBCRT_PATH ?= $(TOOLDIR)/libcrt$(XLEN)\n\nRISCV_TOOLCHAIN_PATH ?= $(TOOLDIR)/riscv$(XLEN)-gnu-toolchain\n\n# A FireSim 1.21.0 checkout. Vortex compiles against its driver headers and\n# stages the Chisel targets and patches into it, so both the simulator build and\n# the synthesis flow need to find it. It sits with the other external tools\n# rather than under a build directory: one checkout serves every Vortex tree,\n# and a path derived from VORTEX_HOME would make the dependency's location a\n# function of which tree is being built.\nFIRESIM_PATH ?= $(TOOLDIR)/firesim\n\nRISCV_PREFIX  ?= riscv$(XLEN)-unknown-elf\nRISCV_SYSROOT ?= $(RISCV_TOOLCHAIN_PATH)/$(RISCV_PREFIX)\n\nTHIRD_PARTY_DIR ?= $(VORTEX_HOME)/third_party\n\nSW_COMMON_DIR ?= $(VORTEX_HOME)/sw/common\n\nSIM_COMMON_DIR ?= $(VORTEX_HOME)/sim/common\n\n# V80 runtime install prefix; only consulted by the aved backend when it\n# targets real hardware or the vendor simulator.\nVRT_HOME ?= /usr/local\n",
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "ci/blackbox.sh",
+        "--driver=simx",
+        "--app=cmu_fused",
+        "--args=-m1 -k64",
+        "--perf=7"
+      ],
+      "log": "simx-m1-k64.log",
+      "log_sha256": "9b10b5be4bc87829afb3e72d4bcaa8a00ceb6720d0a9dec1397273d3234560f7",
+      "kernel_sha256": "67360cd6e41162cb353e3549a7c8f538b9c7e47f06a12eac657089ea81b7d596",
+      "config_sha256": "0980bdd65a36966d7df555cc520a79c6aaae8cb8d26fbe267982674ccfaf73ca"
+    },
+    {
+      "argv": [
+        "bash",
+        "ci/blackbox.sh",
+        "--driver=simx",
+        "--app=cmu_fused",
+        "--args=-m128 -k256",
+        "--perf=7"
+      ],
+      "log": "simx-m128-k256.log",
+      "log_sha256": "a7e6c56a089ac9b5c8c0f837abc216f33ac54d48cf71d5c6c69881c77e2d7bf7",
+      "kernel_sha256": "67360cd6e41162cb353e3549a7c8f538b9c7e47f06a12eac657089ea81b7d596",
+      "config_sha256": "0980bdd65a36966d7df555cc520a79c6aaae8cb8d26fbe267982674ccfaf73ca"
+    },
+    {
+      "argv": [
+        "bash",
+        "ci/blackbox.sh",
+        "--driver=rtlsim",
+        "--app=cmu_fused",
+        "--args=-m1 -k64",
+        "--perf=7"
+      ],
+      "log": "rtlsim-m1-k64.log",
+      "log_sha256": "a6da84e1d3fad2b7f28eb2b1fea1ac97e01d6615019e840bcdec080c9601b085",
+      "kernel_sha256": "67360cd6e41162cb353e3549a7c8f538b9c7e47f06a12eac657089ea81b7d596",
+      "config_sha256": "0980bdd65a36966d7df555cc520a79c6aaae8cb8d26fbe267982674ccfaf73ca"
+    },
+    {
+      "argv": [
+        "bash",
+        "ci/blackbox.sh",
+        "--driver=rtlsim",
+        "--app=cmu_fused",
+        "--args=-m128 -k256",
+        "--perf=7"
+      ],
+      "log": "rtlsim-m128-k256.log",
+      "log_sha256": "c867ff9c0f59ab5da04ecb5cc5878a821ea093219f961943731784e763a88b3d",
+      "kernel_sha256": "67360cd6e41162cb353e3549a7c8f538b9c7e47f06a12eac657089ea81b7d596",
+      "config_sha256": "0980bdd65a36966d7df555cc520a79c6aaae8cb8d26fbe267982674ccfaf73ca"
+    }
+  ],
+  "window": "whole device launch, H/P validation exports included; no warmup",
+  "physical_cost": "area, power and frequency not measured",
+  "source_hashes": {
+    "VERSION": "bdd9a1a6ec595aff3c410983b128f9a295d382dfb7731546a9f624c8678397b3",
+    "VX_config.toml": "c19c96377f3b749b8a0e3b3197c34d9c113cf01eea0050a7b853721013eb4da7",
+    "VX_types.toml": "c9efce175486987fb1a431566c2c76ad9f7e6d383c6908c46c9a7a28f81784c3",
+    "ci/cmu_fused_compare.py": "0cfa14db4874848aec7206e0e588382a4e18b9d8633893556c805cc32cb31564",
+    "ci/cmu_optimization_compare.py": "06fde8e34d8b18d658e183b0d318a8efbc3c37894ac80d3bfb0df1981698a95f",
+    "hw/rtl/cmu/VX_cmu_acc.sv": "b033047a1982e65b63615de3c9b4aab9e92962b7cc636d5781876a35a9d5c3b2",
+    "hw/rtl/cmu/VX_cmu_array.sv": "b0485bb6c0e342d4c2361ac297973d98676b2903bd7f7d99296c2a1d0f2fec9a",
+    "hw/rtl/cmu/VX_cmu_cmd.sv": "4e6b90e5a0dbaf84a292bba3689035092cbb66a47031bde25c71885896e4f3b3",
+    "hw/rtl/cmu/VX_cmu_core.sv": "f46e4622b58383a78c834f0e29567b621ce2bafb7d40df8bfcb1436c2bf0138d",
+    "hw/rtl/cmu/VX_cmu_cwriter.sv": "ffb792e12a9979e8be09d06902a3ae5d688ac620c2a86f8e80ea84da603fffc4",
+    "hw/rtl/cmu/VX_cmu_datapath.sv": "c65972e16f072fe9fafbf964cf3231fffa119e0a4429822d7a09f8d1100ea922",
+    "hw/rtl/cmu/VX_cmu_engine.sv": "a2a15c3fe47907d428056228b38cf454ee7836f1dcfb5bbd3e77eac6065f5471",
+    "hw/rtl/cmu/VX_cmu_epilogue.sv": "0561cc5ef7f412a7ed8413e584a049a19bb34f602b8c8244fa94eb466c0ff51b",
+    "hw/rtl/cmu/VX_cmu_fadd.sv": "44ae2a7f0984a6b0e299bd7671165a9eecfa07878c4cbe6cbd54fb4f7101a862",
+    "hw/rtl/cmu/VX_cmu_fma.sv": "33f28b73c9e2d619e50ded929a30e735c424578dc5b73a7c4d5a78eedd22666b",
+    "hw/rtl/cmu/VX_cmu_operand_ingress.sv": "4256e1790fbf79e3f62c85833ae76ebb2e87c1d7bf63c0c4be88cc37723823cc",
+    "hw/rtl/cmu/VX_cmu_pe.sv": "d79e64e923bada36c6dbf52a3ecdb4d080f8884c7a4611931f162c21116dd443",
+    "hw/rtl/cmu/VX_cmu_sequencer.sv": "2ef278ecbdcaba541534846dd391e5a3e0df51542e44c1d09287d451cb1dc5dd",
+    "hw/rtl/cmu/VX_cmu_socket.sv": "855c05f59f54bea482a9373cb33004923ec6029b79de3d55427860f6551ed48d",
+    "hw/rtl/cmu/VX_cmu_spad.sv": "60386d9c89b63f3558a7ab9ddc65193c98b1f759824efd996fe3a8049b82492f",
+    "hw/rtl/cmu/VX_cmu_write_window.sv": "9186f7cc4e3e405ab271f1a6d12562c85f2fc2935db010458b2da1aceb0a8e8e",
+    "hw/rtl/cmu/sources.mk": "7cdc0d57352fe120079728370b9a18c8f4fb07834854606829e3cd69f29571c0",
+    "sim/simx/cmu/cmu_array.cpp": "409d16c2806e1b342e7b39ebe00c48fd719801518e26ced2fa943f701349dcc5",
+    "sim/simx/cmu/cmu_array.h": "98f8869113a47d3b7ae3e6821061b7f50248b6ecfe5e53e0253895bb7357b200",
+    "sim/simx/cmu/cmu_command.cpp": "c35d0fd3f34d6b4c0f7f2854d75c635bdd5c7638507eb69ff1cdf495e255a55b",
+    "sim/simx/cmu/cmu_command.h": "a64fcd21346201fde79febcad819123a1ed07f422acbdecb12ac5376dd465d93",
+    "sim/simx/cmu/cmu_core.cpp": "29b5f379664379f8047fc617739e66b66204c815ad81da3ea3ca175a858fa6b4",
+    "sim/simx/cmu/cmu_core.h": "89dc347c99e5684dae9533642cdcab8bcc176b02cd9eadf618ac3346e0ece06a",
+    "sim/simx/cmu/cmu_cwriter.cpp": "beeecd40012f0cbb53f0e793e4891a3c872f35f2269cfe509641c7c9d9ca9483",
+    "sim/simx/cmu/cmu_cwriter.h": "2c5c2096bca3beada2ddad342224bc05508fcc0fefba458b610b4c93657ac341",
+    "sim/simx/cmu/cmu_datapath.cpp": "945b1d0820af44e6a3642f8faebe98e04deec009edfff090df96f0c1dce9cbbf",
+    "sim/simx/cmu/cmu_datapath.h": "6156a661c1f77caecc18a9218f79723251eaa5e1b63e5c5b69b94bf9c5f2b837",
+    "sim/simx/cmu/cmu_epilogue.h": "64db9634c956851092b7a634416373c8515c49c96b890ed8a0e7f8336b325b72",
+    "sim/simx/cmu/cmu_operand_ingress.cpp": "6d2524f95fe01d660c0ad44bceda73eb5fd37830a42894b2c4e8bc634ca179d3",
+    "sim/simx/cmu/cmu_operand_ingress.h": "14901e06864eb2713824dc42f06e35c50eee739debd4c2e0dae1511cbde04e8c",
+    "sim/simx/cmu/cmu_pe.cpp": "252a8b6daebfc1b4784a57c2cfedde57ff28485738f56460afbc23d5f335de5c",
+    "sim/simx/cmu/cmu_pe.h": "dd77f81f920b28a66ddfd42b772ff72b2251d4b66e0784e6303de0ee6f72141b",
+    "sim/simx/cmu/cmu_sequencer.cpp": "42540645c4689569c5caf1680a985b161a089037e34f40c304b1767d9fadd3b6",
+    "sim/simx/cmu/cmu_sequencer.h": "9753c0d7ef816af198dcbb0677955ff9087cd6223dc7945c4db64e21c0b4cf66",
+    "sim/simx/cmu/cmu_socket.cpp": "db28593460219d58e7a86754d5895e20bb175a5be1e1ce983aec8e8b429ddf3d",
+    "sim/simx/cmu/cmu_socket.h": "9bf9bc05325272cb881ce723a4d58a2de5528e667130b06b51dc176d06bdd24c",
+    "sim/simx/cmu/cmu_write_window.h": "b416aeed6bb230044091e46d34c140ef1aa5c244e7369979bcc8039a27ceec93",
+    "sw/kernel/include/vx_cmu.h": "2297d8280d8707bfccba0981eeac4491cbd744ea3ca7f03d2fae92693efcd9d1",
+    "tests/regression/cmu_fused/Makefile": "54ad6be33ff1ea3537c02e0f95eaf6d2181cc569a6b46b4b03b5ff2feec70b54",
+    "tests/regression/cmu_fused/activation.h": "0d6592f20e4223a995d5f5760a359bb383b141a1f6100fe079198958f477e501",
+    "tests/regression/cmu_fused/activation_test.cpp": "e13894907a54958283ecb2663bf259cf646270c6c51c1bd0d14cf8538c21c16a",
+    "tests/regression/cmu_fused/common.h": "bf16d7ea52fe92619ea4140bb7d23cfc168b1883948a237d40635d518dddb29e",
+    "tests/regression/cmu_fused/kernel.cpp": "102e042e11176432d2106eb7b9b1b93f40b93fd151f084b3b20676b06f9dad7f",
+    "tests/regression/cmu_fused/main.cpp": "65631d9d9e2fb3947927116cd38d9e0cdfb63b6775980993bc48188dffaf8071"
+  },
+  "source_diff_sha256": "23d630c96ff29236bcf568202bc0d8dfe7419252349d2fb0e205f1d302c9dff7",
+  "parity": [
+    {
+      "m": 1,
+      "k": 64,
+      "cycle_gap": 0.044316419233325945,
+      "passed": true
+    },
+    {
+      "m": 128,
+      "k": 256,
+      "cycle_gap": 0.009314808967477108,
+      "passed": true
+    }
+  ]
+}

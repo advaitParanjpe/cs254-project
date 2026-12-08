@@ -1,0 +1,12 @@
+PASS: window=1 writes=500 cycles=36313 outstanding=1
+PASS: window=3 writes=500 cycles=12232 outstanding=3
+PASS: window=8 writes=500 cycles=4546 outstanding=8
+PASS: epilogue native checks=1233856 RTL/model cycles=63481
+PASS: CMU command block, 1 clients, 60285 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 2 clients, 60376 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 3 clients, 60471 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 4 clients, 60562 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 1 clients, 60296 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 2 clients, 60387 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 3 clients, 60482 cycles checked (directed + 3 random seeds)
+PASS: CMU command block, 4 clients, 60573 cycles checked (directed + 3 random seeds)

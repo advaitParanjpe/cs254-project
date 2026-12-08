@@ -1,0 +1,3 @@
+variant,driver,m,k,instructions,cycles,memory_reads,memory_writes,materialized_rows,materialized_intermediate_bytes
+combined,xrt,33,192,2853,16851,1287,455,33,12672
+combined,xrt,128,256,3135,35279,3191,1405,128,49152

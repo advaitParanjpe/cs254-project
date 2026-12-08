@@ -5,6 +5,8 @@ all:
 	$(MAKE) -C cmu_array
 	$(MAKE) -C cmu_datapath
 	$(MAKE) -C cmu_cwriter
+	$(MAKE) -C cmu_write_window
+	$(MAKE) -C cmu_epilogue
 	$(MAKE) -C cmu_sequencer
 	$(MAKE) -C cmu_operand_ingress
 	$(MAKE) -C cmu_boundary
@@ -46,6 +48,8 @@ run:
 	$(MAKE) -C cmu_array run
 	$(MAKE) -C cmu_datapath run
 	$(MAKE) -C cmu_cwriter run
+	$(MAKE) -C cmu_write_window run
+	$(MAKE) -C cmu_epilogue run
 	$(MAKE) -C cmu_sequencer run
 	$(MAKE) -C cmu_operand_ingress run
 	$(MAKE) -C cmu_boundary run
@@ -153,6 +157,8 @@ clean:
 	$(MAKE) -C cmu_array clean
 	$(MAKE) -C cmu_datapath clean
 	$(MAKE) -C cmu_cwriter clean
+	$(MAKE) -C cmu_write_window clean
+	$(MAKE) -C cmu_epilogue clean
 	$(MAKE) -C cmu_sequencer clean
 	$(MAKE) -C cmu_operand_ingress clean
 	$(MAKE) -C cmu_boundary clean

@@ -1,0 +1,20 @@
+[
+  {
+    "variant": "baseline",
+    "original_kernel_sha256": "54ee5376b58a703bb28b0fb5a2d5cbedcf8d05e12d412ce8474e318f7f61e478",
+    "final_kernel_sha256": "54ee5376b58a703bb28b0fb5a2d5cbedcf8d05e12d412ce8474e318f7f61e478",
+    "identical": true
+  },
+  {
+    "variant": "prefetch",
+    "original_kernel_sha256": "c1f316271cda002be96a77dc16a1b8f8ff19f187640696e896bcf7119bae87f2",
+    "final_kernel_sha256": "c1f316271cda002be96a77dc16a1b8f8ff19f187640696e896bcf7119bae87f2",
+    "identical": true
+  },
+  {
+    "variant": "write-window",
+    "original_kernel_sha256": "54ee5376b58a703bb28b0fb5a2d5cbedcf8d05e12d412ce8474e318f7f61e478",
+    "final_kernel_sha256": "54ee5376b58a703bb28b0fb5a2d5cbedcf8d05e12d412ce8474e318f7f61e478",
+    "identical": true
+  }
+]

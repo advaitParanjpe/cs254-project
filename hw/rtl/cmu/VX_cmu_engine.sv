@@ -64,6 +64,22 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
     wire          done_valid;
     wire [31:0]   done_tag;
 
+    wire is_epilogue = cmd_opcode == `VX_CMU_OP_EPILOGUE;
+    wire ep_ready, ep_done, ep_busy, ep_acc_valid, ep_operand_valid, ep_operand_last, ep_mem_valid;
+    wire [31:0] ep_tag, ep_operand_addr;
+    wire [8:0] ep_acc_row;
+    wire [255:0] ep_operand_data;
+    wire [MEM_ADDR_W-1:0] ep_mem_addr;
+    wire [511:0] ep_mem_data;
+    wire ingress_ready, seq_ready, seq_done, seq_busy;
+    wire [31:0] seq_tag, seq_error;
+    assign dxa_ready = !ep_busy && ingress_ready;
+    assign cmd_ready = is_epilogue ? ep_ready : seq_ready;
+    assign completion_valid = ep_done || seq_done;
+    assign completion_tag = ep_done ? ep_tag : seq_tag;
+    assign completion_error = ep_done ? 32'b0 : seq_error;
+    assign busy = ep_busy || seq_busy;
+
     VX_cmu_operand_ingress ingress (
         .clk            (clk),
         .reset          (reset),
@@ -71,12 +87,12 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
         .fill_ready     (fill_ready),
         .fill_slot      (fill_slot),
         .fill_m         (fill_m),
-        .dxa_valid      (dxa_valid),
-        .dxa_ready      (dxa_ready),
-        .dxa_addr       (dxa_addr),
-        .dxa_data       (dxa_data),
-        .dxa_byteen     (dxa_byteen),
-        .dxa_last       (dxa_last),
+        .dxa_valid      (ep_busy ? ep_operand_valid : dxa_valid),
+        .dxa_ready      (ingress_ready),
+        .dxa_addr       (ep_busy ? ep_operand_addr : dxa_addr),
+        .dxa_data       (ep_busy ? ep_operand_data : dxa_data),
+        .dxa_byteen     (ep_busy ? 32'hffffffff : dxa_byteen),
+        .dxa_last       (ep_busy ? ep_operand_last : dxa_last),
         .wr_valid       (wr_valid),
         .wr_ready       (wr_ready),
         .wr_addr        (wr_addr),
@@ -103,15 +119,15 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
     `UNUSED_VAR (completion_core)
     wire          cw_rd_valid, dp_rd_ready;
     wire [8:0]    cw_rd_row;
-    wire          dp_rd_valid = cw_rd_valid;
-    wire [8:0]    dp_rd_row = cw_rd_row;
+    wire          dp_rd_valid = ep_busy ? ep_acc_valid : cw_rd_valid;
+    wire [8:0]    dp_rd_row = ep_busy ? ep_acc_row : cw_rd_row;
     wire [511:0]  acc_rd_data;
 
     VX_cmu_sequencer sequencer (
         .clk                (clk),
         .reset              (reset),
-        .cmd_valid          (cmd_valid),
-        .cmd_ready          (cmd_ready),
+        .cmd_valid          (cmd_valid && !is_epilogue),
+        .cmd_ready          (seq_ready),
         .cmd_opcode         (cmd_opcode),
         .cmd_core           (32'd0),
         .cmd_tag            (cmd_tag),
@@ -152,12 +168,12 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
         .store_tag          (store_tag),
         .store_done_valid   (store_done_valid),
         .store_done_tag     (store_done_tag),
-        .completion_valid   (completion_valid),
+        .completion_valid   (seq_done),
         .completion_ready   (completion_ready),
         .completion_core    (completion_core),
-        .completion_tag     (completion_tag),
-        .completion_error   (completion_error),
-        .busy               (busy),
+        .completion_tag     (seq_tag),
+        .completion_error   (seq_error),
+        .busy               (seq_busy),
         .protocol_error     (sequencer_error)
     );
 
@@ -224,7 +240,7 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
         .store_done_valid (store_done_valid),
         .store_done_tag   (store_done_tag),
         .acc_rd_valid     (cw_rd_valid),
-        .acc_rd_ready     (dp_rd_ready),
+        .acc_rd_ready     (dp_rd_ready && !ep_busy),
         .acc_rd_row       (cw_rd_row),
         .acc_rd_data      (acc_rd_data),
         .mem_bus_if       (cw_mem_bus_if),
@@ -232,14 +248,52 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
         .protocol_error   (cwriter_error)
     );
 
-    assign mem_req_valid           = cw_mem_bus_if.req_valid;
-    assign cw_mem_bus_if.req_ready = mem_req_ready;
-    assign mem_req_rw              = cw_mem_bus_if.req_data.rw;
-    assign mem_req_addr            = cw_mem_bus_if.req_data.addr;
-    assign mem_req_data            = cw_mem_bus_if.req_data.data;
-    assign mem_req_byteen          = cw_mem_bus_if.req_data.byteen;
+    assign mem_req_valid           = ep_busy ? ep_mem_valid : cw_mem_bus_if.req_valid;
+    assign cw_mem_bus_if.req_ready = mem_req_ready && !ep_busy;
+    assign mem_req_rw              = 1'b1;
+    assign mem_req_addr            = ep_busy ? ep_mem_addr : cw_mem_bus_if.req_data.addr;
+    assign mem_req_data            = ep_busy ? ep_mem_data : cw_mem_bus_if.req_data.data;
+    assign mem_req_byteen          = '1;
     assign cw_mem_bus_if.rsp_valid = 1'b0;
     assign cw_mem_bus_if.rsp_data  = '0;
-    `UNUSED_VAR ({cw_mem_bus_if.req_data.attr, cw_mem_bus_if.req_data.tag, cw_mem_bus_if.rsp_ready})
+    `UNUSED_VAR ({cw_mem_bus_if.req_data.rw, cw_mem_bus_if.req_data.byteen, cw_mem_bus_if.req_data.attr, cw_mem_bus_if.req_data.tag, cw_mem_bus_if.rsp_ready})
 
+    if (`VX_CFG_CMU_EPILOGUE_ENABLED != 0) begin : g_epilogue
+        `STATIC_ASSERT(`VX_CFG_CMU_TILE_K == 64 && `VX_CFG_CMU_TILE_N == 64, ("CMU epilogue requires width 64"))
+        VX_cmu_epilogue #(
+            .ADDR_W (MEM_ADDR_W)
+        ) epilogue (
+            .clk           (clk),
+            .reset         (reset),
+            .cmd_valid     (cmd_valid && is_epilogue),
+            .cmd_ready     (ep_ready),
+            .cmd_slot      (cmd_slot[0]),
+            .cmd_m         (cmd_m),
+            .cmd_acc       (cmd_acc_addr),
+            .cmd_dst       (cmd_dst_addr),
+            .cmd_stride    (cmd_dst_stride),
+            .cmd_tag       (cmd_tag),
+            .done_valid    (ep_done),
+            .done_ready    (completion_ready),
+            .done_tag      (ep_tag),
+            .busy          (ep_busy),
+            .acc_valid     (ep_acc_valid),
+            .acc_ready     (dp_rd_ready),
+            .acc_row       (ep_acc_row),
+            .acc_data      (acc_rd_data),
+            .operand_valid (ep_operand_valid),
+            .operand_ready (ingress_ready),
+            .operand_addr  (ep_operand_addr),
+            .operand_data  (ep_operand_data),
+            .operand_last  (ep_operand_last),
+            .mem_valid     (ep_mem_valid),
+            .mem_ready     (mem_req_ready),
+            .mem_addr      (ep_mem_addr),
+            .mem_data      (ep_mem_data)
+        );
+    end else begin : g_no_epilogue
+        assign {ep_ready, ep_done, ep_busy, ep_acc_valid, ep_operand_valid,
+                ep_operand_last, ep_mem_valid, ep_tag, ep_operand_addr,
+                ep_acc_row, ep_operand_data, ep_mem_addr, ep_mem_data} = '0;
+    end
 endmodule

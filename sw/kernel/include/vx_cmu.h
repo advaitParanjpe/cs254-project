@@ -32,6 +32,11 @@ inline uint32_t wait(uint32_t target) {
   return read(VX_CMU_REG_WAIT_COUNT);
 }
 
+inline uint32_t prefetch(uint32_t slot, uint32_t rows) {
+  write(VX_CMU_REG_PREFETCH, (slot << 16) | rows);
+  return read(VX_CMU_REG_PREFETCH);
+}
+
 inline uint32_t fence() {
   descriptor desc;
   return wait(submit(VX_CMU_OP_FENCE, desc));

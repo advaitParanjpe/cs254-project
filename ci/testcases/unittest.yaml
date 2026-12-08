@@ -63,6 +63,10 @@ tests:
     via: script
     run: "make -C hw/unittest/cmu_boundary run"
     touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_boundary, VX_config.toml, VX_types.toml]
+  - id: hw-cmu-optimizations
+    via: script
+    run: "bash ci/test_cmu_optimizations.sh"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_cmd, hw/unittest/cmu_epilogue, hw/unittest/cmu_write_window, ci/test_cmu_optimizations.sh, ci/test_cmu_cmd.sh, VX_config.toml, VX_types.toml]
   - id: hw-cmu-gemm
     via: script
     run: "make -C hw/unittest/cmu_gemm run"

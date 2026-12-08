@@ -1,0 +1,57 @@
+{
+  "reason": "Explicit address-width casts after the main sweep fix XLEN64 lint without changing address values.",
+  "all_recorded_counters_identical": true,
+  "rows": [
+    {
+      "variant": "combined",
+      "driver": "simx",
+      "m": "1",
+      "k": "64",
+      "instructions": "2224",
+      "cycles": "9426",
+      "memory_reads": "504",
+      "memory_writes": "134",
+      "materialized_rows": "1",
+      "materialized_intermediate_bytes": "384"
+    },
+    {
+      "variant": "combined",
+      "driver": "simx",
+      "m": "128",
+      "k": "256",
+      "instructions": "2998",
+      "cycles": "31965",
+      "memory_reads": "3175",
+      "memory_writes": "1404",
+      "materialized_rows": "128",
+      "materialized_intermediate_bytes": "49152"
+    },
+    {
+      "variant": "combined",
+      "driver": "rtlsim",
+      "m": "1",
+      "k": "64",
+      "instructions": "2224",
+      "cycles": "9026",
+      "memory_reads": "521",
+      "memory_writes": "137",
+      "materialized_rows": "1",
+      "materialized_intermediate_bytes": "384"
+    },
+    {
+      "variant": "combined",
+      "driver": "rtlsim",
+      "m": "128",
+      "k": "256",
+      "instructions": "2998",
+      "cycles": "31670",
+      "memory_reads": "3197",
+      "memory_writes": "1407",
+      "materialized_rows": "128",
+      "materialized_intermediate_bytes": "49152"
+    }
+  ],
+  "source_sha256": {
+    "hw/rtl/cmu/VX_cmu_epilogue.sv": "fa1ac691e95fcd214fc2d83f5bdfebcc44541183726e0b032de13dcca65671ca"
+  }
+}

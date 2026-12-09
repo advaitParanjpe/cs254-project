@@ -11,6 +11,12 @@ device FP16 conversion. It also corrects a duplicated SimX socket-memory
 delay, arbitration differences, TCU backpressure and memory-response ordering
 exposed by the new full-size parity checks.
 
+The follow-up [physical evaluation](cmu_physical.md) reconciles this
+configuration with the current RTL, closes component setup timing at 400 MHz,
+and supplies activity-based logic power and separate memory-energy estimates.
+Its refreshed four-core RTL captures are checked against this archived SimX
+study; the original 40-run dataset below is preserved.
+
 ## Experiment contract
 
 The workload is the [single-launch fused MLP](cmu_fused.md):

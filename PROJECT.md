@@ -8,7 +8,7 @@ record any necessary Vortex adaptations in the
 **Person A / Claude:** read the
 [current handoff and remaining-work checklist](docs/proposals/cmu_person_a_handoff.md)
 before continuing. It links the completed Person B integration/evaluation and
-the remaining physical-cost measurements and joint deliverables.
+the completed physical-cost evaluation and remaining joint deliverables.
 
 ## Repository
 
@@ -53,8 +53,11 @@ The [new contract](docs/proposals/cmu_sequencer.md) follows Person A's
 adaptations from Virgo and the typed interfaces. The working tree now includes
 socket/MMIO integration described in [ABI 2](docs/proposals/cmu_socket.md).
 The [decode/scaling evaluation](docs/proposals/cmu_decode_scaling.md) records
-comparative launch-cycle results. Area, power and frequency normalization
-remain outstanding.
+comparative launch-cycle results. The [physical evaluation](docs/proposals/cmu_physical.md)
+now supplies integrated component area, 400 MHz setup closure, active/idle
+logic power and workload energy with separately labeled memory proxies.
+[Evidence](docs/results/cmu_physical/) and
+[report/slide contributions](docs/proposals/cmu_physical_contribution.md) are included.
 
 The [completion contract](docs/proposals/cmu_sequencer.md#store-retirement-and-software-visibility)
 defines STORE retirement as acceptance of all output writes. Software must
@@ -138,8 +141,9 @@ for results and coverage limits.
 
 1. Integrate the completed [decode/scaling study](docs/proposals/cmu_decode_scaling.md)
    into the joint report and presentation, preserving its resource and occupancy limits.
-2. Person A: datapath follow-up and area/timing/power; the PE, array, SRAMs,
-   C writer and tuned baseline are present on the combined branch.
+2. Integrate the completed [physical evaluation](docs/proposals/cmu_physical.md)
+   and its report/slide contribution; preserve the pre-layout and mixed-node
+   estimate boundaries. Optional datapath optimization remains future work.
 3. Person B: profile stage/stall contributions to limited WGMMA scaling and
    follow up the legacy library-conversion timing drift documented in the study.
 4. Keep full-system parity and XRT simulation checks passing as integration evolves.
@@ -147,7 +151,7 @@ for results and coverage limits.
 ### Person B remaining work estimate
 
 The decode and equal-MAC sweep deliverable is complete. Remaining work is
-interpretation, joint reporting and integration of Person A's measurements:
+interpretation and joint reporting using the completed performance and physical measurements:
 
 | Work package | Deliverable | Estimated focused days |
 |---|---|---:|
@@ -155,9 +159,8 @@ interpretation, joint reporting and integration of Person A's measurements:
 
 This is a planning estimate of **2–3 Person B working days**, not a measured
 completion percentage or a deadline. Major parity/integration bugs could add
-time. Person A still owns datapath follow-up and area/timing/power; their
-measurements and the jointly agreed baseline are dependencies for the final
-comparison. Multicore correctness tests alone do not constitute scaling or
+time. The matched baseline and Person A physical-cost deliverables are now
+recorded with reproducible evidence; datapath optimization is optional future work. Multicore correctness tests alone do not constitute scaling or
 performance results.
 
 The project is being built fresh against Virgo. No tinyNPU code is included.

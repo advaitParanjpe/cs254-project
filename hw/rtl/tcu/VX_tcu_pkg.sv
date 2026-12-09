@@ -170,7 +170,8 @@ package VX_tcu_pkg;
 
     localparam TCU_UOPS = TCU_M_STEPS * TCU_N_STEPS * TCU_K_STEPS;
 
-    localparam TCU_MAX_INPUTS = TCU_TC_K * TCU_MAX_ELT_RATIO;
+    // FEDP2K doubles the datapath; its upper products need mask bits too.
+    localparam TCU_MAX_INPUTS = TCU_WG_FEDP_K * TCU_MAX_ELT_RATIO;
 
     function automatic int unsigned mx_fedp_sf_count(
         input int unsigned data_bits,

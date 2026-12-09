@@ -1,10 +1,11 @@
-# Person A / Claude handoff — 2026-12-06
+# Person A / Claude handoff — updated 2026-12-08
 
 This is the Person B handoff on `person-b/cmu-command`, intended for Louis
 (Person A) and Claude. Read the repository's [AGENTS.md](../../AGENTS.md) and
 [PROJECT.md](../../PROJECT.md) first. The project is in final evaluation and
 report preparation: the integrated accelerator and performance study exist;
-physical-cost evaluation and the joint report/presentation remain.
+physical-cost evaluation is now complete, with report/presentation contributions
+ready for integration into the joint deliverables.
 
 ## Get the current work
 
@@ -42,40 +43,43 @@ numerical/measurement/report tests and three simulator unit cases. Across
 all 28 parity cases, retired instructions match exactly and the largest
 cycle gap is 4.77%. These are saved validation results, not physical FPGA runs.
 
-## Person A: remaining work
+## Person A deliverables: completed physical evaluation
 
-1. **Check for existing physical-cost results in your own workspace.** None
-   are delivered in this checkout. Bring any completed work into the shared
-   branch before repeating it. The datapath itself is implemented; review
-   its remaining follow-up rather than restarting it.
-2. **Complete comparable area and timing evaluation.** The agreed plan in
-   [cmu_design.md §5](cmu_design.md#5-measurement) uses Yosys/OpenSTA on the
-   TCU and CMU under matched clock/process assumptions. The current synthesis
-   catalogs have TCU entries but no named CMU entry; add the necessary DUT
-   wrapper/catalog support. Account for instantiated MAC count, the tuned
-   baseline's prefetch/deeper dispatch queues, and all SRAM capacity. Record
-   configuration, tool/library versions, constraints, raw reports and
-   reproducible commands, including achieved timing/frequency.
-3. **Complete power and energy evaluation.** Follow the planned active-logic
-   activity/SAIF flow and memory access-count × energy-per-access model.
-   State the activity window, idle subtraction and energy source. SRAMs are
-   blackboxed in the open-source synthesis flow: logic-only results do not
-   include SRAM power, and SRAM area/energy estimates must be labeled. If a
-   tool flow is unavailable, document that limitation and the supported
-   estimate rather than asserting measured energy savings.
-4. **Close datapath follow-up and preserve parity.** The older design note
-   discusses inter-COMPUTE gaps and non-overlapping C stores as optimization
-   opportunities. They are not missing functional blocks. Decide whether to
-   retain and explain those costs or optimize them; any timing change needs
-   matching RTL/SimX behavior, relevant regression reruns and refreshed
-   affected performance results. Keep STORE retirement (write acceptance)
-   distinct from FENCE visibility and each consuming core's cache sync.
-5. **Deliver the physical-cost comparison and report/slides contribution.**
-   Check in scripts, raw results, tables/figures and assumptions, then combine
-   the area/frequency/energy findings with the performance study. Reconcile
-   configurations before normalizing runtime or energy. Person B still owns
-   performance interpretation, integrating these measurements, and their
-   share of the joint report/presentation.
+1. **Existing Person A results are preserved.** Louis's pushed
+   `person-a/array` commit `f1c5b4043a9ec4f9aba6916c0de20e26ed9f0652`
+   already delivered CMU synthesis targets, 127,402 µm² of logic including
+   the command block, and a reported 387 MHz pre-layout result. The earlier
+   version of this handoff incorrectly described those results as missing.
+   The original §8.6 is now carried into [cmu_design.md](cmu_design.md).
+2. **Area and timing have been reconciled with the integrated configuration.**
+   [cmu_physical.md](cmu_physical.md) records the complete CMU boundary,
+   matched 32-KiB local memory per core, pinned tools, and reproducible
+   400 MHz setup closure using combinational ABC optimization. The PE's
+   cycle behavior is unchanged. Use these results for the final four-core
+   comparison; preserve Louis's earlier table as historical evidence.
+3. **Power and energy are complete for all ten matched four-core shapes.**
+   [cmu_physical.md](cmu_physical.md) records active/idle logic power,
+   gross and idle-subtracted logic energy, and separately labeled SRAM/RF/local
+   memory access-and-leakage estimates. All workload captures pass their CPU
+   reference, all accepted power reports converge, and refreshed RTL launches
+   retain the unchanged 5% parity limit against the matched SimX study.
+4. **Datapath costs are retained and explained.** Inter-COMPUTE gaps and
+   non-overlapping C stores remain measured architectural costs. The physical
+   follow-up changes no CMU pipeline latency. A baseline FEDP2K mask-width bug
+   found during synthesis reconciliation is corrected and covered by a
+   failing-before/passing-after synthesis test plus exact arithmetic cases.
+5. **Evidence and report/presentation contributions are ready.** The
+   [physical results](../results/cmu_physical/) contain tables, figures and a
+   checksum-verified archive with netlists, filtered switching activity,
+   constraints, reports, counters, logs and tool/source provenance. Use
+   [the report and slide contribution](cmu_physical_contribution.md) in the
+   joint deliverables. Original external `p8-runs` logs were unavailable;
+   new reproducible integrated-configuration runs supply the final evidence.
+
+The remaining joint task is editorial integration into the final report and
+presentation. Optional stage/stall optimization and broader arithmetic work
+are not prerequisites for the completed physical-cost comparison. Preserve
+the documented pre-existing rounding diagnostic and measurement boundaries.
 
 ## Comparison limits to retain in the report
 

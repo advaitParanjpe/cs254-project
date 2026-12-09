@@ -22,6 +22,8 @@
 
 `include "VX_platform.vh"
 
+// Preserve the repeated PE during mapping to bound synthesis memory use.
+(* keep_hierarchy = "yes" *)
 module VX_cmu_pe (
     input  wire        clk,
     input  wire        reset,

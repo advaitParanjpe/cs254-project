@@ -938,3 +938,82 @@ Not modelled, and all in the unit's favour (the SimX runs will include them):
   fit in the 512 KB L2 at 512³ or above in either design.
 - **Simulator.** The baseline comes from SimX and the unit from RTL. SimX/RTL
   parity for the unit is a week-9 item.
+
+### 8.6 Historical area and timing (ASAP7, Person A December 4)
+
+The following results were delivered on `person-a/array` at
+`f1c5b4043a9ec4f9aba6916c0de20e26ed9f0652`. They describe that configuration,
+including the older CMU local-memory allocation. The final integration and
+physical-cost follow-up is in [cmu_physical.md](cmu_physical.md). The referenced
+external `p8-runs` logs were not available in this checkout; the follow-up
+provides newly generated evidence rather than reconstructing historical logs.
+
+The flow is Vortex's Yosys/OpenSTA flow (`hw/syn/yosys`): ASAP7 RVT cells, TT
+corner, flattened and mapped by ABC without retiming, then OpenSTA. Each
+target has an entry in `hw/syn/yosys/dut/catalog.mk`. Runs use
+`p8-runs/area.sh <MHz> <target>...` with logs in `p8-runs/logs/area`;
+`p8-runs/area_tree.py` breaks a run's area down by module.
+
+The targets:
+
+| target | top | what it is |
+|---|---|---|
+| `cmu` | the `cmu_boundary` top | the whole unit without its command block: ingress, sequencer, datapath (array, operand SRAM, accumulator SRAM, 16 fp32 adders) and C writer |
+| `cmu_pe` | one cell | |
+| `cmu_cmd` | the command block | Person B's block, 4 clients |
+| `tcu_hopper` | `VX_tcu_unit_top` | one core's tensor unit in the Hopper-style configuration of §4 (NT = 8, WGMMA, `TCU_FEDP2K`, depth-2 B prefetch, fp16 only), with Vortex's default TFR fused dot products |
+| `tcu_hopper_bhf` | `VX_tcu_unit_top` | the same, with HardFloat dot products |
+
+`VX_cmu_pe` is `keep_hierarchy`. The flat run then synthesizes the cell once
+and places 256 copies; flattening all 256 needs about 10 GB in Yosys.
+
+**SRAM.** SRAMs are blackboxed and costed by the flow's per-bit estimate:
+0.1 µm² per bit plus 100 µm² per macro, the same for single- and dual-port.
+It is applied the same way to the shared memory (8 single-port banks per
+core).
+
+**Clock.** Each target synthesizes to the same netlist at 375 MHz and at
+800 MHz, so the areas below do not depend on the target clock.
+
+| target | logic area (µm²) | Fmax | limited by |
+|---|---|---|---|
+| one CMU cell | 442 | 387 MHz | the cell's fp16 × fp16 + fp32 FMA, all in one cycle |
+| `cmu` (256 cells + rest) | 124,526 (cells 113,105) | 387 MHz | cell to the cell below it |
+| `cmu_cmd` | 2,876 | 1.6 GHz | |
+| tensor unit, TFR | 9,822 per core | 909 MHz | |
+| tensor unit, HardFloat | 31,946 per core | 860 MHz | |
+
+Per socket (256 MACs). Logic is the tensor hardware; SRAM is the shared
+memory plus the unit's operand and accumulator SRAMs (§4.1):
+
+| design | logic | logic per MAC | SRAM | total |
+|---|---|---|---|---|
+| Hopper-style, TFR | 39,288 | 153 | 108,058 (4 × 32 KB) | 147,346 |
+| Hopper-style, HardFloat | 127,784 | 499 | 108,058 | 235,842 |
+| CMU | 127,402 | 498 | 134,772 (4 × 16 KB + 64 KB + 32 KB) | 262,174 |
+
+Findings:
+
+1. **With the same arithmetic, the unit's logic equals the baseline's.**
+   Virgo §5.3 says both its tensor core and its matrix unit use "fully-pipelined
+   1 op/cycle hardfloat units", and so does the HardFloat row here. Against
+   it the CMU's logic is 1.00× and the whole socket 1.11×: the 32 KB of
+   SRAM the unit adds (§4.1).
+   Virgo reports its SoC 3.0% larger than its Hopper-style design; our
+   figure is larger because it leaves out the cores, L1 and L2.
+2. **Against Vortex's default tensor unit, the unit is 3.2× the logic.**
+   The TFR dot product multiplies 2·TC_K pairs and rounds once. The cell
+   rounds an fp32 FMA at every one of the 256 MACs, with format conversions
+   on both sides. That makes the TFR-based socket 1.78× smaller in total.
+3. **The unit closes at 387 MHz, the baseline at 860–910 MHz.** The cell
+   matches Gemmini's with `tile_latency = 0`, as Virgo configures it: the
+   whole FMA sits between two cells' registers.
+   Virgo synthesized its designs at 400 MHz (16 nm, §5.3) and does not
+   report a higher clock for any of them. The comparison does the same:
+   every design runs at 375 MHz (§4), which the unit meets with 0.05 ns of
+   slack, so the cycle ratios of §8.5 are time ratios. The slack is from
+   synthesis at the TT corner without placement. If placement lowers the
+   cell's Fmax, the common clock goes down with it and the cycle ratios
+   still hold. Pipelining the cell's FMA (2–3 stages, a new A skew and a
+   longer drain) would let the unit clock near the baseline, but departs
+   from Virgo's `tile_latency = 0` and was not taken.

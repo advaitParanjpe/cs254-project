@@ -30,6 +30,7 @@
 #   [DELAY_IO=0.05]
 #   [DFF_DONT_USE="<cell_glob> ..."]
 #   [ABC_DRIVER_CELL=<lib_cell>] [ABC_LOAD=<ff>]
+#   [ABC_COMB_DCH=0] # opt-in combinational rewriting for component closure
 #   [YOSYS_FLATTEN=1]
 #   [YOSYS_SHARE=1]
 #   [SAIF_FILE=<activity.saif>]
@@ -80,6 +81,8 @@ DELAY_IO="${DELAY_IO:-0.05}"
 DFF_DONT_USE="${DFF_DONT_USE:-}"
 ABC_DRIVER_CELL="${ABC_DRIVER_CELL:-}"
 ABC_LOAD="${ABC_LOAD:-}"
+ABC_COMB_DCH="${ABC_COMB_DCH:-0}"
+case "$ABC_COMB_DCH" in 0|1) ;; *) die "ABC_COMB_DCH must be 0 or 1" ;; esac
 YOSYS_FLATTEN="${YOSYS_FLATTEN:-1}"
 YOSYS_SHARE="${YOSYS_SHARE:-1}"
 SAIF_FILE="${SAIF_FILE:-}"
@@ -211,6 +214,11 @@ upsize {D}
 dnsize {D}
 stime -p
 ABCEOF
+  if [[ "$ABC_COMB_DCH" == "1" ]]; then
+    # Combinational choices only: no retiming or sequential optimization.
+    # Opt-in because large full-system cones can make &dch expensive.
+    sed -i '/^&get -n$/a &dch -f' "$OUT_DIR/abc_map.script"
+  fi
 fi
 
 log "TOP=$TOP  RUN_SYNTH=$RUN_SYNTH RUN_MAP=$RUN_MAP RUN_STA=$RUN_STA"
@@ -310,6 +318,8 @@ log "Writing $YS"
     printf "opt_clean -purge\n"
     printf "tee -o %q stat -liberty %q -top %q -width -tech cmos\n" "$RPT_DIR/stat_lib.rpt" "$LIB_TGT" "$TOP"
     printf "write_verilog -noattr -noexpr %q\n" "$NET_POST"
+    # Retain register identities before Verilog's presentation-only renaming.
+    printf "write_json %q\n" "$OUT_DIR/${TOP}_mapped.json"
   fi
 } > "$YS"
 stamp "gen-ys"

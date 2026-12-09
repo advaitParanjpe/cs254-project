@@ -92,6 +92,22 @@ module VX_tcu_fedp_tfr import VX_tcu_pkg::*; #(
 
     wire vld_any = (|vld_mask) && (LANE_MASK != 0);
 
+    // The multipliers read vld_mask at 4 bits per 16-bit lane, so the TCK
+    // lanes need 4*TCK bits. VX_CFG_TCU_FEDP2K doubles N but vld_mask stays
+    // TCU_MAX_INPUTS (sized for TCU_TC_K) wide: the upper lanes then read
+    // past its end, which synthesis takes as constant 0 and removes those
+    // lanes. Bits past TCU_MAX_INPUTS count as valid, matching the core's
+    // all-ones mask when DSM is disabled.
+    localparam VLD_W = 4 * TCK;
+    wire [TCU_MAX_INPUTS-1:0] vld_mask_in = vld_mask | TCU_MAX_INPUTS'(LANE_MASK == 0);
+    wire [VLD_W-1:0] vld_mask_x;
+    if (VLD_W > TCU_MAX_INPUTS) begin : g_vld_pad
+        assign vld_mask_x = {{(VLD_W - TCU_MAX_INPUTS){1'b1}}, vld_mask_in};
+    end else begin : g_vld_fit
+        assign vld_mask_x = VLD_W'(vld_mask_in);
+        `UNUSED_VAR (vld_mask_in)
+    end
+
     always_ff @(posedge clk) begin
         if (reset) begin
             vld_pipe_r <= '0;
@@ -135,7 +151,7 @@ module VX_tcu_fedp_tfr import VX_tcu_pkg::*; #(
         .enable(enable),
         .valid_in(vld_pipe[S0_IDX]),
         .req_id(req_pipe[S0_IDX]),
-        .vld_mask(vld_mask | TCU_MAX_INPUTS'(LANE_MASK == 0)),
+        .vld_mask(vld_mask_x),
         .fmt_s(fmt_s),
         .a_row(a_row),
         .b_col(b_col),

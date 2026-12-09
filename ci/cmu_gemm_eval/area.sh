@@ -10,11 +10,14 @@ SYN=$P8_SYN/dut
 OUT=$P8_LOGS/area
 mkdir -p "$OUT"
 unset VERILATOR_ROOT
+fail=0
 for dut in "$@"; do
   extra=()
   log=$OUT/${dut}_f${MHZ}.log
   start=$(date +%s)
   make -C "$SYN" "$dut" PREFIX=${dut}_f${MHZ} CLOCK_FREQ=$MHZ "${extra[@]}" > "$log" 2>&1
   rc=$?
+  [ $rc -eq 0 ] || fail=1
   echo "$(date +%T) $dut @ ${MHZ} MHz: exit $rc after $(( $(date +%s) - start )) s" | tee -a "$OUT/runs.out"
 done
+exit $fail

@@ -1,0 +1,2 @@
+[00:48:19] start rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0
+[01:02:52] end   rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0 exit=0

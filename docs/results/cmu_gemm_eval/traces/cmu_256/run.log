@@ -1,26 +1,26 @@
 PASS: CMU GEMM, C equals the reference
-  256x256x256, DXA 8 reads in flight, 24-cycle reads: 72789 cycles, MAC utilization 90.0% (256 MACs), array busy 90.0%
-    first block op at cycle 1231; mean gap between COMPUTEs 59.0 cycles within a tile, 576.0 across tiles (incl. STORE); last STORE done 574 cycles after the last COMPUTE's block ops
-    DXA 10.8 B/cycle average, held by the ingress 41.0% of cycles
-CSV,256,256,256,8,24,72789,90.0356,90.0356,1231,59.0000,576.0000,10.8043
-	Command being timed: "/home/su5ti/cs254a/cmu-a/build_unit/hw/unittest/cmu_gemm_pwr/cmu_gemm -m 256 -n 256 -k 256 -l 24 -t /home/su5ti/cs254a/power_traces/cmu_256/port.trc +pe_trace_dir=/home/su5ti/cs254a/power_traces/cmu_256/pe"
-	User time (seconds): 44.34
-	System time (seconds): 1.88
-	Percent of CPU this job got: 79%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:58.30
+  256x256x256, DXA 8 reads in flight, 28-cycle reads: 72981 cycles, MAC utilization 89.8% (256 MACs), array busy 89.8%
+    first block op at cycle 1423; mean gap between COMPUTEs 59.0 cycles within a tile, 576.0 across tiles (incl. STORE); last STORE done 574 cycles after the last COMPUTE's block ops
+    DXA 10.8 B/cycle average, held by the ingress 33.0% of cycles
+CSV,256,256,256,8,28,72981,89.7987,89.7987,1423,59.0000,576.0000,10.7758
+	Command being timed: "/home/su5ti/cs254a/cmu-a/build_unit/hw/unittest/cmu_gemm_pwr/cmu_gemm -m 256 -n 256 -k 256 -l 28 -t /home/su5ti/cs254a/cmu-a/build_eval/power_traces/cmu_256/port.trc +pe_trace_dir=/home/su5ti/cs254a/cmu-a/build_eval/power_traces/cmu_256/pe"
+	User time (seconds): 32.70
+	System time (seconds): 1.04
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:33.82
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 10576
+	Maximum resident set size (kbytes): 10596
 	Average resident set size (kbytes): 0
 	Major (requiring I/O) page faults: 0
-	Minor (reclaiming a frame) page faults: 991
-	Voluntary context switches: 16
-	Involuntary context switches: 52770
+	Minor (reclaiming a frame) page faults: 993
+	Voluntary context switches: 13
+	Involuntary context switches: 102
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 1608688
+	File system outputs: 1612904
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

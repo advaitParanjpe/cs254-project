@@ -3,4 +3,4 @@ PASS: CMU GEMM, C equals the reference
     first block op at cycle 2967; mean gap between COMPUTEs 918.0 cycles within a tile, 918.0 across tiles (incl. STORE); last STORE done 574 cycles after the last COMPUTE's block ops
     DXA 8.1 B/cycle average, held by the ingress 0.0% of cycles
 CSV,256,256,256,16,120,97535,67.1923,67.1923,2967,918.0000,918.0000,8.0631
-29.68 s
+21.90 s

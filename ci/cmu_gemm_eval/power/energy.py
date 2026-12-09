@@ -78,7 +78,7 @@ def perf(cls, pattern):
 
 
 def rtlsim_cycles(kind):
-    log = PWR_LOGS / f"hopper_pwr_{'tfr' if kind == 'TFR' else 'bhf'}" / \
+    log = PWR_LOGS / f"hopper_pwr_{'tfr' if kind == 'TFR' else 'bhf'}_m{RATIO}" / \
         f"rtlsim_sgemm_tcu_wg_tuned_-m{SIZE}-n{SIZE}-k{SIZE}_p0.log"
     return int(re.search(r"PERF: instrs=\d+, cycles=(\d+)", open(log).read()).group(1))
 

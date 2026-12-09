@@ -22,13 +22,28 @@ environment:
 | `P8_MHZ` | 400 | core clock for synthesis, replay and energy |
 | `TOOLDIR` | `$HOME/tools` | `verilator/`, `sta/`, `yosys/`, `sv2v/` |
 
-The committed §8 results were measured at 375 MHz (`P8_MHZ=375`,
-`MEM_CLOCK_RATIO=0.375`). The final comparison runs at 400 MHz (§4).
+The committed §8 results are at 400 MHz (`P8_MHZ=400`, `MEM_CLOCK_RATIO=0.4`,
+§4). The earlier 375 MHz set is kept beside them for reference.
 
 `P8_UNIT` is an ordinary build directory (`../configure --xlen=32
 --tooldir=$TOOLDIR`). Unit tests are built there after copying the test's
 `Makefile` into `hw/unittest/<test>/`; the ASAP7 libraries are installed
 into `hw/syn/libs/asap7/` by the synthesis flow.
+
+## Everything at once
+
+```bash
+tmux new-session -d -s eval "P8_MHZ=400 ci/cmu_gemm_eval/run_all.sh"
+tmux new-window -t eval "ci/cmu_gemm_eval/power/memguard.sh 900"
+```
+
+`run_all.sh` runs every step below in four lanes (synthesis, Hopper-style
+baselines then the unit's runs, Volta-style baselines, power), most of a day
+in all. `MEM_CLOCK_RATIO` defaults to `P8_MHZ / 1000` and `ABC_COMB_DCH` to 1.
+The unit's DXA read latency L per size comes from the Hopper-style runs: a
+96-line transfer takes about 13 L + 12 cycles (§8.5). Each stage leaves a
+marker in `$P8_OUT/state` and a log in `$P8_OUT/run_all/`; rerunning skips
+finished stages. Then `collect.sh $P8_MHZ` copies the results into the repo.
 
 ## Performance (SimX, RTL)
 
@@ -37,7 +52,7 @@ into `hw/syn/libs/asap7/` by the synthesis flow.
 | `final_baselines.sh hopper\|volta` | final baselines (§8): queue 8, B prefetch, tuned kernel; `MEM_CLOCK_RATIO=0.4` for a 400 MHz core against 1 GHz HBM2 |
 | `tuned.sh <size> [perf class] [-D flags]` | one tuned-kernel run (§8.2) |
 | `tuned_parity.sh`, `dbg_parity.sh` | SimX/RTL parity of the tuned kernel on one core (§8.2) |
-| `cmu_gemm_sweep.sh [jobs]` | whole GEMMs through the unit's RTL with the DXA model (§8.5) |
+| `cmu_gemm_sweep.sh [jobs]` | whole GEMMs through the unit's RTL with the DXA model (§8.5); `BASE_LATS="256:L 512:L 1024:L"` sets the baseline's latency per size |
 | `summarize.py` | `summary.csv` for a `LOGSET` |
 
 `common.sh` holds the build and run helpers. Builds go to
@@ -62,8 +77,8 @@ OpenSTA power, and CACTI 7 for the SRAMs, register file and L2. With
 ```bash
 cd power
 # 1. traces
-./cmu_trace_run.sh 256 24                 # CMU: port.trc, pe/, run.log
-./tcu_trace_run.sh tfr 256                # Hopper-style, TFR dot products
+./cmu_trace_run.sh 256 <L>                # CMU at the baseline's L: port.trc, pe/, run.log
+./tcu_trace_run.sh tfr 256                # Hopper-style, TFR (build and logs hopper_pwr_tfr_m<ratio>)
 ./tcu_trace_run.sh bhf 256                # Hopper-style, HardFloat dot products
 # 2. replay and power (needs the area.sh builds at $P8_MHZ)
 ./pe_power.sh $P8_TRACES/cmu_256/pe c256 5
@@ -97,7 +112,7 @@ Other files in `power/`:
 
 ```bash
 R=docs/results/cmu_gemm_eval
-P8_MHZ=375 P8_SYN=$R/syn P8_LOGS=$R/logs P8_TRACES=$R/traces \
+P8_SYN=$R/syn P8_LOGS=$R/logs P8_TRACES=$R/traces \
   python3 ci/cmu_gemm_eval/power/energy.py /tmp/energy_256.csv
 cmp /tmp/energy_256.csv $R/energy_256.csv
 ```

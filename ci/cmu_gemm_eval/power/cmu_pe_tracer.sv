@@ -1,6 +1,6 @@
 // Per-cell port trace for gate-level power (cmu_design.md 8.7), bound into
 // every VX_cmu_pe of an RTL cmu_gemm build:
-//   make ... CONFIGS="<this file>"   and run with +pe_trace_dir=<dir>
+//   make ... PARAMS="<this file>"   and run with +pe_trace_dir=<dir>
 // (cmu_trace_run.sh does both)
 // Writes <dir>/<instance path>.trc in gen_tb.py's format: one line per rising
 // edge with the values just before it, the same point the harness's own port

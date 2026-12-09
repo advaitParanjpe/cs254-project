@@ -24,7 +24,9 @@ BUILDS = {
     "voltaq8":  (8, "",   32, "v2"),
     "hopperq8_m0.375": (4, "SS", 64, "v2"),   # LOGSET=v30hbm: same, 375 MHz core, 1 GHz HBM2
     "voltaq8_m0.375":  (8, "",   32, "v2"),
-    "4c":     (4, "RS", 64, "phase1"),
+    "hopperq8_m0.4": (4, "SS", 64, "v2"),     # LOGSET=v30hbm: same, 400 MHz core (final)
+    "voltaq8_m0.4":  (8, "",   32, "v2"),
+    "4c":    (4, "RS", 64, "phase1"),
     "4c_ss":  (4, "SS", 64, "phase1"),
     "2c":     (2, "RS", 64, "phase1"),
     "2c_ss":  (2, "SS", 64, "phase1"),

@@ -1,0 +1,104 @@
+
+27. Printing statistics.
+
+=== VX_tcu_unit_top ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+   151281        - wires
+   163405        - wire bits
+      262        - public wires
+    12386        - public wire bits
+       50        - ports
+     1455        - port bits
+   155426 1.52E+04 cells
+     2134  186.682   A2O1A1Ixp33_ASAP7_75t_R
+      430   56.425   A2O1A1O1Ixp25_ASAP7_75t_R
+     1146  100.252   AND2x2_ASAP7_75t_R
+      990   86.605   AND3x1_ASAP7_75t_R
+      407   41.538   AND4x1_ASAP7_75t_R
+       82    9.564   AND5x1_ASAP7_75t_R
+        1    0.233   AO211x2_ASAP7_75t_R
+     2016   176.36   AO21x1_ASAP7_75t_R
+       18    2.624   AO221x1_ASAP7_75t_R
+       20    3.499   AO222x2_ASAP7_75t_R
+       57     7.48   AO22x1_ASAP7_75t_R
+        9      2.1   AO31x2_ASAP7_75t_R
+      188   21.928   AO32x1_ASAP7_75t_R
+        2    0.292   AO33x2_ASAP7_75t_R
+        7    1.225   AOI211x1_ASAP7_75t_R
+     2757  241.182   AOI211xp5_ASAP7_75t_R
+    13911 1.01E+03   AOI21xp33_ASAP7_75t_R
+       43    3.135   AOI21xp5_ASAP7_75t_R
+      645   65.829   AOI221xp5_ASAP7_75t_R
+       13    1.895   AOI222xp33_ASAP7_75t_R
+     1788  156.414   AOI22xp33_ASAP7_75t_R
+        3    0.262   AOI22xp5_ASAP7_75t_R
+       57    5.817   AOI311xp33_ASAP7_75t_R
+      594   51.963   AOI31xp33_ASAP7_75t_R
+        3    0.569   AOI31xp67_ASAP7_75t_R
+       24    2.799   AOI321xp33_ASAP7_75t_R
+      552   56.337   AOI32xp33_ASAP7_75t_R
+        7    0.816   AOI33xp33_ASAP7_75t_R
+      169    12.32   BUFx2_ASAP7_75t_R
+        6    0.525   BUFx3_ASAP7_75t_R
+    13858 4.04E+03   DFFHQNx1_ASAP7_75t_R
+    16622  969.395   HB1xp67_ASAP7_75t_R
+     1481   64.779   INVx1_ASAP7_75t_R
+        3    0.175   INVx2_ASAP7_75t_R
+     5504  240.745   INVxp33_ASAP7_75t_R
+      129    5.642   INVxp67_ASAP7_75t_R
+     5200  530.712   MAJIxp5_ASAP7_75t_R
+     1533   201.16   MAJx2_ASAP7_75t_R
+    14082  821.262   NAND2xp33_ASAP7_75t_R
+      482    28.11   NAND2xp5_ASAP7_75t_R
+        4    0.642   NAND3x1_ASAP7_75t_R
+        1    0.292   NAND3x2_ASAP7_75t_R
+     2301  167.743   NAND3xp33_ASAP7_75t_R
+      556   48.639   NAND4xp25_ASAP7_75t_R
+        1    0.204   NAND4xp75_ASAP7_75t_R
+      248   25.311   NAND5xp2_ASAP7_75t_R
+        6    0.525   NOR2x1_ASAP7_75t_R
+    19212 1.12E+03   NOR2xp33_ASAP7_75t_R
+        4     0.35   NOR2xp67_ASAP7_75t_R
+       19    3.047   NOR3x1_ASAP7_75t_R
+        1    0.292   NOR3x2_ASAP7_75t_R
+     2743  199.965   NOR3xp33_ASAP7_75t_R
+      903   78.994   NOR4xp25_ASAP7_75t_R
+       15    3.062   NOR4xp75_ASAP7_75t_R
+      164   16.738   NOR5xp2_ASAP7_75t_R
+     2694  235.671   O2A1O1Ixp33_ASAP7_75t_R
+       10    1.166   O2A1O1Ixp5_ASAP7_75t_R
+      414   48.289   OA211x2_ASAP7_75t_R
+      802   81.852   OA21x2_ASAP7_75t_R
+        8      1.4   OA222x2_ASAP7_75t_R
+      280   40.824   OA22x2_ASAP7_75t_R
+        1    0.219   OA31x2_ASAP7_75t_R
+       14    2.041   OA33x2_ASAP7_75t_R
+     1324  115.824   OAI211xp5_ASAP7_75t_R
+        2    0.233   OAI21x1_ASAP7_75t_R
+     9786  713.399   OAI21xp33_ASAP7_75t_R
+     3629  264.554   OAI21xp5_ASAP7_75t_R
+      529    53.99   OAI221xp5_ASAP7_75t_R
+      266   38.783   OAI222xp33_ASAP7_75t_R
+     2066  180.734   OAI22xp33_ASAP7_75t_R
+       78    6.823   OAI22xp5_ASAP7_75t_R
+       74    7.552   OAI311xp33_ASAP7_75t_R
+     1116   97.628   OAI31xp33_ASAP7_75t_R
+        9     1.05   OAI321xp33_ASAP7_75t_R
+      351   35.823   OAI32xp33_ASAP7_75t_R
+        6      0.7   OAI33xp33_ASAP7_75t_R
+      876   76.632   OR2x2_ASAP7_75t_R
+     1378  120.547   OR3x1_ASAP7_75t_R
+      228    23.27   OR4x1_ASAP7_75t_R
+       32    3.732   OR5x1_ASAP7_75t_R
+        3    0.481   XNOR2x2_ASAP7_75t_R
+    11097 1.46E+03   XNOR2xp5_ASAP7_75t_R
+     5202  682.606   XOR2xp5_ASAP7_75t_R
+
+   Chip area for module '\VX_tcu_unit_top': 15171.977160
+     of which used for sequential elements: 4040.992800 (26.63%)
+
+   Estimated number of transistors:          0+
+

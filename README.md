@@ -7,9 +7,10 @@ Course project based on **Vortex v3.0**, following the
 **Start here:** [project setup and collaboration](PROJECT.md) ·
 [Person A / Claude handoff](docs/proposals/cmu_person_a_handoff.md).
 
-**Person A (branch `person-a/array`):** design and results in
-[docs/proposals/cmu_design.md](docs/proposals/cmu_design.md); instructions to
-reproduce the progress report in [ci/p8/README.md](ci/p8/README.md).
+**Person A (branch `person-a/array`):** PE cells, 16×16 systolic array,
+64-KiB operand SRAM, 32-KiB accumulator SRAM, block executor, C writer and
+tuned WGMMA baseline are implemented. See the
+[datapath design and results](docs/proposals/cmu_design.md).
 
 **Person B (branch `person-b/cmu-command`):** ABI-2 command/sequencer/DXA
 control, GPU/socket and SimX integration, GEMM/GEMV/fused-MLP workloads, and
@@ -17,10 +18,29 @@ the completed decode/two-four-core performance study. See the
 [socket contract](docs/proposals/cmu_socket.md) and
 [current evaluation](docs/proposals/cmu_decode_scaling.md).
 
-The project is in final evaluation and write-up. Person A's area/timing/power
-measurements and the joint report/presentation remain; the handoff above
-records the details and validation evidence. The original Vortex documentation
-follows below.
+**Physical evaluation is complete:** the integrated comparison includes
+component area, 400 MHz pre-layout setup closure, active/idle logic power and
+workload energy for all ten matched four-core shapes. Memory estimates are
+reported separately from logic; setup timing excludes SRAM access timing.
+See the [physical study](docs/proposals/cmu_physical.md),
+[reproducible evidence](docs/results/cmu_physical/) and
+[report/slide contribution](docs/proposals/cmu_physical_contribution.md).
+
+**Recorded validation:** the [decode/scaling study](docs/proposals/cmu_decode_scaling.md)
+contains 40 successful benchmark runs across ten shapes on two and four cores,
+with equal installed MAC capacity at four cores. Its final validation records
+71 passing cases; all 28 RTL/SimX parity cases have identical retired
+instruction counts and cycle gaps within 5%. XRT coverage is simulation, not
+a physical FPGA run.
+
+**Remaining work:** integrate the completed performance and physical studies
+into the joint final report and presentation, retaining their comparison and
+measurement limits. WGMMA stage/stall profiling and the legacy FP16 conversion
+timing investigation remain documented follow-ups; datapath optimization is
+optional future work. See [the current work plan](PROJECT.md#next-work) and
+[handoff](docs/proposals/cmu_person_a_handoff.md) for details.
+
+The original Vortex documentation follows below.
 
 ---
 

@@ -182,7 +182,7 @@ void CmuSocket::on_tick() {
     mem_req_out.send(MemReq{out.mem_write ? MemOp::ST : MemOp::LD,
         out.mem_addr, payload, ~uint64_t(0), 0, 0, 0}, 0);
   }
-  if (in.mem_response) {
+  if (in.mem_response && out.mem_response_ready) {
     mem_rsp_in.pop();
   }
   if (out.busy != reported_busy_ && busy_out.try_send(out.busy, 0)) {

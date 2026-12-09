@@ -1,0 +1,30 @@
+CONFIGS=-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE
+Running: CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE" make -C "ci/../tests/regression/cmu_fused" runtime-simx > /dev/null
+Running: OPTS="-m4 -k256" CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE" make -C "ci/../tests/regression/cmu_fused" run-simx
+make: Entering directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/tests/regression/cmu_fused'
+CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE"     make -C /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/stub DESTDIR=/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime
+make[1]: Entering directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/stub'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/stub'
+CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE"     make -C /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/simx DESTDIR=/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime
+make[1]: Entering directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/simx'
+DESTDIR=/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime make -C /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sim/simx /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/libsimx.so
+make[2]: Entering directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sim/simx'
+make[2]: Leaving directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sim/simx'
+make[1]: Leaving directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/simx'
+LD_LIBRARY_PATH=/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime: VORTEX_DRIVER=simx ./cmu_fused -m4 -k256
+CMU fused MLP: M=4 K=256 hidden=64 N=64, ReLU and FP16 intermediate
+Logical intermediate global-memory payload: 3072 bytes (FP32 store/read, FP16 store/read)
+Materialized intermediate rows: 4, payload: 3072 bytes
+PERF: core0: lmem: reqs=522, bank_stalls=448 (utility=54%)
+PERF: core0: coalescer: misses=0
+PERF: core1: lmem: reqs=0, bank_stalls=0 (utility=0%)
+PERF: core1: coalescer: misses=0
+PERF: core2: lmem: reqs=0, bank_stalls=0 (utility=0%)
+PERF: core2: coalescer: misses=0
+PERF: core3: lmem: reqs=0, bank_stalls=0 (utility=0%)
+PERF: core3: coalescer: misses=0
+PERF: memory: reqs=1120 (r=975, w=145), lat=59.1 cyc, bank_st=0 (utility=100%)
+PERF: instrs=4104, cycles=16052, IPC=0.256
+PASSED: 256 output elements, 0 errors
+make: Leaving directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/tests/regression/cmu_fused'

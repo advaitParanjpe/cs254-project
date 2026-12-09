@@ -1,0 +1,953 @@
+diff --git a/VX_config.toml b/VX_config.toml
+index 994297aa1..964cdeef6 100644
+--- a/VX_config.toml
++++ b/VX_config.toml
+@@ -21,6 +21,9 @@ VX_CFG_L3_ENABLE = false
+ VX_CFG_EXT_CMU_ENABLE = false
+ VX_CFG_CMU_NUM_CLIENTS = "expr: $VX_CFG_NUM_CORES"
+ VX_CFG_CMU_CMD_QUEUE_DEPTH = 4
++VX_CFG_CMU_WRITE_WINDOW = 1
++VX_CFG_CMU_PREFETCH_ENABLE = 0
++VX_CFG_CMU_EPILOGUE_ENABLE = 0
+ VX_CFG_CMU_SEQ_QUEUE_DEPTH = 4      # sequencer command queue (Person B)
+ # Datapath (Person A; draft for joint review, docs/proposals/cmu_design.md 3.4).
+ # Defaults follow Virgo's WithRadianceGemmini wherever it sets a value.
+diff --git a/VX_types.toml b/VX_types.toml
+index bfacc3e7f..1557aa9ec 100644
+--- a/VX_types.toml
++++ b/VX_types.toml
+@@ -19,12 +19,14 @@ VX_CMU_REG_DONE_ERROR = 0x014
+ VX_CMU_REG_SUBMIT_COUNT = 0x018
+ VX_CMU_REG_SLOT_STATUS = 0x01c
+ VX_CMU_REG_ERROR = 0x020
++VX_CMU_REG_PREFETCH = 0x024
+ VX_CMU_REG_WAIT_COUNT = 0x040
+ VX_CMU_REG_DESC_BASE = 0x100
+ VX_CMU_OP_LOAD = 1
+ VX_CMU_OP_COMPUTE = 2
+ VX_CMU_OP_STORE = 3
+ VX_CMU_OP_FENCE = 4
++VX_CMU_OP_EPILOGUE = 5
+ VX_CMU_OK = 0
+ VX_CMU_ERR_ACCESS = 1
+ VX_CMU_ERR_OPCODE = 2
+diff --git a/ci/testcases/cmu.yaml b/ci/testcases/cmu.yaml
+index b116b4520..697c9011f 100644
+--- a/ci/testcases/cmu.yaml
++++ b/ci/testcases/cmu.yaml
+@@ -192,3 +192,43 @@ tests:
+   configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_NUM_DCACHES=4
+   shape: {cores: 4, warps: 8, threads: 8}
+   args: -m128 -k256
++
++- id: parity-optimization-window
++  check: model_parity
++  via: blackbox
++  app: cmu_fused
++  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_CMU_WRITE_WINDOW=8
++  shape: {cores: 4, warps: 8, threads: 8}
++  args: -m128 -k256
++
++- id: parity-optimization-prefetch
++  check: model_parity
++  via: blackbox
++  app: cmu_fused
++  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_CMU_PREFETCH_ENABLE
++  shape: {cores: 4, warps: 8, threads: 8}
++  args: -m33 -k192
++
++- id: parity-optimization-epilogue
++  check: model_parity
++  via: blackbox
++  app: cmu_fused
++  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_CMU_EPILOGUE_ENABLE
++  shape: {cores: 4, warps: 8, threads: 8}
++  args: -m17 -k192
++
++- id: parity-optimization-combined
++  check: model_parity
++  via: blackbox
++  app: cmu_fused
++  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_CMU_WRITE_WINDOW=8 -DVX_CFG_CMU_PREFETCH_ENABLE -DVX_CFG_CMU_EPILOGUE_ENABLE
++  shape: {cores: 4, warps: 8, threads: 8}
++  args: -m128 -k256
++
++- id: afu-optimization-combined
++  drivers: [xrt]
++  via: blackbox
++  app: cmu_fused
++  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_CMU_WRITE_WINDOW=8 -DVX_CFG_CMU_PREFETCH_ENABLE -DVX_CFG_CMU_EPILOGUE_ENABLE
++  shape: {cores: 4, warps: 8, threads: 8}
++  args: -m33 -k192
+diff --git a/hw/rtl/cmu/VX_cmu_cmd.sv b/hw/rtl/cmu/VX_cmu_cmd.sv
+index 0e7825e43..95da03a0e 100644
+--- a/hw/rtl/cmu/VX_cmu_cmd.sv
++++ b/hw/rtl/cmu/VX_cmu_cmd.sv
+@@ -32,6 +32,10 @@ module VX_cmu_cmd #(
+     input  wire [31:0]                          done_error,
+     input  wire [31:0]                          slot_status,
+     input  wire                                protocol_error,
++    output wire                                prefetch_valid,
++    input  wire                                prefetch_ready,
++    output wire                                prefetch_slot,
++    output wire [31:0]                          prefetch_m,
+     output wire                                busy
+ );
+     localparam [1:0] IDLE = 0, PENDING = 1, RUNNING = 2;
+@@ -50,7 +54,7 @@ module VX_cmu_cmd #(
+     wire pop = count != 0 && state == IDLE;
+     wire valid_doorbell = req_write && req_addr == `VX_CMU_REG_DOORBELL
+         && req_byteen == 4'hf && 32'(req_core) < NUM_CLIENTS
+-        && req_data >= `VX_CMU_OP_LOAD && req_data <= `VX_CMU_OP_FENCE;
++        && req_data >= `VX_CMU_OP_LOAD && req_data <= (`VX_CFG_CMU_EPILOGUE_ENABLED != 0 ? `VX_CMU_OP_EPILOGUE : `VX_CMU_OP_FENCE);
+     wire push = req_valid && req_ready && valid_doorbell;
+     reg [NUM_CLIENTS-1:0][31:0] submitted_count, sticky_error;
+     reg [NUM_CLIENTS-1:0][`VX_CMU_DESC_WORDS-1:0][31:0] staging;
+@@ -67,7 +71,16 @@ module VX_cmu_cmd #(
+         && 32'(req_core) < NUM_CLIENTS
+         && $signed(completed_count[req_core] - wait_count[req_core]) < 0
+         && sticky_error[req_core] == 0 && !protocol_error;
+-    assign req_ready = !rsp_valid && !(valid_doorbell && full) && !wait_pending;
++    wire prefetch_access = req_write && req_addr == `VX_CMU_REG_PREFETCH;
++    wire valid_prefetch = prefetch_access && `VX_CFG_CMU_PREFETCH_ENABLED != 0
++        && req_byteen == 4'hf && 32'(req_core) < NUM_CLIENTS
++        && req_data[31:17] == 0 && req_data[15:0] != 0
++        && 32'(req_data[15:0]) <= `VX_CFG_CMU_TILE_M;
++    assign prefetch_valid = req_valid && !rsp_valid && valid_prefetch;
++    assign prefetch_slot = req_data[16];
++    assign prefetch_m = {16'b0, req_data[15:0]};
++    assign req_ready = !rsp_valid && !(valid_doorbell && full) && !wait_pending
++        && (!valid_prefetch || prefetch_ready);
+     assign cmd_valid = (state == PENDING);
+     assign done_ready = (state == RUNNING);
+     assign busy = (state != IDLE) || (count != 0);
+@@ -155,17 +168,22 @@ module VX_cmu_cmd #(
+                         `VX_CMU_REG_DONE_ERROR: rsp_data <= completed_error[req_core];
+                         `VX_CMU_REG_SUBMIT_COUNT: rsp_data <= submitted_count[req_core];
+                         `VX_CMU_REG_SLOT_STATUS: rsp_data <= slot_status;
++                        `VX_CMU_REG_PREFETCH,
+                         `VX_CMU_REG_ERROR: rsp_data <= protocol_error ? `VX_CMU_ERR_PROTOCOL : sticky_error[req_core];
+                         `VX_CMU_REG_WAIT_COUNT: rsp_data <= protocol_error ? `VX_CMU_ERR_PROTOCOL : sticky_error[req_core];
+                         default: rsp_data <= 0;
+                     endcase
++                end else if (prefetch_access) begin
++                    if (!valid_prefetch) begin
++                        rsp_error <= `VX_CMU_ERR_ARGUMENT;
++                    end
+                 end else if (req_addr == `VX_CMU_REG_WAIT_COUNT) begin
+                     wait_count[req_core] <= req_data;
+                 end else if (req_addr == `VX_CMU_REG_ERROR && req_data == 0) begin
+                     sticky_error[req_core] <= 0;
+                 end else if (req_addr != `VX_CMU_REG_DOORBELL) begin
+                     rsp_error <= `VX_CMU_ERR_ACCESS;
+-                end else if (req_data < `VX_CMU_OP_LOAD || req_data > `VX_CMU_OP_FENCE) begin
++                end else if (req_data < `VX_CMU_OP_LOAD || req_data > (`VX_CFG_CMU_EPILOGUE_ENABLED != 0 ? `VX_CMU_OP_EPILOGUE : `VX_CMU_OP_FENCE)) begin
+                     rsp_error <= `VX_CMU_ERR_OPCODE;
+                 end
+             end
+diff --git a/hw/rtl/cmu/VX_cmu_core.sv b/hw/rtl/cmu/VX_cmu_core.sv
+index cd8544a27..51af883c5 100644
+--- a/hw/rtl/cmu/VX_cmu_core.sv
++++ b/hw/rtl/cmu/VX_cmu_core.sv
+@@ -39,6 +39,8 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
+     wire [31:0] rsp_error, rsp_id;
+     `UNUSED_VAR ({rsp_error, rsp_id})
+ 
++    wire prefetch_valid, prefetch_ready, prefetch_slot;
++    wire [31:0] prefetch_m;
+     VX_cmu_cmd #(.NUM_CLIENTS(NUM_CLIENTS)) frontend (
+         .clk(clk), .reset(reset),
+         .req_valid(req_valid), .req_ready(req_ready), .req_core(req_core),
+@@ -49,19 +51,28 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
+         .cmd_valid(cmd_valid), .cmd_ready(cmd_ready), .cmd_core(cmd_core),
+         .cmd_opcode(cmd_opcode), .cmd_words(words),
+         .done_valid(done_valid), .done_ready(done_ready), .done_error(done_error),
+-        .slot_status({28'b0, locked, landed}), .protocol_error(protocol_error), .busy(command_busy)
++        .slot_status({28'b0, locked, landed}), .protocol_error(protocol_error), .busy(command_busy),
++        .prefetch_valid(prefetch_valid), .prefetch_ready(prefetch_ready),
++        .prefetch_slot(prefetch_slot), .prefetch_m(prefetch_m)
+     );
+ 
+     wire load_op = cmd_opcode == `VX_CMU_OP_LOAD;
+     wire fence_op = cmd_opcode == `VX_CMU_OP_FENCE;
+-    wire engine_op = cmd_opcode == `VX_CMU_OP_COMPUTE || cmd_opcode == `VX_CMU_OP_STORE;
++    wire epilogue_op = cmd_opcode == `VX_CMU_OP_EPILOGUE;
++    wire engine_op = cmd_opcode == `VX_CMU_OP_COMPUTE || cmd_opcode == `VX_CMU_OP_STORE || epilogue_op;
+     wire load_ok = words[`VX_CMU_DESC_SLOT] < 2 && words[`VX_CMU_DESC_M] != 0
+         && words[`VX_CMU_DESC_M] <= `VX_CFG_CMU_TILE_M;
+     wire [63:0] dst = {words[`VX_CMU_DESC_DST_HI], words[`VX_CMU_DESC_DST_LO]};
+     wire [63:0] dst_end = dst + 64'(words[`VX_CMU_DESC_M]) * 64'(words[`VX_CMU_DESC_STRIDE]);
+     wire store_ok = dst >= `VX_MEM_USER_BASE_ADDR && dst_end > dst
+         && (dst_end >> `VX_CFG_MEM_ADDR_WIDTH) == 0;
+-    wire bad_args = (load_op && !load_ok) || (cmd_opcode == `VX_CMU_OP_STORE && !store_ok)
++    wire epilogue_ok = `VX_CFG_CMU_EPILOGUE_ENABLED != 0 && store_ok
++        && words[`VX_CMU_DESC_SLOT] < 2 && words[`VX_CMU_DESC_M] != 0
++        && words[`VX_CMU_DESC_M] <= `VX_CFG_CMU_TILE_M
++        && (64'(words[`VX_CMU_DESC_ACC]) + 64'(words[`VX_CMU_DESC_M]) * 4) <= (`VX_CFG_CMU_ACC_SIZE / 64)
++        && dst[5:0] == 0 && words[`VX_CMU_DESC_STRIDE][5:0] == 0
++        && words[`VX_CMU_DESC_STRIDE] >= 128;
++    wire bad_args = (epilogue_op && !epilogue_ok) || (load_op && !load_ok) || (cmd_opcode == `VX_CMU_OP_STORE && !store_ok)
+         || (| words[`VX_CMU_DESC_WORDS-1:9]);
+     wire fill_ready, engine_ready, completion_valid;
+     wire [31:0] completion_error, completion_tag;
+@@ -69,15 +80,16 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
+     `UNUSED_VAR ({completion_tag, engine_busy})
+     reg local_done, fence_pending, fence_sent;
+     reg [31:0] local_error;
+-    reg [1:0] mem_state;
+-    reg [`VX_CFG_MEM_ADDR_WIDTH-7:0] read_line;
++    wire writes_empty;
+     wire cmd_fire = cmd_valid && cmd_ready;
+ 
+-    assign busy = command_busy || mem_state != 0;
++    assign busy = command_busy || !writes_empty;
++    wire normal_fill = cmd_valid && load_op && !bad_args;
++    assign prefetch_ready = !normal_fill && fill_ready;
+     assign cmd_ready = bad_args || (load_op ? fill_ready : (fence_op || engine_ready));
+     assign done_valid = local_done || completion_valid;
+     assign done_error = local_done ? local_error : completion_error;
+-    assign sync_valid = fence_pending && !fence_sent && mem_state == 0;
++    assign sync_valid = fence_pending && !fence_sent && writes_empty;
+     assign sync_core = cmd_core;
+ 
+     wire cw_valid, cw_ready, cw_rw;
+@@ -87,8 +99,9 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
+     `UNUSED_VAR (cw_rw)
+     VX_cmu_engine engine (
+         .clk(clk), .reset(reset),
+-        .fill_valid(cmd_valid && load_op && !bad_args), .fill_ready(fill_ready),
+-        .fill_slot(words[`VX_CMU_DESC_SLOT][0]), .fill_m(words[`VX_CMU_DESC_M]),
++        .fill_valid(normal_fill || prefetch_valid), .fill_ready(fill_ready),
++        .fill_slot(normal_fill ? words[`VX_CMU_DESC_SLOT][0] : prefetch_slot),
++        .fill_m(normal_fill ? words[`VX_CMU_DESC_M] : prefetch_m),
+         .dxa_valid(dxa_valid), .dxa_ready(dxa_ready), .dxa_addr(dxa_addr),
+         .dxa_data(dxa_data), .dxa_byteen(dxa_byteen), .dxa_last(dxa_last),
+         .slot_landed(landed), .slot_busy(locked),
+@@ -106,17 +119,26 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
+         .datapath_error(datapath_error), .cwriter_error(cwriter_error)
+     );
+ 
+-    // Every line gets an ordered read response; a single sentinel read would
+-    // leave writes to other memory banks unaccounted for.
+-    assign mem_bus_if.req_valid = mem_state == 1 || (mem_state == 0 && cw_valid);
+-    assign mem_bus_if.req_data.rw = mem_state == 0;
+-    assign mem_bus_if.req_data.addr = mem_state == 0 ? cw_addr : read_line;
++    VX_cmu_write_window #(
++        .ADDR_W (`VX_CFG_MEM_ADDR_WIDTH - 6)
++    ) write_window (
++        .clk           (clk),
++        .reset         (reset),
++        .write_valid   (cw_valid),
++        .write_ready   (cw_ready),
++        .write_addr    (cw_addr),
++        .req_valid     (mem_bus_if.req_valid),
++        .req_ready     (mem_bus_if.req_ready),
++        .req_write     (mem_bus_if.req_data.rw),
++        .req_addr      (mem_bus_if.req_data.addr),
++        .rsp_valid     (mem_bus_if.rsp_valid),
++        .rsp_ready     (mem_bus_if.rsp_ready),
++        .empty         (writes_empty)
++    );
+     assign mem_bus_if.req_data.data = cw_data;
+     assign mem_bus_if.req_data.byteen = cw_byteen;
+     assign mem_bus_if.req_data.attr = '0;
+     assign mem_bus_if.req_data.tag = '0;
+-    assign mem_bus_if.rsp_ready = mem_state == 2;
+-    assign cw_ready = mem_state == 0 && mem_bus_if.req_ready;
+     `UNUSED_VAR (mem_bus_if.rsp_data)
+ 
+     always @(posedge clk) begin
+@@ -125,8 +147,6 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
+             local_error <= 0;
+             fence_pending <= 0;
+             fence_sent <= 0;
+-            mem_state <= 0;
+-            read_line <= 0;
+         end else begin
+             if (local_done && done_ready) begin
+                 local_done <= 0;
+@@ -147,17 +167,6 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
+                 local_done <= 1;
+                 local_error <= 0;
+             end
+-            if (mem_bus_if.req_valid && mem_bus_if.req_ready) begin
+-                if (mem_state == 0) begin
+-                    read_line <= cw_addr;
+-                    mem_state <= 1;
+-                end else begin
+-                    mem_state <= 2;
+-                end
+-            end
+-            if (mem_bus_if.rsp_valid && mem_bus_if.rsp_ready) begin
+-                mem_state <= 0;
+-            end
+         end
+     end
+ endmodule
+diff --git a/hw/rtl/cmu/VX_cmu_engine.sv b/hw/rtl/cmu/VX_cmu_engine.sv
+index 095401271..8f6ee9dd3 100644
+--- a/hw/rtl/cmu/VX_cmu_engine.sv
++++ b/hw/rtl/cmu/VX_cmu_engine.sv
+@@ -64,6 +64,22 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
+     wire          done_valid;
+     wire [31:0]   done_tag;
+ 
++    wire is_epilogue = cmd_opcode == `VX_CMU_OP_EPILOGUE;
++    wire ep_ready, ep_done, ep_busy, ep_acc_valid, ep_operand_valid, ep_operand_last, ep_mem_valid;
++    wire [31:0] ep_tag, ep_operand_addr;
++    wire [8:0] ep_acc_row;
++    wire [255:0] ep_operand_data;
++    wire [MEM_ADDR_W-1:0] ep_mem_addr;
++    wire [511:0] ep_mem_data;
++    wire ingress_ready, seq_ready, seq_done, seq_busy;
++    wire [31:0] seq_tag, seq_error;
++    assign dxa_ready = !ep_busy && ingress_ready;
++    assign cmd_ready = is_epilogue ? ep_ready : seq_ready;
++    assign completion_valid = ep_done || seq_done;
++    assign completion_tag = ep_done ? ep_tag : seq_tag;
++    assign completion_error = ep_done ? 32'b0 : seq_error;
++    assign busy = ep_busy || seq_busy;
++
+     VX_cmu_operand_ingress ingress (
+         .clk            (clk),
+         .reset          (reset),
+@@ -71,12 +87,12 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
+         .fill_ready     (fill_ready),
+         .fill_slot      (fill_slot),
+         .fill_m         (fill_m),
+-        .dxa_valid      (dxa_valid),
+-        .dxa_ready      (dxa_ready),
+-        .dxa_addr       (dxa_addr),
+-        .dxa_data       (dxa_data),
+-        .dxa_byteen     (dxa_byteen),
+-        .dxa_last       (dxa_last),
++        .dxa_valid      (ep_busy ? ep_operand_valid : dxa_valid),
++        .dxa_ready      (ingress_ready),
++        .dxa_addr       (ep_busy ? ep_operand_addr : dxa_addr),
++        .dxa_data       (ep_busy ? ep_operand_data : dxa_data),
++        .dxa_byteen     (ep_busy ? 32'hffffffff : dxa_byteen),
++        .dxa_last       (ep_busy ? ep_operand_last : dxa_last),
+         .wr_valid       (wr_valid),
+         .wr_ready       (wr_ready),
+         .wr_addr        (wr_addr),
+@@ -103,15 +119,15 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
+     `UNUSED_VAR (completion_core)
+     wire          cw_rd_valid, dp_rd_ready;
+     wire [8:0]    cw_rd_row;
+-    wire          dp_rd_valid = cw_rd_valid;
+-    wire [8:0]    dp_rd_row = cw_rd_row;
++    wire          dp_rd_valid = ep_busy ? ep_acc_valid : cw_rd_valid;
++    wire [8:0]    dp_rd_row = ep_busy ? ep_acc_row : cw_rd_row;
+     wire [511:0]  acc_rd_data;
+ 
+     VX_cmu_sequencer sequencer (
+         .clk                (clk),
+         .reset              (reset),
+-        .cmd_valid          (cmd_valid),
+-        .cmd_ready          (cmd_ready),
++        .cmd_valid          (cmd_valid && !is_epilogue),
++        .cmd_ready          (seq_ready),
+         .cmd_opcode         (cmd_opcode),
+         .cmd_core           (32'd0),
+         .cmd_tag            (cmd_tag),
+@@ -152,12 +168,12 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
+         .store_tag          (store_tag),
+         .store_done_valid   (store_done_valid),
+         .store_done_tag     (store_done_tag),
+-        .completion_valid   (completion_valid),
++        .completion_valid   (seq_done),
+         .completion_ready   (completion_ready),
+         .completion_core    (completion_core),
+-        .completion_tag     (completion_tag),
+-        .completion_error   (completion_error),
+-        .busy               (busy),
++        .completion_tag     (seq_tag),
++        .completion_error   (seq_error),
++        .busy               (seq_busy),
+         .protocol_error     (sequencer_error)
+     );
+ 
+@@ -224,7 +240,7 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
+         .store_done_valid (store_done_valid),
+         .store_done_tag   (store_done_tag),
+         .acc_rd_valid     (cw_rd_valid),
+-        .acc_rd_ready     (dp_rd_ready),
++        .acc_rd_ready     (dp_rd_ready && !ep_busy),
+         .acc_rd_row       (cw_rd_row),
+         .acc_rd_data      (acc_rd_data),
+         .mem_bus_if       (cw_mem_bus_if),
+@@ -232,14 +248,52 @@ module VX_cmu_engine import VX_gpu_pkg::*; #(
+         .protocol_error   (cwriter_error)
+     );
+ 
+-    assign mem_req_valid           = cw_mem_bus_if.req_valid;
+-    assign cw_mem_bus_if.req_ready = mem_req_ready;
+-    assign mem_req_rw              = cw_mem_bus_if.req_data.rw;
+-    assign mem_req_addr            = cw_mem_bus_if.req_data.addr;
+-    assign mem_req_data            = cw_mem_bus_if.req_data.data;
+-    assign mem_req_byteen          = cw_mem_bus_if.req_data.byteen;
++    assign mem_req_valid           = ep_busy ? ep_mem_valid : cw_mem_bus_if.req_valid;
++    assign cw_mem_bus_if.req_ready = mem_req_ready && !ep_busy;
++    assign mem_req_rw              = 1'b1;
++    assign mem_req_addr            = ep_busy ? ep_mem_addr : cw_mem_bus_if.req_data.addr;
++    assign mem_req_data            = ep_busy ? ep_mem_data : cw_mem_bus_if.req_data.data;
++    assign mem_req_byteen          = '1;
+     assign cw_mem_bus_if.rsp_valid = 1'b0;
+     assign cw_mem_bus_if.rsp_data  = '0;
+-    `UNUSED_VAR ({cw_mem_bus_if.req_data.attr, cw_mem_bus_if.req_data.tag, cw_mem_bus_if.rsp_ready})
++    `UNUSED_VAR ({cw_mem_bus_if.req_data.rw, cw_mem_bus_if.req_data.byteen, cw_mem_bus_if.req_data.attr, cw_mem_bus_if.req_data.tag, cw_mem_bus_if.rsp_ready})
+ 
++    if (`VX_CFG_CMU_EPILOGUE_ENABLED != 0) begin : g_epilogue
++        `STATIC_ASSERT(`VX_CFG_CMU_TILE_K == 64 && `VX_CFG_CMU_TILE_N == 64, ("CMU epilogue requires width 64"))
++        VX_cmu_epilogue #(
++            .ADDR_W (MEM_ADDR_W)
++        ) epilogue (
++            .clk           (clk),
++            .reset         (reset),
++            .cmd_valid     (cmd_valid && is_epilogue),
++            .cmd_ready     (ep_ready),
++            .cmd_slot      (cmd_slot[0]),
++            .cmd_m         (cmd_m),
++            .cmd_acc       (cmd_acc_addr),
++            .cmd_dst       (cmd_dst_addr),
++            .cmd_stride    (cmd_dst_stride),
++            .cmd_tag       (cmd_tag),
++            .done_valid    (ep_done),
++            .done_ready    (completion_ready),
++            .done_tag      (ep_tag),
++            .busy          (ep_busy),
++            .acc_valid     (ep_acc_valid),
++            .acc_ready     (dp_rd_ready),
++            .acc_row       (ep_acc_row),
++            .acc_data      (acc_rd_data),
++            .operand_valid (ep_operand_valid),
++            .operand_ready (ingress_ready),
++            .operand_addr  (ep_operand_addr),
++            .operand_data  (ep_operand_data),
++            .operand_last  (ep_operand_last),
++            .mem_valid     (ep_mem_valid),
++            .mem_ready     (mem_req_ready),
++            .mem_addr      (ep_mem_addr),
++            .mem_data      (ep_mem_data)
++        );
++    end else begin : g_no_epilogue
++        assign {ep_ready, ep_done, ep_busy, ep_acc_valid, ep_operand_valid,
++                ep_operand_last, ep_mem_valid, ep_tag, ep_operand_addr,
++                ep_acc_row, ep_operand_data, ep_mem_addr, ep_mem_data} = '0;
++    end
+ endmodule
+diff --git a/hw/unittest/Makefile b/hw/unittest/Makefile
+index 0bc7a3b84..1fa0008d2 100644
+--- a/hw/unittest/Makefile
++++ b/hw/unittest/Makefile
+@@ -5,6 +5,8 @@ all:
+ 	$(MAKE) -C cmu_array
+ 	$(MAKE) -C cmu_datapath
+ 	$(MAKE) -C cmu_cwriter
++	$(MAKE) -C cmu_write_window
++	$(MAKE) -C cmu_epilogue
+ 	$(MAKE) -C cmu_sequencer
+ 	$(MAKE) -C cmu_operand_ingress
+ 	$(MAKE) -C cmu_boundary
+@@ -46,6 +48,8 @@ run:
+ 	$(MAKE) -C cmu_array run
+ 	$(MAKE) -C cmu_datapath run
+ 	$(MAKE) -C cmu_cwriter run
++	$(MAKE) -C cmu_write_window run
++	$(MAKE) -C cmu_epilogue run
+ 	$(MAKE) -C cmu_sequencer run
+ 	$(MAKE) -C cmu_operand_ingress run
+ 	$(MAKE) -C cmu_boundary run
+@@ -153,6 +157,8 @@ clean:
+ 	$(MAKE) -C cmu_array clean
+ 	$(MAKE) -C cmu_datapath clean
+ 	$(MAKE) -C cmu_cwriter clean
++	$(MAKE) -C cmu_write_window clean
++	$(MAKE) -C cmu_epilogue clean
+ 	$(MAKE) -C cmu_sequencer clean
+ 	$(MAKE) -C cmu_operand_ingress clean
+ 	$(MAKE) -C cmu_boundary clean
+diff --git a/hw/unittest/cmu_cmd/main.cpp b/hw/unittest/cmu_cmd/main.cpp
+index 33f568d30..2dfe95fe9 100644
+--- a/hw/unittest/cmu_cmd/main.cpp
++++ b/hw/unittest/cmu_cmd/main.cpp
+@@ -62,6 +62,7 @@ public:
+     dut_.done_error = in.completion_error;
+     dut_.slot_status = in.slot_status;
+     dut_.protocol_error = in.protocol_error;
++    dut_.prefetch_ready = in.prefetch_ready;
+     dut_.eval();
+     dut_.clk = 1;
+     dut_.eval();
+@@ -76,6 +77,9 @@ public:
+     require(actual.command_valid == expected.command_valid, "command validity parity");
+     require(actual.completion_ready == expected.completion_ready, "completion readiness parity");
+     require(actual.busy == expected.busy, "busy parity");
++    require(bool(dut_.prefetch_valid) == expected.prefetch_valid, "prefetch validity parity");
++    require(bool(dut_.prefetch_slot) == expected.prefetch_slot, "prefetch slot parity");
++    require(dut_.prefetch_m == expected.prefetch_m, "prefetch rows parity");
+     require(actual.response.id == expected.response.id, "response routing parity");
+     require(actual.response.data == expected.response.data, "response data parity");
+     require(actual.response.error == expected.response.error, "response error parity");
+@@ -171,6 +175,42 @@ private:
+   std::ofstream model_trace_;
+ };
+ 
++void prefetch(Testbench& tb) {
++  tb.reset();
++  tb.write(0, VX_CMU_REG_DOORBELL, VX_CMU_OP_COMPUTE);
++  CmuCommandModel::Inputs in;
++  in.command_ready = true;
++  tb.step(in);
++  tb.require(tb.output().completion_ready, "compute active during prefetch");
++  in = {};
++  in.request_valid = true;
++  in.request = {0, 77, VX_CMU_REG_PREFETCH, true, (1u << 16) | 33u, 0xf};
++#if VX_CFG_CMU_PREFETCH_ENABLED
++  for (unsigned i = 0; i < 8; ++i) {
++    tb.require(!tb.ready(in), "occupied slot backpressure");
++    tb.step(in);
++  }
++  in.prefetch_ready = true;
++  tb.require(tb.ready(in), "free slot accepts reservation");
++  tb.step(in);
++  tb.require(tb.output().response_valid && !tb.output().response.error, "prefetch acknowledged");
++#else
++  tb.require(tb.ready(in), "disabled prefetch rejects without blocking");
++  tb.step(in);
++  tb.require(tb.output().response.error == VX_CMU_ERR_ARGUMENT, "disabled prefetch error");
++#endif
++  in = {};
++  in.response_ready = true;
++  tb.step(in);
++  tb.require(tb.read(0, VX_CMU_REG_DONE_COUNT) == 0, "prefetch does not retire compute");
++  tb.require(tb.read(0, VX_CMU_REG_SUBMIT_COUNT) == 1, "prefetch does not submit command");
++  in = {};
++  in.completion_valid = true;
++  tb.step(in);
++  tb.require(tb.read(0, VX_CMU_REG_DONE_COUNT) == 1, "compute retires independently");
++  tb.reset();
++}
++
+ void blocking_wait(Testbench& tb) {
+   tb.reset();
+   tb.write(0, VX_CMU_REG_WAIT_COUNT, 1);
+@@ -361,6 +401,7 @@ void randomized(Testbench& tb, uint32_t seed) {
+     in.reset = (rng() % 500 == 0);
+     in.response_ready = (rng() % 4 != 0);
+     in.command_ready = (rng() % 5 == 0);
++    in.prefetch_ready = (rng() % 3 != 0);
+     in.completion_valid = tb.output().completion_ready && (rng() % 8 == 0);
+     in.completion_error = rng();
+     const bool accepted = in.request_valid && tb.ready(in);
+@@ -384,6 +425,7 @@ int main(int argc, char** argv) {
+       throw std::runtime_error("usage: cmu_cmd [trace-prefix]");
+     }
+     Testbench tb(trace_prefix);
++    prefetch(tb);
+     blocking_wait(tb);
+     directed(tb);
+     queued(tb);
+diff --git a/sim/simx/cmu/cmu_command.cpp b/sim/simx/cmu/cmu_command.cpp
+index 503fbd4e9..df2b7c564 100644
+--- a/sim/simx/cmu/cmu_command.cpp
++++ b/sim/simx/cmu/cmu_command.cpp
+@@ -30,13 +30,21 @@ CmuCommandModel::Outputs CmuCommandModel::outputs(const Inputs& in) const {
+   const auto& r = in.request;
+   bool doorbell = r.write && r.address == VX_CMU_REG_DOORBELL
+       && r.byte_enable == 0xf && r.core < clients_.size()
+-      && r.data >= VX_CMU_OP_LOAD && r.data <= VX_CMU_OP_FENCE;
++      && r.data >= VX_CMU_OP_LOAD && r.data <= (VX_CFG_CMU_EPILOGUE_ENABLED ? VX_CMU_OP_EPILOGUE : VX_CMU_OP_FENCE);
+   out.request_ready = !response_valid_ && !(doorbell && queue_.size() == VX_CFG_CMU_CMD_QUEUE_DEPTH);
+   if (!r.write && r.address == VX_CMU_REG_WAIT_COUNT && r.core < clients_.size()) {
+     const auto& client = clients_[r.core];
+     out.request_ready &= int32_t(client.done_count - client.wait_count) >= 0
+         || client.sticky_error || in.protocol_error;
+   }
++  const bool valid_prefetch = VX_CFG_CMU_PREFETCH_ENABLED && r.write
++      && r.address == VX_CMU_REG_PREFETCH && r.byte_enable == 0xf
++      && r.core < clients_.size() && !(r.data >> 17)
++      && (r.data & 0xffff) && (r.data & 0xffff) <= VX_CFG_CMU_TILE_M;
++  out.prefetch_valid = in.request_valid && !response_valid_ && valid_prefetch;
++  out.prefetch_slot = (r.data >> 16) & 1;
++  out.prefetch_m = r.data & 0xffff;
++  out.request_ready &= !valid_prefetch || in.prefetch_ready;
+   out.response_valid = response_valid_;
+   out.response = response_;
+   out.command_valid = state_ == State::Pending;
+@@ -88,6 +96,7 @@ CmuMmioResponse CmuCommandModel::access(const CmuMmioRequest& request,
+     case VX_CMU_REG_SUBMIT_COUNT: response.data = client.submit_count; break;
+     case VX_CMU_REG_SLOT_STATUS: response.data = inputs.slot_status; break;
+     case VX_CMU_REG_WAIT_COUNT:
++    case VX_CMU_REG_PREFETCH:
+     case VX_CMU_REG_ERROR:
+       response.data = inputs.protocol_error ? VX_CMU_ERR_PROTOCOL : client.sticky_error;
+       break;
+@@ -95,13 +104,18 @@ CmuMmioResponse CmuCommandModel::access(const CmuMmioRequest& request,
+     }
+     return response;
+   }
+-  if (request.address == VX_CMU_REG_WAIT_COUNT) {
++  if (request.address == VX_CMU_REG_PREFETCH) {
++    if (!VX_CFG_CMU_PREFETCH_ENABLED || (request.data >> 17)
++        || !(request.data & 0xffff) || (request.data & 0xffff) > VX_CFG_CMU_TILE_M) {
++      response.error = VX_CMU_ERR_ARGUMENT;
++    }
++  } else if (request.address == VX_CMU_REG_WAIT_COUNT) {
+     client.wait_count = request.data;
+   } else if (request.address == VX_CMU_REG_ERROR && request.data == 0) {
+     client.sticky_error = 0;
+   } else if (request.address != VX_CMU_REG_DOORBELL) {
+     response.error = VX_CMU_ERR_ACCESS;
+-  } else if (request.data < VX_CMU_OP_LOAD || request.data > VX_CMU_OP_FENCE) {
++  } else if (request.data < VX_CMU_OP_LOAD || request.data > (VX_CFG_CMU_EPILOGUE_ENABLED ? VX_CMU_OP_EPILOGUE : VX_CMU_OP_FENCE)) {
+     response.error = VX_CMU_ERR_OPCODE;
+   } else {
+     queue_.push_back({request.core, request.data, client.staging});
+diff --git a/sim/simx/cmu/cmu_command.h b/sim/simx/cmu/cmu_command.h
+index 9115f1067..476a2cc3f 100644
+--- a/sim/simx/cmu/cmu_command.h
++++ b/sim/simx/cmu/cmu_command.h
+@@ -44,6 +44,7 @@ public:
+     uint32_t completion_error = 0;
+     uint32_t slot_status = 0;
+     bool protocol_error = false;
++    bool prefetch_ready = false;
+   };
+ 
+   struct Outputs {
+@@ -54,6 +55,8 @@ public:
+     CmuCommand command{};
+     bool completion_ready = false;
+     bool busy = false;
++    bool prefetch_valid = false, prefetch_slot = false;
++    uint32_t prefetch_m = 0;
+   };
+ 
+   explicit CmuCommandModel(uint32_t clients);
+diff --git a/sim/simx/cmu/cmu_core.cpp b/sim/simx/cmu/cmu_core.cpp
+index 394e2a735..163cb0842 100644
+--- a/sim/simx/cmu/cmu_core.cpp
++++ b/sim/simx/cmu/cmu_core.cpp
+@@ -10,6 +10,9 @@ struct CmuCoreModel::Comb {
+   CmuSequencerModel::Inputs seq;
+   CmuDatapath::Inputs dp;
+   CmuCWriter::Inputs cw;
++  CmuEpilogue::Inputs ep;
++  bool output_valid = false;
++  uint64_t output_address = 0;
+   bool load = false, fence = false, bad = false, fire = false;
+ };
+ 
+@@ -26,28 +29,38 @@ CmuCoreModel::Comb CmuCoreModel::comb(const Inputs& in) const {
+   Comb c;
+   auto front = frontend_.outputs(in.mmio);
+   auto seq = sequencer_.outputs();
++  auto ep = epilogue_.outputs();
+   const auto& w = front.command.words;
+   const auto opcode = front.command.opcode;
+   c.load = opcode == VX_CMU_OP_LOAD;
+   c.fence = opcode == VX_CMU_OP_FENCE;
++  const bool epilogue = opcode == VX_CMU_OP_EPILOGUE;
+   const bool engine = opcode == VX_CMU_OP_COMPUTE || opcode == VX_CMU_OP_STORE;
+   const uint64_t dst = uint64_t(w[VX_CMU_DESC_DST_HI]) << 32 | w[VX_CMU_DESC_DST_LO];
+   const uint64_t end = dst + uint64_t(w[VX_CMU_DESC_M]) * w[VX_CMU_DESC_STRIDE];
+   c.bad = (c.load && (w[VX_CMU_DESC_SLOT] > 1 || !w[VX_CMU_DESC_M] || w[VX_CMU_DESC_M] > VX_CFG_CMU_TILE_M))
+       || (opcode == VX_CMU_OP_STORE && (dst < VX_MEM_USER_BASE_ADDR || end <= dst || (end >> VX_CFG_MEM_ADDR_WIDTH)));
++  if (epilogue) {
++    c.bad = !VX_CFG_CMU_EPILOGUE_ENABLED || dst < VX_MEM_USER_BASE_ADDR || end <= dst
++        || (end >> VX_CFG_MEM_ADDR_WIDTH) || w[VX_CMU_DESC_SLOT] > 1
++        || !w[VX_CMU_DESC_M] || w[VX_CMU_DESC_M] > VX_CFG_CMU_TILE_M
++        || uint64_t(w[VX_CMU_DESC_ACC]) + uint64_t(w[VX_CMU_DESC_M]) * 4 > VX_CFG_CMU_ACC_SIZE / 64
++        || (dst & 63) || (w[VX_CMU_DESC_STRIDE] & 63) || w[VX_CMU_DESC_STRIDE] < 128;
++  }
+   for (uint32_t i = 9; i < VX_CMU_DESC_WORDS; ++i) {
+     c.bad |= w[i] != 0;
+   }
+   auto& ig = c.ingress;
+   ig.reset = in.mmio.reset;
+-  ig.fill_valid = front.command_valid && c.load && !c.bad;
+-  ig.fill_slot = w[VX_CMU_DESC_SLOT] & 1;
+-  ig.fill_m = w[VX_CMU_DESC_M];
+-  ig.dxa_valid = in.dxa_valid;
+-  ig.dxa_addr = in.dxa_addr;
+-  ig.dxa_data = in.dxa_data;
+-  ig.dxa_byteen = in.dxa_byteen;
+-  ig.dxa_last = in.dxa_last;
++  const bool normal_fill = front.command_valid && c.load && !c.bad;
++  ig.fill_valid = normal_fill || front.prefetch_valid;
++  ig.fill_slot = normal_fill ? (w[VX_CMU_DESC_SLOT] & 1) : front.prefetch_slot;
++  ig.fill_m = normal_fill ? w[VX_CMU_DESC_M] : front.prefetch_m;
++  ig.dxa_valid = ep.busy ? ep.operand_valid : in.dxa_valid;
++  ig.dxa_addr = ep.busy ? ep.operand_addr : in.dxa_addr;
++  ig.dxa_data = ep.busy ? ep.operand_data : in.dxa_data;
++  ig.dxa_byteen = ep.busy ? 0xffffffffu : in.dxa_byteen;
++  ig.dxa_last = ep.busy ? ep.operand_last : in.dxa_last;
+   ig.acquire_valid = seq.slot_acquire_valid;
+   ig.acquire_slot = seq.slot_acquire_id;
+   ig.acquire_m = seq.slot_acquire_m;
+@@ -55,7 +68,7 @@ CmuCoreModel::Comb CmuCoreModel::comb(const Inputs& in) const {
+   ig.release_slot = seq.slot_release_id;
+   auto ingress = ingress_.outputs(ig);
+ 
+-  c.cw.mem_req_ready = mem_state_ == 0 && in.mem_ready;
++  c.cw.mem_req_ready = !ep.busy && write_window_.outputs(false, 0, in.mem_ready).write_ready;
+   auto cw = writer_.outputs(c.cw);
+   c.dp.wr_valid = ingress.write_valid;
+   c.dp.wr_addr = ingress.write_addr;
+@@ -65,8 +78,8 @@ CmuCoreModel::Comb CmuCoreModel::comb(const Inputs& in) const {
+   c.dp.block_valid = seq.block_valid;
+   const auto& b = seq.block;
+   c.dp.block = {b.a_addr, b.a_stride, b.b_addr, b.b_stride, b.acc_addr, b.acc_stride, b.m, b.accumulate, b.tag};
+-  c.dp.acc_rd_valid = cw.acc_rd_valid;
+-  c.dp.acc_rd_row = cw.acc_rd_row;
++  c.dp.acc_rd_valid = ep.busy ? ep.acc_valid : cw.acc_rd_valid;
++  c.dp.acc_rd_row = ep.busy ? ep.acc_row : cw.acc_rd_row;
+   auto dp = datapath_.outputs(c.dp);
+   ig.write_ready = dp.wr_ready;
+   ingress = ingress_.outputs(ig);
+@@ -74,7 +87,7 @@ CmuCoreModel::Comb CmuCoreModel::comb(const Inputs& in) const {
+   c.cw.store_valid = seq.store_valid;
+   const auto& st = seq.store;
+   c.cw.store = {st.acc_addr, st.acc_stride, st.m, st.n_chunks, st.dst_addr, st.dst_stride, st.tag};
+-  c.cw.acc_rd_ready = dp.acc_rd_ready;
++  c.cw.acc_rd_ready = dp.acc_rd_ready && !ep.busy;
+   c.cw.acc_rd_data = dp.acc_rd_data;
+   cw = writer_.outputs(c.cw);
+ 
+@@ -92,22 +105,36 @@ CmuCoreModel::Comb CmuCoreModel::comb(const Inputs& in) const {
+   c.seq.store_done_tag = cw.store_done_tag;
+   c.seq.completion_ready = front.completion_ready;
+ 
++  c.ep.command_valid = front.command_valid && epilogue && !c.bad;
++  c.ep.slot = w[VX_CMU_DESC_SLOT] & 1;
++  c.ep.m = w[VX_CMU_DESC_M]; c.ep.acc = w[VX_CMU_DESC_ACC];
++  c.ep.dst = dst; c.ep.stride = w[VX_CMU_DESC_STRIDE]; c.ep.tag = w[VX_CMU_DESC_TAG];
++  c.ep.done_ready = front.completion_ready;
++  c.ep.acc_ready = dp.acc_rd_ready;
++  std::copy(dp.acc_rd_data.begin(), dp.acc_rd_data.end(), c.ep.acc_data.begin());
++  c.ep.operand_ready = ingress.dxa_ready;
++  c.ep.mem_ready = write_window_.outputs(false, 0, in.mem_ready).write_ready;
+   c.front = in.mmio;
+-  c.front.command_ready = c.bad || (c.load ? ingress.fill_ready : (c.fence || seq.command_ready));
+-  c.front.completion_valid = local_done_ || seq.completion_valid;
+-  c.front.completion_error = local_done_ ? local_error_ : seq.completion_error;
++  c.front.prefetch_ready = !normal_fill && ingress.fill_ready;
++  c.front.command_ready = c.bad || (c.load ? ingress.fill_ready : (c.fence || (epilogue ? ep.command_ready : seq.command_ready)));
++  c.front.completion_valid = local_done_ || ep.done_valid || seq.completion_valid;
++  c.front.completion_error = local_done_ ? local_error_ : (ep.done_valid ? 0 : seq.completion_error);
+   c.front.slot_status = ingress.slot_landed | (ingress.slot_busy << 2);
+   c.front.protocol_error = ingress.protocol_error || seq.protocol_error || dp.protocol_error || cw.protocol_error;
+   c.fire = front.command_valid && c.front.command_ready;
+   c.out.mmio = frontend_.outputs(c.front);
+-  c.out.dxa_ready = ingress.dxa_ready;
+-  c.out.mem_valid = mem_state_ == 1 || (mem_state_ == 0 && cw.mem_req_valid);
+-  c.out.mem_write = mem_state_ == 0;
+-  c.out.mem_addr = (mem_state_ == 0 ? cw.mem_req_addr : read_line_) * 64;
+-  c.out.mem_data = cw.mem_req_data;
+-  c.out.sync_valid = fence_pending_ && !fence_sent_ && mem_state_ == 0;
++  c.out.dxa_ready = !ep.busy && ingress.dxa_ready;
++  c.output_valid = ep.busy ? ep.mem_valid : cw.mem_req_valid;
++  c.output_address = ep.busy ? ep.mem_addr : cw.mem_req_addr;
++  const auto memory = write_window_.outputs(c.output_valid, c.output_address, in.mem_ready);
++  c.out.mem_valid = memory.request_valid;
++  c.out.mem_write = memory.request_write;
++  c.out.mem_response_ready = memory.response_ready;
++  c.out.mem_addr = memory.address * 64;
++  c.out.mem_data = ep.busy ? std::vector<uint32_t>(ep.mem_data.begin(), ep.mem_data.end()) : cw.mem_req_data;
++  c.out.sync_valid = fence_pending_ && !fence_sent_ && memory.empty;
+   c.out.sync_core = front.command.core;
+-  c.out.busy = front.busy || mem_state_ != 0;
++  c.out.busy = front.busy || !memory.empty;
+   return c;
+ }
+ 
+@@ -119,8 +146,7 @@ void CmuCoreModel::tick(const Inputs& in) {
+   auto c = comb(in);
+   if (in.mmio.reset) {
+     local_done_ = fence_pending_ = fence_sent_ = false;
+-    local_error_ = mem_state_ = 0;
+-    read_line_ = 0;
++    local_error_ = 0;
+   } else {
+     if (local_done_ && c.out.mmio.completion_ready) {
+       local_done_ = false;
+@@ -140,22 +166,15 @@ void CmuCoreModel::tick(const Inputs& in) {
+     if (c.out.sync_valid && in.sync_ready) {
+       fence_sent_ = true;
+     }
+-    if (mem_state_ == 2 && in.mem_response) {
+-      mem_state_ = 0;
+-    } else if (c.out.mem_valid && in.mem_ready) {
+-      if (mem_state_ == 0) {
+-        read_line_ = c.out.mem_addr / 64;
+-        mem_state_ = 1;
+-      } else {
+-        mem_state_ = 2;
+-      }
+-    }
+   }
++  write_window_.tick(in.mmio.reset, c.output_valid, c.output_address,
++                     in.mem_ready, in.mem_response);
+   frontend_.tick(c.front);
+   ingress_.tick(c.ingress);
+   sequencer_.tick(c.seq);
+   datapath_.tick(c.dp, in.mmio.reset);
+   writer_.tick(c.cw, in.mmio.reset);
++  epilogue_.tick(c.ep, in.mmio.reset);
+ }
+ 
+ }
+diff --git a/sim/simx/cmu/cmu_core.h b/sim/simx/cmu/cmu_core.h
+index b30a50018..f768e636b 100644
+--- a/sim/simx/cmu/cmu_core.h
++++ b/sim/simx/cmu/cmu_core.h
+@@ -5,6 +5,8 @@
+ #include "cmu_sequencer.h"
+ #include "cmu_datapath.h"
+ #include "cmu_cwriter.h"
++#include "cmu_write_window.h"
++#include "cmu_epilogue.h"
+ 
+ namespace vortex {
+ 
+@@ -22,7 +24,7 @@ public:
+   struct Outputs {
+     CmuCommandModel::Outputs mmio;
+     bool dxa_ready = false;
+-    bool mem_valid = false, mem_write = false;
++    bool mem_valid = false, mem_write = false, mem_response_ready = false;
+     uint64_t mem_addr = 0;
+     std::vector<uint32_t> mem_data;
+     bool sync_valid = false;
+@@ -42,9 +44,10 @@ private:
+   CmuSequencerModel sequencer_;
+   CmuDatapath datapath_;
+   CmuCWriter writer_;
++  CmuEpilogue epilogue_;
+   bool local_done_ = false, fence_pending_ = false, fence_sent_ = false;
+-  uint32_t local_error_ = 0, mem_state_ = 0;
+-  uint64_t read_line_ = 0;
++  uint32_t local_error_ = 0;
++  CmuWriteWindow write_window_{VX_CFG_CMU_WRITE_WINDOW};
+ };
+ 
+ }
+diff --git a/sim/simx/cmu/cmu_socket.cpp b/sim/simx/cmu/cmu_socket.cpp
+index 4d5783948..8cc0dc833 100644
+--- a/sim/simx/cmu/cmu_socket.cpp
++++ b/sim/simx/cmu/cmu_socket.cpp
+@@ -182,7 +182,7 @@ void CmuSocket::on_tick() {
+     mem_req_out.send(MemReq{out.mem_write ? MemOp::ST : MemOp::LD,
+         out.mem_addr, payload, ~uint64_t(0), 0, 0, 0}, 0);
+   }
+-  if (in.mem_response) {
++  if (in.mem_response && out.mem_response_ready) {
+     mem_rsp_in.pop();
+   }
+   if (out.busy != reported_busy_ && busy_out.try_send(out.busy, 0)) {
+diff --git a/sw/kernel/include/vx_cmu.h b/sw/kernel/include/vx_cmu.h
+index 8ab539ed1..e8c23dca1 100644
+--- a/sw/kernel/include/vx_cmu.h
++++ b/sw/kernel/include/vx_cmu.h
+@@ -32,6 +32,11 @@ inline uint32_t wait(uint32_t target) {
+   return read(VX_CMU_REG_WAIT_COUNT);
+ }
+ 
++inline uint32_t prefetch(uint32_t slot, uint32_t rows) {
++  write(VX_CMU_REG_PREFETCH, (slot << 16) | rows);
++  return read(VX_CMU_REG_PREFETCH);
++}
++
+ inline uint32_t fence() {
+   descriptor desc;
+   return wait(submit(VX_CMU_OP_FENCE, desc));
+diff --git a/tests/regression/cmu_fused/kernel.cpp b/tests/regression/cmu_fused/kernel.cpp
+index f12055ce0..8e1c1a3e6 100644
+--- a/tests/regression/cmu_fused/kernel.cpp
++++ b/tests/regression/cmu_fused/kernel.cpp
+@@ -17,8 +17,23 @@ static void gemm(kernel_arg_t* arg, uint32_t stage, volatile uint32_t* error) {
+       d.words[VX_CMU_DESC_TAG] = stage * 0x10000 + kb;
+       d.words[VX_CMU_DESC_SLOT] = slot;
+       d.words[VX_CMU_DESC_M] = arg->m;
++#if VX_CFG_CMU_PREFETCH_ENABLED
++      *error = cmu::prefetch(slot, arg->m);
++#else
+       *error = cmu::wait(cmu::submit(VX_CMU_OP_LOAD, d));
++#endif
+     }
++#if VX_CFG_CMU_EPILOGUE_ENABLED
++    if (stage && tid == 0 && !*error) {
++      cmu::descriptor d;
++      d.words[VX_CMU_DESC_SLOT] = slot;
++      d.words[VX_CMU_DESC_M] = arg->m;
++      d.words[VX_CMU_DESC_DST_LO] = uint32_t(arg->activated);
++      d.words[VX_CMU_DESC_DST_HI] = uint32_t(arg->activated >> 32);
++      d.words[VX_CMU_DESC_STRIDE] = 128;
++      *error = cmu::wait(cmu::submit(VX_CMU_OP_EPILOGUE, d));
++    }
++#endif
+     __syncthreads();
+     if (*error) {
+       return;
+@@ -28,7 +43,9 @@ static void gemm(kernel_arg_t* arg, uint32_t stage, volatile uint32_t* error) {
+         vx_dxa_issue_2d_wg(0, 0, cmu::operand_address(slot, false), kb * 64, 0);
+         vx_dxa_issue_2d_wg(1, 0, cmu::operand_address(slot, true), 0, kb * 64);
+       } else {
++#if !VX_CFG_CMU_EPILOGUE_ENABLED
+         vx_dxa_issue_2d_wg(2, 0, cmu::operand_address(slot, false), 0, 0);
++#endif
+         vx_dxa_issue_2d_wg(3, 0, cmu::operand_address(slot, true), 0, 0);
+       }
+     }
+@@ -60,8 +77,10 @@ static void gemm(kernel_arg_t* arg, uint32_t stage, volatile uint32_t* error) {
+ __kernel void kernel_main(kernel_arg_t* arg) {
+   auto error = reinterpret_cast<volatile uint32_t*>(__local_mem());
+   auto status = reinterpret_cast<uint32_t*>(uintptr_t(arg->status));
++#if !VX_CFG_CMU_EPILOGUE_ENABLED
+   auto hidden = reinterpret_cast<const float*>(uintptr_t(arg->hidden));
+   auto activated = reinterpret_cast<uint16_t*>(uintptr_t(arg->activated));
++#endif
+   if (threadIdx.x == 0) {
+     *error = cmu::read(VX_CMU_REG_VERSION) == VX_CMU_ABI_VERSION ? 0 : 0x100;
+   }
+@@ -70,6 +89,7 @@ __kernel void kernel_main(kernel_arg_t* arg) {
+     gemm(arg, 0, error);
+   }
+   if (!*error) {
++#if !VX_CFG_CMU_EPILOGUE_ENABLED
+     for (uint32_t i = threadIdx.x; i < arg->m * 64; i += blockDim.x) {
+       activated[i] = fused::relu_half(hidden[i]);
+     }
+@@ -79,6 +99,7 @@ __kernel void kernel_main(kernel_arg_t* arg) {
+       *error = cmu::fence();
+     }
+     __syncthreads();
++#endif
+     if (!*error) {
+       gemm(arg, 1, error);
+     }
+diff --git a/tests/regression/cmu_fused/main.cpp b/tests/regression/cmu_fused/main.cpp
+index 6873500c2..f3f1a5490 100644
+--- a/tests/regression/cmu_fused/main.cpp
++++ b/tests/regression/cmu_fused/main.cpp
+@@ -67,12 +67,19 @@ int main(int argc, char** argv) {
+   const uint32_t storage_rows = arg.m;
+ #endif
+   std::printf("%s fused MLP: M=%u K=%u hidden=64 N=64, ReLU and FP16 intermediate\n", backend, arg.m, arg.k);
++#if !defined(FUSED_WGMMA) && !defined(FUSED_TCU) && VX_CFG_CMU_EPILOGUE_ENABLED
++  std::printf("Logical intermediate global-memory payload: %u bytes (FP32 and FP16 validation stores, local activation)\n",
++      arg.m * 64 * 6);
++#else
+   std::printf("Logical intermediate global-memory payload: %u bytes (FP32 store/read, FP16 store/read)\n",
+       arg.m * 64 * 12);
++#endif
+   std::printf("Materialized intermediate rows: %u, payload: %u bytes\n",
+       storage_rows, storage_rows * 64 *
+ #ifdef FUSED_WGMMA
+       10);
++#elif !defined(FUSED_TCU) && VX_CFG_CMU_EPILOGUE_ENABLED
++      6);
+ #else
+       12);
+ #endif

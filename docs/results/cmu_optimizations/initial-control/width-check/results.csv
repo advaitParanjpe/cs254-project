@@ -1,0 +1,5 @@
+variant,driver,m,k,instructions,cycles,memory_reads,memory_writes,materialized_rows,materialized_intermediate_bytes
+combined,simx,1,64,2224,9426,504,134,1,384
+combined,simx,128,256,2998,31965,3175,1404,128,49152
+combined,rtlsim,1,64,2224,9026,521,137,1,384
+combined,rtlsim,128,256,2998,31670,3197,1407,128,49152

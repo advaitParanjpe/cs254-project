@@ -5,6 +5,8 @@
 #include "cmu_sequencer.h"
 #include "cmu_datapath.h"
 #include "cmu_cwriter.h"
+#include "cmu_write_window.h"
+#include "cmu_epilogue.h"
 
 namespace vortex {
 
@@ -22,7 +24,7 @@ public:
   struct Outputs {
     CmuCommandModel::Outputs mmio;
     bool dxa_ready = false;
-    bool mem_valid = false, mem_write = false;
+    bool mem_valid = false, mem_write = false, mem_response_ready = false;
     uint64_t mem_addr = 0;
     std::vector<uint32_t> mem_data;
     bool sync_valid = false;
@@ -42,9 +44,10 @@ private:
   CmuSequencerModel sequencer_;
   CmuDatapath datapath_;
   CmuCWriter writer_;
+  CmuEpilogue epilogue_;
   bool local_done_ = false, fence_pending_ = false, fence_sent_ = false;
-  uint32_t local_error_ = 0, mem_state_ = 0;
-  uint64_t read_line_ = 0;
+  uint32_t local_error_ = 0;
+  CmuWriteWindow write_window_{VX_CFG_CMU_WRITE_WINDOW};
 };
 
 }

@@ -1,0 +1,24 @@
+{
+  "app": "cmu_gemm",
+  "args": "-m17 -k128 -p4",
+  "variant": "combined",
+  "results": {
+    "simx": {
+      "instructions": 96450,
+      "cycles": 176386,
+      "sha256": "3a996b688792ecc120c584c8e73b5bd3fb83f7e2a336048af467ab4af3a776d7"
+    },
+    "rtlsim": {
+      "instructions": 96450,
+      "cycles": 170575,
+      "sha256": "9977d61e60a39905fa8e702d029d80f30ae7beea28c8da069eaa1f799752e5a9"
+    },
+    "xrt": {
+      "instructions": 96450,
+      "cycles": 197727,
+      "sha256": "b39688669aded92a55adce8ff13cc4703749171ee5a211bda78a6dcb8f93a1b7"
+    }
+  },
+  "parity_gap": 0.03406712589769896,
+  "parity_passed": true
+}

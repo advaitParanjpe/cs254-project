@@ -62,6 +62,7 @@ public:
     dut_.done_error = in.completion_error;
     dut_.slot_status = in.slot_status;
     dut_.protocol_error = in.protocol_error;
+    dut_.prefetch_ready = in.prefetch_ready;
     dut_.eval();
     dut_.clk = 1;
     dut_.eval();
@@ -76,6 +77,9 @@ public:
     require(actual.command_valid == expected.command_valid, "command validity parity");
     require(actual.completion_ready == expected.completion_ready, "completion readiness parity");
     require(actual.busy == expected.busy, "busy parity");
+    require(bool(dut_.prefetch_valid) == expected.prefetch_valid, "prefetch validity parity");
+    require(bool(dut_.prefetch_slot) == expected.prefetch_slot, "prefetch slot parity");
+    require(dut_.prefetch_m == expected.prefetch_m, "prefetch rows parity");
     require(actual.response.id == expected.response.id, "response routing parity");
     require(actual.response.data == expected.response.data, "response data parity");
     require(actual.response.error == expected.response.error, "response error parity");
@@ -171,6 +175,47 @@ private:
   std::ofstream model_trace_;
 };
 
+void prefetch(Testbench& tb) {
+  tb.reset();
+  tb.write(0, VX_CMU_REG_DOORBELL, VX_CMU_OP_COMPUTE);
+  CmuCommandModel::Inputs in;
+  in.command_ready = true;
+  tb.step(in);
+  tb.require(tb.output().completion_ready, "compute active during prefetch");
+  in = {};
+  in.request_valid = true;
+  in.request = {0, 77, VX_CMU_REG_PREFETCH, true, (1u << 16) | 33u, 0xf};
+#if VX_CFG_CMU_PREFETCH_ENABLED
+  for (unsigned i = 0; i < 8; ++i) {
+    tb.require(!tb.ready(in), "occupied slot backpressure");
+    tb.step(in);
+  }
+  in.prefetch_ready = true;
+  tb.require(tb.ready(in), "free slot accepts reservation");
+  tb.step(in);
+  tb.require(tb.output().response_valid && !tb.output().response.error, "prefetch acknowledged");
+#else
+  tb.require(tb.ready(in), "disabled prefetch rejects without blocking");
+  tb.step(in);
+  tb.require(tb.output().response.error == VX_CMU_ERR_ARGUMENT, "disabled prefetch error");
+#endif
+  in = {};
+  in.response_ready = true;
+  tb.step(in);
+  tb.require(tb.read(0, VX_CMU_REG_DONE_COUNT) == 0, "prefetch does not retire compute");
+  tb.require(tb.read(0, VX_CMU_REG_SUBMIT_COUNT) == 1, "prefetch does not submit command");
+  in = {};
+  in.completion_valid = true;
+  tb.step(in);
+  tb.require(tb.read(0, VX_CMU_REG_DONE_COUNT) == 1, "compute retires independently");
+  tb.reset();
+  for (uint32_t invalid : {0u, 129u, (2u << 16) | 1u, 0x80000001u}) {
+    tb.write(0, VX_CMU_REG_PREFETCH, invalid, VX_CMU_ERR_ARGUMENT);
+  }
+  tb.write(0, VX_CMU_REG_PREFETCH, 1, VX_CMU_ERR_ACCESS, 0x3);
+  tb.reset();
+}
+
 void blocking_wait(Testbench& tb) {
   tb.reset();
   tb.write(0, VX_CMU_REG_WAIT_COUNT, 1);
@@ -234,6 +279,13 @@ void directed(Testbench& tb) {
   tb.require(tb.read(other, VX_CMU_REG_DONE_TAG) == 0x12345678, "fence tag");
   tb.require(tb.read(other, VX_CMU_REG_DONE_ERROR) == 0, "fence error");
 
+#if VX_CFG_CMU_EPILOGUE_ENABLED
+  tb.write(0, VX_CMU_REG_DOORBELL, VX_CMU_OP_EPILOGUE);
+  tb.require(tb.output().command.opcode == VX_CMU_OP_EPILOGUE, "epilogue opcode delivered");
+  tb.dispatch_and_complete();
+#else
+  tb.write(0, VX_CMU_REG_DOORBELL, VX_CMU_OP_EPILOGUE, VX_CMU_ERR_OPCODE);
+#endif
   tb.write(0, VX_CMU_REG_VERSION, 1, VX_CMU_ERR_ACCESS);
   tb.write(0, VX_CMU_REG_STATUS, 1, VX_CMU_ERR_ACCESS);
   tb.write(0, VX_CMU_REG_DESC_BASE + 1, 99, VX_CMU_ERR_ACCESS);
@@ -361,6 +413,7 @@ void randomized(Testbench& tb, uint32_t seed) {
     in.reset = (rng() % 500 == 0);
     in.response_ready = (rng() % 4 != 0);
     in.command_ready = (rng() % 5 == 0);
+    in.prefetch_ready = (rng() % 3 != 0);
     in.completion_valid = tb.output().completion_ready && (rng() % 8 == 0);
     in.completion_error = rng();
     const bool accepted = in.request_valid && tb.ready(in);
@@ -384,6 +437,7 @@ int main(int argc, char** argv) {
       throw std::runtime_error("usage: cmu_cmd [trace-prefix]");
     }
     Testbench tb(trace_prefix);
+    prefetch(tb);
     blocking_wait(tb);
     directed(tb);
     queued(tb);

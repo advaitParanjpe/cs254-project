@@ -1,0 +1,50 @@
+{
+  "checks": [
+    "window1/3/8:500 writes, randomized delayed/reordered responses",
+    "epilogue:1233856 native checks,63481 exact RTL/model cycles; every finite FP16 midpoint",
+    "command:1,2,3,4 clients with features enabled and disabled"
+  ],
+  "xlen": [
+    32,
+    64
+  ],
+  "source_sha256": {
+    "ci/test_cmu_optimizations.sh": "5abe4c186f6ea83dfd20ce8796140a8452905409b7c5825c8f735680376a974f",
+    "ci/test_cmu_cmd.sh": "2faf25b4fc04eb60e629eaa94dcdf46032400b3d5a93077965d1060072d0a58c",
+    "hw/rtl/cmu/VX_cmu_epilogue.sv": "fa1ac691e95fcd214fc2d83f5bdfebcc44541183726e0b032de13dcca65671ca",
+    "hw/rtl/cmu/VX_cmu_write_window.sv": "9186f7cc4e3e405ab271f1a6d12562c85f2fc2935db010458b2da1aceb0a8e8e",
+    "hw/rtl/cmu/VX_cmu_cmd.sv": "4e6b90e5a0dbaf84a292bba3689035092cbb66a47031bde25c71885896e4f3b3",
+    "hw/unittest/cmu_epilogue/main.cpp": "4232e0bcbf7914d8647a88c95433555eee5b2f288196e75fec98dacff7c14992",
+    "hw/unittest/cmu_write_window/main.cpp": "c3c3457749f5150442090d748e02aec31c0d6c9f13fd05b23e21b12429506700",
+    "hw/unittest/cmu_cmd/main.cpp": "c33f49c89f1f39f8540e4992a6e0b41f0b2aef214302fd8b43edf6fee740dc79",
+    "sim/simx/cmu/cmu_epilogue.h": "64db9634c956851092b7a634416373c8515c49c96b890ed8a0e7f8336b325b72",
+    "sim/simx/cmu/cmu_write_window.h": "b416aeed6bb230044091e46d34c140ef1aa5c244e7369979bcc8039a27ceec93",
+    "sim/simx/cmu/cmu_command.cpp": "c35d0fd3f34d6b4c0f7f2854d75c635bdd5c7638507eb69ff1cdf495e255a55b"
+  },
+  "runs": {
+    "32": {
+      "build": "build_opt",
+      "logs": {
+        "command-disabled.log": "2eae2d6fe5429254ef629fd214a8abf54da244d364b884bc29e5a45423764f83",
+        "command-enabled.log": "e1161b492344b4d4044524c7eb08661b571a7ce44f1da786afd0185e4bfb9ac7",
+        "epilogue.log": "6e5dfb384b331881f6d454bcb4d1ea3f17ba8799729041c55ec8cf2ca563ac3d",
+        "suite.log": "e20939b5e5031c920eee35303f1a6bd19def225ab11890399771c2bb22e792d8",
+        "window-1.log": "4ee788119039d4bf0010bbaba4228fd6c6abd9fe8ba437ee57f7ff79a06be6e6",
+        "window-3.log": "9770c944e389da5237ef968e5f729a88cddf1f5a2ebbd62e953ae15f89d29457",
+        "window-8.log": "42c8cbbb853c09b60df0c39903a2cb3d66da7013d260104c227175aa44715b76"
+      }
+    },
+    "64": {
+      "build": "build_opt64",
+      "logs": {
+        "xlen64/command-disabled.log": "2eae2d6fe5429254ef629fd214a8abf54da244d364b884bc29e5a45423764f83",
+        "xlen64/command-enabled.log": "e1161b492344b4d4044524c7eb08661b571a7ce44f1da786afd0185e4bfb9ac7",
+        "xlen64/epilogue.log": "a821868fb68012337172954d72716d778c2412cb7ac5e48fcf3911523712e21e",
+        "xlen64/suite.log": "e20939b5e5031c920eee35303f1a6bd19def225ab11890399771c2bb22e792d8",
+        "xlen64/window-1.log": "c3194a8bcefb2089c9849b99a3df279646680de22c00a2ec5f72b9294d1e2000",
+        "xlen64/window-3.log": "5694deed91507c79a24dafd9207d5c099f7e67f62586e2a2b4c30dcc40be888d",
+        "xlen64/window-8.log": "e7d3ff7f6d02630d462f00c14b0ca49a9e969bb26c12530e9730645188748eb9"
+      }
+    }
+  }
+}

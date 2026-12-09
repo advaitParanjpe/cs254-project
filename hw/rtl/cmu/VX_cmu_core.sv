@@ -39,6 +39,8 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
     wire [31:0] rsp_error, rsp_id;
     `UNUSED_VAR ({rsp_error, rsp_id})
 
+    wire prefetch_valid, prefetch_ready, prefetch_slot;
+    wire [31:0] prefetch_m;
     VX_cmu_cmd #(.NUM_CLIENTS(NUM_CLIENTS)) frontend (
         .clk(clk), .reset(reset),
         .req_valid(req_valid), .req_ready(req_ready), .req_core(req_core),
@@ -49,19 +51,28 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
         .cmd_valid(cmd_valid), .cmd_ready(cmd_ready), .cmd_core(cmd_core),
         .cmd_opcode(cmd_opcode), .cmd_words(words),
         .done_valid(done_valid), .done_ready(done_ready), .done_error(done_error),
-        .slot_status({28'b0, locked, landed}), .protocol_error(protocol_error), .busy(command_busy)
+        .slot_status({28'b0, locked, landed}), .protocol_error(protocol_error), .busy(command_busy),
+        .prefetch_valid(prefetch_valid), .prefetch_ready(prefetch_ready),
+        .prefetch_slot(prefetch_slot), .prefetch_m(prefetch_m)
     );
 
     wire load_op = cmd_opcode == `VX_CMU_OP_LOAD;
     wire fence_op = cmd_opcode == `VX_CMU_OP_FENCE;
-    wire engine_op = cmd_opcode == `VX_CMU_OP_COMPUTE || cmd_opcode == `VX_CMU_OP_STORE;
+    wire epilogue_op = cmd_opcode == `VX_CMU_OP_EPILOGUE;
+    wire engine_op = cmd_opcode == `VX_CMU_OP_COMPUTE || cmd_opcode == `VX_CMU_OP_STORE || epilogue_op;
     wire load_ok = words[`VX_CMU_DESC_SLOT] < 2 && words[`VX_CMU_DESC_M] != 0
         && words[`VX_CMU_DESC_M] <= `VX_CFG_CMU_TILE_M;
     wire [63:0] dst = {words[`VX_CMU_DESC_DST_HI], words[`VX_CMU_DESC_DST_LO]};
     wire [63:0] dst_end = dst + 64'(words[`VX_CMU_DESC_M]) * 64'(words[`VX_CMU_DESC_STRIDE]);
     wire store_ok = dst >= `VX_MEM_USER_BASE_ADDR && dst_end > dst
         && (dst_end >> `VX_CFG_MEM_ADDR_WIDTH) == 0;
-    wire bad_args = (load_op && !load_ok) || (cmd_opcode == `VX_CMU_OP_STORE && !store_ok)
+    wire epilogue_ok = `VX_CFG_CMU_EPILOGUE_ENABLED != 0 && store_ok
+        && words[`VX_CMU_DESC_SLOT] < 2 && words[`VX_CMU_DESC_M] != 0
+        && words[`VX_CMU_DESC_M] <= `VX_CFG_CMU_TILE_M
+        && (64'(words[`VX_CMU_DESC_ACC]) + 64'(words[`VX_CMU_DESC_M]) * 4) <= (`VX_CFG_CMU_ACC_SIZE / 64)
+        && dst[5:0] == 0 && words[`VX_CMU_DESC_STRIDE][5:0] == 0
+        && words[`VX_CMU_DESC_STRIDE] >= 128;
+    wire bad_args = (epilogue_op && !epilogue_ok) || (load_op && !load_ok) || (cmd_opcode == `VX_CMU_OP_STORE && !store_ok)
         || (| words[`VX_CMU_DESC_WORDS-1:9]);
     wire fill_ready, engine_ready, completion_valid;
     wire [31:0] completion_error, completion_tag;
@@ -69,15 +80,16 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
     `UNUSED_VAR ({completion_tag, engine_busy})
     reg local_done, fence_pending, fence_sent;
     reg [31:0] local_error;
-    reg [1:0] mem_state;
-    reg [`VX_CFG_MEM_ADDR_WIDTH-7:0] read_line;
+    wire writes_empty;
     wire cmd_fire = cmd_valid && cmd_ready;
 
-    assign busy = command_busy || mem_state != 0;
+    assign busy = command_busy || !writes_empty;
+    wire normal_fill = cmd_valid && load_op && !bad_args;
+    assign prefetch_ready = !normal_fill && fill_ready;
     assign cmd_ready = bad_args || (load_op ? fill_ready : (fence_op || engine_ready));
     assign done_valid = local_done || completion_valid;
     assign done_error = local_done ? local_error : completion_error;
-    assign sync_valid = fence_pending && !fence_sent && mem_state == 0;
+    assign sync_valid = fence_pending && !fence_sent && writes_empty;
     assign sync_core = cmd_core;
 
     wire cw_valid, cw_ready, cw_rw;
@@ -87,8 +99,9 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
     `UNUSED_VAR (cw_rw)
     VX_cmu_engine engine (
         .clk(clk), .reset(reset),
-        .fill_valid(cmd_valid && load_op && !bad_args), .fill_ready(fill_ready),
-        .fill_slot(words[`VX_CMU_DESC_SLOT][0]), .fill_m(words[`VX_CMU_DESC_M]),
+        .fill_valid(normal_fill || prefetch_valid), .fill_ready(fill_ready),
+        .fill_slot(normal_fill ? words[`VX_CMU_DESC_SLOT][0] : prefetch_slot),
+        .fill_m(normal_fill ? words[`VX_CMU_DESC_M] : prefetch_m),
         .dxa_valid(dxa_valid), .dxa_ready(dxa_ready), .dxa_addr(dxa_addr),
         .dxa_data(dxa_data), .dxa_byteen(dxa_byteen), .dxa_last(dxa_last),
         .slot_landed(landed), .slot_busy(locked),
@@ -106,17 +119,26 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
         .datapath_error(datapath_error), .cwriter_error(cwriter_error)
     );
 
-    // Every line gets an ordered read response; a single sentinel read would
-    // leave writes to other memory banks unaccounted for.
-    assign mem_bus_if.req_valid = mem_state == 1 || (mem_state == 0 && cw_valid);
-    assign mem_bus_if.req_data.rw = mem_state == 0;
-    assign mem_bus_if.req_data.addr = mem_state == 0 ? cw_addr : read_line;
+    VX_cmu_write_window #(
+        .ADDR_W (`VX_CFG_MEM_ADDR_WIDTH - 6)
+    ) write_window (
+        .clk           (clk),
+        .reset         (reset),
+        .write_valid   (cw_valid),
+        .write_ready   (cw_ready),
+        .write_addr    (cw_addr),
+        .req_valid     (mem_bus_if.req_valid),
+        .req_ready     (mem_bus_if.req_ready),
+        .req_write     (mem_bus_if.req_data.rw),
+        .req_addr      (mem_bus_if.req_data.addr),
+        .rsp_valid     (mem_bus_if.rsp_valid),
+        .rsp_ready     (mem_bus_if.rsp_ready),
+        .empty         (writes_empty)
+    );
     assign mem_bus_if.req_data.data = cw_data;
     assign mem_bus_if.req_data.byteen = cw_byteen;
     assign mem_bus_if.req_data.attr = '0;
     assign mem_bus_if.req_data.tag = '0;
-    assign mem_bus_if.rsp_ready = mem_state == 2;
-    assign cw_ready = mem_state == 0 && mem_bus_if.req_ready;
     `UNUSED_VAR (mem_bus_if.rsp_data)
 
     always @(posedge clk) begin
@@ -125,8 +147,6 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
             local_error <= 0;
             fence_pending <= 0;
             fence_sent <= 0;
-            mem_state <= 0;
-            read_line <= 0;
         end else begin
             if (local_done && done_ready) begin
                 local_done <= 0;
@@ -146,17 +166,6 @@ module VX_cmu_core import VX_gpu_pkg::*; #(
                 fence_sent <= 0;
                 local_done <= 1;
                 local_error <= 0;
-            end
-            if (mem_bus_if.req_valid && mem_bus_if.req_ready) begin
-                if (mem_state == 0) begin
-                    read_line <= cw_addr;
-                    mem_state <= 1;
-                end else begin
-                    mem_state <= 2;
-                end
-            end
-            if (mem_bus_if.rsp_valid && mem_bus_if.rsp_ready) begin
-                mem_state <= 0;
             end
         end
     end

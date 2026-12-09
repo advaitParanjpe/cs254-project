@@ -1,0 +1,87 @@
+<div id="cmu-mk-explorer">
+  <h2>CMU speedup across M and K</h2>
+  <div class="viz-controls">
+    <label class="form-label">Reference
+      <select class="form-select" id="cmu-mk-reference">
+        <option value="wgmma">WGMMA</option>
+        <option value="original_cmu">Original CMU</option>
+      </select>
+    </label>
+    <label class="form-label">Variants
+      <select class="form-select" id="cmu-mk-variants">
+        <option value="pair">Original + combined CMU</option>
+        <option value="all">All CMU variants</option>
+        <option value="baseline">Original CMU</option>
+        <option value="write-window">Output pipelining only</option>
+        <option value="prefetch">Operand prefetch only</option>
+        <option value="epilogue">Local activation only</option>
+        <option value="combined">All three optimizations</option>
+      </select>
+    </label>
+  </div>
+  <div id="cmu-mk-plot" role="img" aria-label="Rotatable three-dimensional scatter plot of speedup at ten measured M and K pairs. M and K have logarithmic spacing. Select a reference and variants, then drag to rotate or inspect points for exact values."></div>
+  <div class="text-small text-muted">10 measured pairs · four cores · SimX · M/K log spacing · hidden/output width 64</div>
+  <div id="cmu-mk-status" class="text-small" aria-live="polite"></div>
+</div>
+<style>
+#cmu-mk-explorer {display:flex;flex-direction:column;gap:calc(var(--font-size-base)*.75);color:var(--foreground)}
+#cmu-mk-plot {width:100%;height:540px}
+@media(max-width:480px){#cmu-mk-plot {height:430px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+(() => {
+  const root=document.getElementById('cmu-mk-explorer');
+  const plot=document.getElementById('cmu-mk-plot');
+  const reference=document.getElementById('cmu-mk-reference');
+  const variants=document.getElementById('cmu-mk-variants');
+  const status=document.getElementById('cmu-mk-status');
+  const rows=[{"m":1,"k":64,"wgmma_cycles":38178,"baseline_cycles":10919,"baseline_speedup_vs_wgmma":3.4964740360838906,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":10846,"write-window_speedup_vs_wgmma":3.520007375991149,"write-window_speedup_vs_original_cmu":1.0067305919232896,"prefetch_cycles":10507,"prefetch_speedup_vs_wgmma":3.6335776149233845,"prefetch_speedup_vs_original_cmu":1.0392119539354716,"epilogue_cycles":10032,"epilogue_speedup_vs_wgmma":3.805622009569378,"epilogue_speedup_vs_original_cmu":1.0884170653907497,"combined_cycles":9426,"combined_speedup_vs_wgmma":4.0502864417568425,"combined_speedup_vs_original_cmu":1.1583916825800975},{"m":1,"k":256,"wgmma_cycles":48564,"baseline_cycles":15941,"baseline_speedup_vs_wgmma":3.0464839094159712,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":15868,"write-window_speedup_vs_wgmma":3.0604991177212,"write-window_speedup_vs_original_cmu":1.0046004537433828,"prefetch_cycles":13620,"prefetch_speedup_vs_wgmma":3.565638766519824,"prefetch_speedup_vs_original_cmu":1.1704111600587372,"epilogue_cycles":15143,"epilogue_speedup_vs_wgmma":3.20702634880803,"epilogue_speedup_vs_original_cmu":1.052697616060226,"combined_cycles":12605,"combined_speedup_vs_wgmma":3.8527568425228083,"combined_speedup_vs_original_cmu":1.2646568821896074},{"m":1,"k":1024,"wgmma_cycles":89167,"baseline_cycles":36182,"baseline_speedup_vs_wgmma":2.464402188933724,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":36102,"write-window_speedup_vs_wgmma":2.469863165475597,"write-window_speedup_vs_original_cmu":1.0022159437150295,"prefetch_cycles":25995,"prefetch_speedup_vs_wgmma":3.430159646085786,"prefetch_speedup_vs_original_cmu":1.391883054433545,"epilogue_cycles":35603,"epilogue_speedup_vs_wgmma":2.50447995955397,"epilogue_speedup_vs_original_cmu":1.0162626744937224,"combined_cycles":25210,"combined_speedup_vs_wgmma":3.5369694565648553,"combined_speedup_vs_original_cmu":1.4352241174137248},{"m":1,"k":4096,"wgmma_cycles":253513,"baseline_cycles":117439,"baseline_speedup_vs_wgmma":2.1586781222592153,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":117359,"write-window_speedup_vs_wgmma":2.160149626360143,"write-window_speedup_vs_original_cmu":1.0006816690667097,"prefetch_cycles":75647,"prefetch_speedup_vs_wgmma":3.3512631036260525,"prefetch_speedup_vs_original_cmu":1.5524607717424352,"epilogue_cycles":117764,"epilogue_speedup_vs_wgmma":2.1527206956285454,"epilogue_speedup_vs_original_cmu":0.9972402431982609,"combined_cycles":75646,"combined_speedup_vs_wgmma":3.3513074055468897,"combined_speedup_vs_original_cmu":1.5524812944504667},{"m":4,"k":256,"wgmma_cycles":48908,"baseline_cycles":18430,"baseline_speedup_vs_wgmma":2.6537167661421597,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":17736,"write-window_speedup_vs_wgmma":2.757555254848895,"write-window_speedup_vs_original_cmu":1.039129454217411,"prefetch_cycles":16052,"prefetch_speedup_vs_wgmma":3.0468477448293045,"prefetch_speedup_vs_original_cmu":1.1481435335160728,"epilogue_cycles":16203,"epilogue_speedup_vs_wgmma":3.0184533728321914,"epilogue_speedup_vs_original_cmu":1.1374436832685306,"combined_cycles":12799,"combined_speedup_vs_wgmma":3.821236034065161,"combined_speedup_vs_original_cmu":1.4399562465817641},{"m":16,"k":256,"wgmma_cycles":50199,"baseline_cycles":28373,"baseline_speedup_vs_wgmma":1.7692524583230536,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":25553,"write-window_speedup_vs_wgmma":1.9645051461667906,"write-window_speedup_vs_original_cmu":1.110358861973154,"prefetch_cycles":25924,"prefetch_speedup_vs_wgmma":1.9363909890449005,"prefetch_speedup_vs_original_cmu":1.094468446227434,"epilogue_cycles":20515,"epilogue_speedup_vs_wgmma":2.4469412624908604,"epilogue_speedup_vs_original_cmu":1.3830368023397515,"combined_cycles":14394,"combined_speedup_vs_wgmma":3.487494789495623,"combined_speedup_vs_original_cmu":1.9711685424482424},{"m":33,"k":192,"wgmma_cycles":56369,"baseline_cycles":41384,"baseline_speedup_vs_wgmma":1.362096462400928,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":35572,"write-window_speedup_vs_wgmma":1.5846452265827056,"write-window_speedup_vs_original_cmu":1.1633869335432363,"prefetch_cycles":39102,"prefetch_speedup_vs_wgmma":1.4415886655414045,"prefetch_speedup_vs_original_cmu":1.0583601861797352,"epilogue_cycles":25361,"epilogue_speedup_vs_wgmma":2.2226647214226567,"epilogue_speedup_vs_original_cmu":1.6317968534363787,"combined_cycles":15676,"combined_speedup_vs_wgmma":3.59587905077826,"combined_speedup_vs_original_cmu":2.639959173258484},{"m":64,"k":256,"wgmma_cycles":63524,"baseline_cycles":71233,"baseline_speedup_vs_wgmma":0.8917776873078489,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":59972,"write-window_speedup_vs_wgmma":1.0592276395651303,"write-window_speedup_vs_original_cmu":1.1877709597812312,"prefetch_cycles":66367,"prefetch_speedup_vs_wgmma":0.9571624451911341,"prefetch_speedup_vs_original_cmu":1.0733195714737747,"epilogue_cycles":40873,"epilogue_speedup_vs_wgmma":1.5541800210407848,"epilogue_speedup_vs_original_cmu":1.7427886379761701,"combined_cycles":21882,"combined_speedup_vs_wgmma":2.9030253176126495,"combined_speedup_vs_original_cmu":3.2553240106023216},{"m":128,"k":256,"wgmma_cycles":106609,"baseline_cycles":128254,"baseline_speedup_vs_wgmma":0.8312333338531351,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":105729,"write-window_speedup_vs_wgmma":1.008323165829621,"write-window_speedup_vs_original_cmu":1.2130446708093332,"prefetch_cycles":120334,"prefetch_speedup_vs_wgmma":0.8859424601525754,"prefetch_speedup_vs_original_cmu":1.0658168098791696,"epilogue_cycles":67983,"epilogue_speedup_vs_wgmma":1.568171454628363,"epilogue_speedup_vs_original_cmu":1.8865598752629333,"combined_cycles":31965,"combined_speedup_vs_wgmma":3.335179102142969,"combined_speedup_vs_original_cmu":4.012325981542312},{"m":128,"k":4096,"wgmma_cycles":476080,"baseline_cycles":462121,"baseline_speedup_vs_wgmma":1.0302063745209589,"baseline_speedup_vs_original_cmu":1.0,"write-window_cycles":439654,"write-window_speedup_vs_wgmma":1.0828515150550206,"write-window_speedup_vs_original_cmu":1.0511015480355006,"prefetch_cycles":306888,"prefetch_speedup_vs_wgmma":1.551315137770131,"prefetch_speedup_vs_original_cmu":1.5058294882823702,"epilogue_cycles":403477,"epilogue_speedup_vs_wgmma":1.1799433424953591,"epilogue_speedup_vs_original_cmu":1.1453465748977016,"combined_cycles":218455,"combined_speedup_vs_wgmma":2.1793046622874277,"combined_speedup_vs_original_cmu":2.1154059188391203}];
+  const keys=['baseline','write-window','prefetch','epilogue','combined'];
+  const labels={'baseline':'Original CMU','write-window':'+ Output pipeline','prefetch':'+ Operand prefetch','epilogue':'+ Local activation','combined':'All three'};
+  const symbols=['circle','square','cross','x','diamond'];
+  const probe=document.createElement('span');probe.hidden=true;root.appendChild(probe);
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;
+  const ctx=canvas.getContext('2d');
+  function color(token){probe.style.color='var('+token+')';ctx.clearRect(0,0,1,1);ctx.fillStyle=getComputedStyle(probe).color;ctx.fillRect(0,0,1,1);const c=ctx.getImageData(0,0,1,1).data;return 'rgb('+c[0]+','+c[1]+','+c[2]+')';}
+  function validState(s){if(!s)return;const m=s.modelContent||{};if(['wgmma','original_cmu'].includes(m.reference))reference.value=m.reference;if(['pair','all',...keys].includes(m.variants))variants.value=m.variants;}
+  validState(window.openai?.widgetState);
+  let ready=false;
+  let camera=window.openai?.widgetState?.privateContent?.camera||{eye:{x:1.65,y:1.55,z:.95}};
+  function persist(){window.openai?.setWidgetState({modelContent:{reference:reference.value,variants:variants.value},privateContent:{camera}})?.catch(()=>{});}
+  function draw(){
+    if(!window.Plotly){status.textContent='The interactive chart could not load.';return;}
+    const active=variants.value==='all'?keys:variants.value==='pair'?['baseline','combined']:[variants.value];
+    const fg=color('--foreground'),grid=color('--border');
+    const size=parseFloat(getComputedStyle(root).getPropertyValue('--font-size-base'))||14;
+    const narrow=root.clientWidth<480;
+    const traces=active.map(key=>{
+      const idx=keys.indexOf(key);
+      return {type:'scatter3d',mode:'markers',name:labels[key],
+        x:rows.map(r=>Math.log2(r.m)),y:rows.map(r=>Math.log2(r.k)),
+        z:rows.map(r=>r[key+'_speedup_vs_'+reference.value]),
+        customdata:rows.map(r=>[r.m,r.k,r[key+'_cycles'],reference.value==='wgmma'?r.wgmma_cycles:r.baseline_cycles,key==='epilogue'&&r.m===1&&r.k===64?'Timing parity: 5.40% gap (limit 5%)':'']),
+        marker:{size:key==='combined'?6:5,symbol:symbols[idx],color:color('--viz-series-'+(idx+1)),opacity:1},
+        hovertemplate:'M=%{customdata[0]}, K=%{customdata[1]}<br>Speedup: %{z:.3f}×<br>Variant: %{customdata[2]:,} cycles<br>Reference: %{customdata[3]:,} cycles<br>%{customdata[4]}<extra>'+labels[key]+'</extra>'};
+    });
+    traces.unshift({type:'scatter3d',mode:'lines',name:'Equal performance (1×)',showlegend:false,x:[0,7,7,0,0],y:[6,6,12,12,6],z:[1,1,1,1,1],line:{color:grid,width:2},hoverinfo:'skip'});
+    const axis={showbackground:false,showgrid:true,gridcolor:grid,zeroline:false,linecolor:grid,color:fg,tickfont:{size:Math.max(11,size-2)},showspikes:false};
+    const layout={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:getComputedStyle(root).fontFamily,size,color:fg},margin:{l:0,r:0,t:12,b:0},showlegend:true,
+      legend:{orientation:'h',x:0,y:1.03,font:{size:Math.max(11,size-2)},bgcolor:'rgba(0,0,0,0)'},
+      scene:{camera,aspectmode:'manual',aspectratio:{x:1.1,y:1.1,z:1},dragmode:'orbit',
+        xaxis:{...axis,title:{text:'M · rows',font:{size}},range:[-.25,7.25],tickvals:narrow?[0,4,7]:[0,2,4,6,7],ticktext:narrow?['1','16','128']:['1','4','16','64','128']},
+        yaxis:{...axis,title:{text:'K · input width',font:{size}},range:[5.8,12.2],tickvals:[6,8,10,12],ticktext:['64','256','1024','4096']},
+        zaxis:{...axis,title:{text:'Speedup (×)',font:{size}},range:[.7,4.3],tickvals:[1,2,3,4]}},uirevision:'cmu-mk-view'};
+    Plotly.react(plot,traces,layout,{responsive:true,displaylogo:false,displayModeBar:false,scrollZoom:false}).then(()=>{
+      if(!ready){ready=true;plot.on('plotly_relayout',ev=>{if(ev['scene.camera']){camera=ev['scene.camera'];persist();}});}
+    });
+    status.textContent=active.includes('epilogue')?'Epilogue-only M=1, K=64: correct outputs; timing-parity gap 5.40% exceeds 5%.':'Measured points only; no interpolated surface.';
+  }
+  reference.addEventListener('change',()=>{draw();persist();});
+  variants.addEventListener('change',()=>{draw();persist();});
+  window.addEventListener('openai:set_globals',ev=>{if(ev.detail?.globals?.widgetState){validState(ev.detail.globals.widgetState);draw();}});
+  let resizeTimer;new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(draw,100);}).observe(root);
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme']});
+  draw();
+})();
+</script>

@@ -1,0 +1,60 @@
+{
+  "source": "docs/results/cmu_optimizations/all-results.csv",
+  "source_sha256": "0586ba1657c2f36744839dfd9c006b1edc272cc4eb4d533672abc6f701ea922e",
+  "driver": "rtlsim",
+  "ratio": "original CMU cycles / variant cycles",
+  "slice_pairs": [
+    [
+      [
+        1,
+        256
+      ],
+      [
+        4,
+        256
+      ],
+      [
+        16,
+        256
+      ],
+      [
+        64,
+        256
+      ],
+      [
+        128,
+        256
+      ]
+    ],
+    [
+      [
+        1,
+        64
+      ],
+      [
+        1,
+        256
+      ],
+      [
+        1,
+        1024
+      ],
+      [
+        1,
+        4096
+      ]
+    ]
+  ],
+  "pairs_not_in_slices": [
+    [
+      33,
+      192
+    ],
+    [
+      128,
+      4096
+    ]
+  ],
+  "independent_panel_y_axes": true,
+  "pairwise_optimization_combinations_measured": false
+}

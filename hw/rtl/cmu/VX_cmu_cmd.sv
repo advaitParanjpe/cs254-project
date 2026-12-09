@@ -32,6 +32,10 @@ module VX_cmu_cmd #(
     input  wire [31:0]                          done_error,
     input  wire [31:0]                          slot_status,
     input  wire                                protocol_error,
+    output wire                                prefetch_valid,
+    input  wire                                prefetch_ready,
+    output wire                                prefetch_slot,
+    output wire [31:0]                          prefetch_m,
     output wire                                busy
 );
     localparam [1:0] IDLE = 0, PENDING = 1, RUNNING = 2;
@@ -50,7 +54,7 @@ module VX_cmu_cmd #(
     wire pop = count != 0 && state == IDLE;
     wire valid_doorbell = req_write && req_addr == `VX_CMU_REG_DOORBELL
         && req_byteen == 4'hf && 32'(req_core) < NUM_CLIENTS
-        && req_data >= `VX_CMU_OP_LOAD && req_data <= `VX_CMU_OP_FENCE;
+        && req_data >= `VX_CMU_OP_LOAD && req_data <= (`VX_CFG_CMU_EPILOGUE_ENABLED != 0 ? `VX_CMU_OP_EPILOGUE : `VX_CMU_OP_FENCE);
     wire push = req_valid && req_ready && valid_doorbell;
     reg [NUM_CLIENTS-1:0][31:0] submitted_count, sticky_error;
     reg [NUM_CLIENTS-1:0][`VX_CMU_DESC_WORDS-1:0][31:0] staging;
@@ -67,7 +71,16 @@ module VX_cmu_cmd #(
         && 32'(req_core) < NUM_CLIENTS
         && $signed(completed_count[req_core] - wait_count[req_core]) < 0
         && sticky_error[req_core] == 0 && !protocol_error;
-    assign req_ready = !rsp_valid && !(valid_doorbell && full) && !wait_pending;
+    wire prefetch_access = req_write && req_addr == `VX_CMU_REG_PREFETCH;
+    wire valid_prefetch = prefetch_access && `VX_CFG_CMU_PREFETCH_ENABLED != 0
+        && req_byteen == 4'hf && 32'(req_core) < NUM_CLIENTS
+        && req_data[31:17] == 0 && req_data[15:0] != 0
+        && 32'(req_data[15:0]) <= `VX_CFG_CMU_TILE_M;
+    assign prefetch_valid = req_valid && !rsp_valid && valid_prefetch;
+    assign prefetch_slot = req_data[16];
+    assign prefetch_m = {16'b0, req_data[15:0]};
+    assign req_ready = !rsp_valid && !(valid_doorbell && full) && !wait_pending
+        && (!valid_prefetch || prefetch_ready);
     assign cmd_valid = (state == PENDING);
     assign done_ready = (state == RUNNING);
     assign busy = (state != IDLE) || (count != 0);
@@ -155,17 +168,22 @@ module VX_cmu_cmd #(
                         `VX_CMU_REG_DONE_ERROR: rsp_data <= completed_error[req_core];
                         `VX_CMU_REG_SUBMIT_COUNT: rsp_data <= submitted_count[req_core];
                         `VX_CMU_REG_SLOT_STATUS: rsp_data <= slot_status;
+                        `VX_CMU_REG_PREFETCH,
                         `VX_CMU_REG_ERROR: rsp_data <= protocol_error ? `VX_CMU_ERR_PROTOCOL : sticky_error[req_core];
                         `VX_CMU_REG_WAIT_COUNT: rsp_data <= protocol_error ? `VX_CMU_ERR_PROTOCOL : sticky_error[req_core];
                         default: rsp_data <= 0;
                     endcase
+                end else if (prefetch_access) begin
+                    if (!valid_prefetch) begin
+                        rsp_error <= `VX_CMU_ERR_ARGUMENT;
+                    end
                 end else if (req_addr == `VX_CMU_REG_WAIT_COUNT) begin
                     wait_count[req_core] <= req_data;
                 end else if (req_addr == `VX_CMU_REG_ERROR && req_data == 0) begin
                     sticky_error[req_core] <= 0;
                 end else if (req_addr != `VX_CMU_REG_DOORBELL) begin
                     rsp_error <= `VX_CMU_ERR_ACCESS;
-                end else if (req_data < `VX_CMU_OP_LOAD || req_data > `VX_CMU_OP_FENCE) begin
+                end else if (req_data < `VX_CMU_OP_LOAD || req_data > (`VX_CFG_CMU_EPILOGUE_ENABLED != 0 ? `VX_CMU_OP_EPILOGUE : `VX_CMU_OP_FENCE)) begin
                     rsp_error <= `VX_CMU_ERR_OPCODE;
                 end
             end

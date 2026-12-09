@@ -1,0 +1,36 @@
+CONFIGS=-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE
+Running: CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE" make -C "ci/../tests/regression/cmu_fused" runtime-rtlsim > /dev/null
+Running: OPTS="-m1 -k4096" CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE" make -C "ci/../tests/regression/cmu_fused" run-rtlsim
+make: Entering directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/tests/regression/cmu_fused'
+CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE"     make -C /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/stub DESTDIR=/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime
+make[1]: Entering directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/stub'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/stub'
+CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_PREFETCH_ENABLE -DPERF_ENABLE"     make -C /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/rtlsim DESTDIR=/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime
+make[1]: Entering directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/rtlsim'
+DESTDIR=/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime make -C /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sim/rtlsim /home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/librtlsim.so
+make[2]: Entering directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sim/rtlsim'
+make[2]: Leaving directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sim/rtlsim'
+make[1]: Leaving directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime/rtlsim'
+LD_LIBRARY_PATH=/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/sw/runtime: VORTEX_DRIVER=rtlsim ./cmu_fused -m1 -k4096
+CMU fused MLP: M=1 K=4096 hidden=64 N=64, ReLU and FP16 intermediate
+Logical intermediate global-memory payload: 768 bytes (FP32 store/read, FP16 store/read)
+Materialized intermediate rows: 1, payload: 768 bytes
+CONFIGS: num_threads=8, num_warps=8, num_cores=4, num_clusters=1, socket_size=4, local_mem_base=0xffff0000, num_barriers=8
+[VXDRV] Warning: CP has not retired a command in 10s.
+[VXDRV]   Q_SEQNUM=71 target=72 CP_CTRL=0x00000001 CP_STATUS=0x00000001 Q_ERROR=0x00000000
+[VXDRV]   RING_BASE=0x000064f3586cc240 HEAD_ADDR=0x000064f3586dc300 CMPL_ADDR=0x000064f3586dc400
+[VXDRV]   RING_SIZE_LOG2=16 Q_CONTROL=0x00000001 Q_TAIL=0x0000000000001200
+[VXDRV]   The ring was accepted but nothing is executing. Set VORTEX_CP_POLL_TIMEOUT_S=<sec> to abort instead of spinning.
+PERF: core0: lmem: reqs=4422, bank_stalls=3808 (utility=54%)
+PERF: core0: coalescer: misses=0
+PERF: core1: lmem: reqs=0, bank_stalls=0 (utility=0%)
+PERF: core1: coalescer: misses=0
+PERF: core2: lmem: reqs=0, bank_stalls=0 (utility=0%)
+PERF: core2: coalescer: misses=0
+PERF: core3: lmem: reqs=0, bank_stalls=0 (utility=0%)
+PERF: core3: coalescer: misses=0
+PERF: memory: reqs=8827 (r=8711, w=116), lat=54.0 cyc, bank_st=0 (utility=100%)
+PERF: instrs=18804, cycles=75499, IPC=0.249
+PASSED: 64 output elements, 0 errors
+make: Leaving directory '/home/advaitparanjpe/.codex/worktrees/cmu-optimization-lab/vortex/build_opt_prefetch/tests/regression/cmu_fused'

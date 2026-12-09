@@ -67,12 +67,19 @@ int main(int argc, char** argv) {
   const uint32_t storage_rows = arg.m;
 #endif
   std::printf("%s fused MLP: M=%u K=%u hidden=64 N=64, ReLU and FP16 intermediate\n", backend, arg.m, arg.k);
+#if !defined(FUSED_WGMMA) && !defined(FUSED_TCU) && VX_CFG_CMU_EPILOGUE_ENABLED
+  std::printf("Logical intermediate global-memory payload: %u bytes (FP32 and FP16 validation stores, local activation)\n",
+      arg.m * 64 * 6);
+#else
   std::printf("Logical intermediate global-memory payload: %u bytes (FP32 store/read, FP16 store/read)\n",
       arg.m * 64 * 12);
+#endif
   std::printf("Materialized intermediate rows: %u, payload: %u bytes\n",
       storage_rows, storage_rows * 64 *
 #ifdef FUSED_WGMMA
       10);
+#elif !defined(FUSED_TCU) && VX_CFG_CMU_EPILOGUE_ENABLED
+      6);
 #else
       12);
 #endif

@@ -94,6 +94,7 @@ public:
       VX_CFG_DCACHE_LATENCY,         // pipeline latency (capacity-scaled, matches hardware)
       VX_CFG_DCACHE_REPL_POLICY,     // replacement policy
       (VX_CFG_DCACHE_ENABLED != 0) && (VX_CFG_L2_ENABLED == 0) && (VX_CFG_L3_ENABLED == 0), // is_llc
+      VX_CFG_SOCKET_SIZE == VX_CFG_NUM_DCACHES ? 1 : 0, // dedicated L1 bypass response register
     });
 
 #ifdef VX_CFG_EXT_TEX_ENABLE
@@ -224,7 +225,8 @@ public:
     constexpr uint32_t kSocketArbIns = 2
         + VX_CFG_EXT_TEX_ENABLED + VX_CFG_EXT_RTU_ENABLED + VX_CFG_EXT_DXA_ENABLED + VX_CFG_EXT_CMU_ENABLED;
     snprintf(sname, 100, "%s-mem_arb0", name.c_str());
-    auto sock_arb = MemArbiter::Create(sname, ArbiterType::Priority, kSocketArbIns, 1);
+    // The boundary slices below implement the RTL arbiter's registered outputs.
+    auto sock_arb = MemArbiter::Create(sname, ArbiterType::Priority, kSocketArbIns, 1, 0, 0);
     icaches_->mem_req_out.at(0).bind(&sock_arb->ReqIn.at(0));
     sock_arb->RspOut.at(0).bind(&icaches_->mem_rsp_in.at(0));
     dcaches_->mem_req_out.at(0).bind(&sock_arb->ReqIn.at(1));

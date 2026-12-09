@@ -1,0 +1,342 @@
+
+27. Printing statistics.
+
+=== VX_cmu_boundary_top ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+    90034        - wires
+   125331        - wire bits
+      189        - public wires
+    35486        - public wire bits
+       77        - ports
+     2758        - port bits
+   102792 1.14E+04 cells
+        4        -   $paramod$668730abd76027f513cdec14eaddd191e9c3a9b5\VX_dp_ram_asic
+        1        -   $paramod$955a23aac80facde3f52cb8a6fd61e322ba865e5\VX_dp_ram_asic
+     5091  445.361   A2O1A1Ixp33_ASAP7_75t_R
+     1632  214.151   A2O1A1O1Ixp25_ASAP7_75t_R
+      915   80.044   AND2x2_ASAP7_75t_R
+      344   30.093   AND3x1_ASAP7_75t_R
+       26    2.654   AND3x2_ASAP7_75t_R
+      332   33.884   AND4x1_ASAP7_75t_R
+      102   11.897   AND5x1_ASAP7_75t_R
+     1822  159.389   AO21x1_ASAP7_75t_R
+       24    2.449   AO21x2_ASAP7_75t_R
+       32    4.666   AO221x1_ASAP7_75t_R
+       64    14.93   AO31x2_ASAP7_75t_R
+       33    3.849   AO32x1_ASAP7_75t_R
+       16    2.799   AOI211x1_ASAP7_75t_R
+      506   44.265   AOI211xp5_ASAP7_75t_R
+       16    1.866   AOI21x1_ASAP7_75t_R
+     4038   294.37   AOI21xp33_ASAP7_75t_R
+      257   18.735   AOI21xp5_ASAP7_75t_R
+        6    1.225   AOI221x1_ASAP7_75t_R
+       84    8.573   AOI221xp5_ASAP7_75t_R
+       42    3.674   AOI22xp33_ASAP7_75t_R
+       32    2.799   AOI22xp5_ASAP7_75t_R
+      202   20.616   AOI311xp33_ASAP7_75t_R
+      341   29.831   AOI31xp33_ASAP7_75t_R
+       16    3.033   AOI31xp67_ASAP7_75t_R
+       33    3.849   AOI321xp33_ASAP7_75t_R
+       69    7.042   AOI32xp33_ASAP7_75t_R
+       17    1.983   AOI33xp33_ASAP7_75t_R
+      363   26.463   BUFx2_ASAP7_75t_R
+      242    21.17   BUFx3_ASAP7_75t_R
+       23    2.683   BUFx4f_ASAP7_75t_R
+       11    1.604   BUFx6f_ASAP7_75t_R
+    16990 4.95E+03   DFFHQNx1_ASAP7_75t_R
+     5538  322.976   HB1xp67_ASAP7_75t_R
+    11732  513.158   INVx1_ASAP7_75t_R
+     4733  207.021   INVxp33_ASAP7_75t_R
+      151    6.605   INVxp67_ASAP7_75t_R
+     1540  157.172   MAJIxp5_ASAP7_75t_R
+      339   44.484   MAJx2_ASAP7_75t_R
+       16      1.4   NAND2x1_ASAP7_75t_R
+       16    1.866   NAND2x1p5_ASAP7_75t_R
+     6674  389.228   NAND2xp33_ASAP7_75t_R
+      336   19.596   NAND2xp5_ASAP7_75t_R
+        7    0.612   NAND2xp67_ASAP7_75t_R
+       32    5.132   NAND3x1_ASAP7_75t_R
+     2390  174.231   NAND3xp33_ASAP7_75t_R
+      639     55.9   NAND4xp25_ASAP7_75t_R
+       36    7.348   NAND4xp75_ASAP7_75t_R
+      367   37.456   NAND5xp2_ASAP7_75t_R
+       48    4.199   NOR2x1_ASAP7_75t_R
+        3     0.35   NOR2x1p5_ASAP7_75t_R
+     8740  509.717   NOR2xp33_ASAP7_75t_R
+        9    0.787   NOR2xp67_ASAP7_75t_R
+       34    5.453   NOR3x1_ASAP7_75t_R
+     1538   112.12   NOR3xp33_ASAP7_75t_R
+      606   53.013   NOR4xp25_ASAP7_75t_R
+       80    16.33   NOR4xp75_ASAP7_75t_R
+      351   35.823   NOR5xp2_ASAP7_75t_R
+     3506  306.705   O2A1O1Ixp33_ASAP7_75t_R
+       41    4.782   O2A1O1Ixp5_ASAP7_75t_R
+      147   17.146   OA211x2_ASAP7_75t_R
+      677   69.095   OA21x2_ASAP7_75t_R
+       48    8.398   OA222x2_ASAP7_75t_R
+      128   18.662   OA22x2_ASAP7_75t_R
+       16    3.499   OA31x2_ASAP7_75t_R
+        1    0.146   OA33x2_ASAP7_75t_R
+      824   72.084   OAI211xp5_ASAP7_75t_R
+       82    9.564   OAI21x1_ASAP7_75t_R
+     2192  159.797   OAI21xp33_ASAP7_75t_R
+     5392  393.077   OAI21xp5_ASAP7_75t_R
+       48    4.899   OAI221xp5_ASAP7_75t_R
+       74    6.474   OAI22xp33_ASAP7_75t_R
+       23    2.347   OAI311xp33_ASAP7_75t_R
+      503   44.002   OAI31xp33_ASAP7_75t_R
+       32    6.065   OAI31xp67_ASAP7_75t_R
+       22    2.566   OAI321xp33_ASAP7_75t_R
+       49    5.001   OAI32xp33_ASAP7_75t_R
+      994   86.955   OR2x2_ASAP7_75t_R
+      353    30.88   OR3x1_ASAP7_75t_R
+      348   35.517   OR4x1_ASAP7_75t_R
+       19    2.216   OR4x2_ASAP7_75t_R
+      297   34.642   OR5x1_ASAP7_75t_R
+        5    0.656   OR5x2_ASAP7_75t_R
+       77   12.349   XNOR2x2_ASAP7_75t_R
+     5189  680.901   XNOR2xp5_ASAP7_75t_R
+        3    0.481   XOR2x2_ASAP7_75t_R
+     2021  265.196   XOR2xp5_ASAP7_75t_R
+      256        - submodules
+      256        -   VX_cmu_pe
+
+   Area for cell type $paramod$955a23aac80facde3f52cb8a6fd61e322ba865e5\VX_dp_ram_asic is unknown!
+   Area for cell type $paramod$668730abd76027f513cdec14eaddd191e9c3a9b5\VX_dp_ram_asic is unknown!
+
+   Chip area for module '\VX_cmu_boundary_top': 11420.309880
+     of which used for sequential elements: 4954.284000 (43.38%)
+
+   Estimated number of transistors:          0+
+
+=== VX_cmu_pe ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+     5001        - wires
+     5123        - wire bits
+       24        - public wires
+      146        - public wire bits
+       12        - ports
+      134        - port bits
+     5043  441.818 cells
+      275   24.057   A2O1A1Ixp33_ASAP7_75t_R
+      134   17.583   A2O1A1O1Ixp25_ASAP7_75t_R
+       67    5.861   AND2x2_ASAP7_75t_R
+        1    0.146   AND2x4_ASAP7_75t_R
+       47    4.112   AND3x1_ASAP7_75t_R
+       35    3.572   AND4x1_ASAP7_75t_R
+        2    0.233   AND4x2_ASAP7_75t_R
+        6      0.7   AND5x1_ASAP7_75t_R
+        1    0.233   AO211x2_ASAP7_75t_R
+      153   13.384   AO21x1_ASAP7_75t_R
+        1    0.102   AO21x2_ASAP7_75t_R
+        3    0.437   AO221x1_ASAP7_75t_R
+        8     1.05   AO22x1_ASAP7_75t_R
+       33    2.887   AOI211xp5_ASAP7_75t_R
+        3     0.35   AOI21x1_ASAP7_75t_R
+      287   20.922   AOI21xp33_ASAP7_75t_R
+       66    4.811   AOI21xp5_ASAP7_75t_R
+        2    0.204   AOI221xp5_ASAP7_75t_R
+        6    0.525   AOI22xp33_ASAP7_75t_R
+        2    0.175   AOI22xp5_ASAP7_75t_R
+       14    1.429   AOI311xp33_ASAP7_75t_R
+       29    2.537   AOI31xp33_ASAP7_75t_R
+        1     0.19   AOI31xp67_ASAP7_75t_R
+        2    0.233   AOI321xp33_ASAP7_75t_R
+        3    0.306   AOI32xp33_ASAP7_75t_R
+       72    5.249   BUFx2_ASAP7_75t_R
+       21    1.837   BUFx3_ASAP7_75t_R
+        5    0.583   BUFx4f_ASAP7_75t_R
+       11    1.604   BUFx6f_ASAP7_75t_R
+       98   28.577   DFFHQNx1_ASAP7_75t_R
+      296   17.263   HB1xp67_ASAP7_75t_R
+       24     1.05   INVx1_ASAP7_75t_R
+      174    7.611   INVxp33_ASAP7_75t_R
+       15    0.656   INVxp67_ASAP7_75t_R
+       80    8.165   MAJIxp5_ASAP7_75t_R
+       15    1.968   MAJx2_ASAP7_75t_R
+        2    0.175   NAND2x1_ASAP7_75t_R
+      405    23.62   NAND2xp33_ASAP7_75t_R
+       41    2.391   NAND2xp5_ASAP7_75t_R
+        8    1.283   NAND3x1_ASAP7_75t_R
+       94    6.853   NAND3xp33_ASAP7_75t_R
+       79    6.911   NAND4xp25_ASAP7_75t_R
+        7    1.429   NAND4xp75_ASAP7_75t_R
+       22    2.245   NAND5xp2_ASAP7_75t_R
+       11    0.962   NOR2x1_ASAP7_75t_R
+      520   30.326   NOR2xp33_ASAP7_75t_R
+        2    0.175   NOR2xp67_ASAP7_75t_R
+        5    0.802   NOR3x1_ASAP7_75t_R
+       97    7.071   NOR3xp33_ASAP7_75t_R
+       59    5.161   NOR4xp25_ASAP7_75t_R
+        5    1.021   NOR4xp75_ASAP7_75t_R
+       33    3.368   NOR5xp2_ASAP7_75t_R
+      231   20.208   O2A1O1Ixp33_ASAP7_75t_R
+        2    0.233   O2A1O1Ixp5_ASAP7_75t_R
+       14    1.633   OA211x2_ASAP7_75t_R
+      104   10.614   OA21x2_ASAP7_75t_R
+        1    0.233   OA221x2_ASAP7_75t_R
+        2    0.292   OA22x2_ASAP7_75t_R
+        5    1.094   OA31x2_ASAP7_75t_R
+        5    0.729   OA33x2_ASAP7_75t_R
+       42    3.674   OAI211xp5_ASAP7_75t_R
+        5    0.583   OAI21x1_ASAP7_75t_R
+      332   24.203   OAI21xp33_ASAP7_75t_R
+      140   10.206   OAI21xp5_ASAP7_75t_R
+        8    0.816   OAI221xp5_ASAP7_75t_R
+        1    0.146   OAI222xp33_ASAP7_75t_R
+       15    1.312   OAI22xp33_ASAP7_75t_R
+        2    0.175   OAI22xp5_ASAP7_75t_R
+        7    0.714   OAI311xp33_ASAP7_75t_R
+       32    2.799   OAI31xp33_ASAP7_75t_R
+        9    1.706   OAI31xp67_ASAP7_75t_R
+        1    0.117   OAI321xp33_ASAP7_75t_R
+        8    0.816   OAI32xp33_ASAP7_75t_R
+       77    6.736   OR2x2_ASAP7_75t_R
+       56    4.899   OR3x1_ASAP7_75t_R
+       25    2.551   OR4x1_ASAP7_75t_R
+       11    1.283   OR5x1_ASAP7_75t_R
+       13    2.085   XNOR2x2_ASAP7_75t_R
+      357   46.846   XNOR2xp5_ASAP7_75t_R
+        1    0.175   XOR2x1_ASAP7_75t_R
+        7    1.123   XOR2x2_ASAP7_75t_R
+      148   19.421   XOR2xp5_ASAP7_75t_R
+
+   Chip area for module '\VX_cmu_pe': 441.817740
+     of which used for sequential elements: 28.576800 (6.47%)
+
+   Estimated number of transistors:          0+
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+  1393800 1.25E+05 VX_cmu_boundary_top
+     5043  441.818 VX_cmu_pe
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+  1370290        - wires
+  1436819        - wire bits
+     6333        - public wires
+    72862        - public wire bits
+     3149        - ports
+    37062        - port bits
+        -        - memories
+        -        - memory bits
+        -        - processes
+  1393800 1.25E+05 cells
+        4        -   $paramod$668730abd76027f513cdec14eaddd191e9c3a9b5\VX_dp_ram_asic
+        1        -   $paramod$955a23aac80facde3f52cb8a6fd61e322ba865e5\VX_dp_ram_asic
+    75491  6.6E+03   A2O1A1Ixp33_ASAP7_75t_R
+    35936 4.72E+03   A2O1A1O1Ixp25_ASAP7_75t_R
+    18067 1.58E+03   AND2x2_ASAP7_75t_R
+      256   37.325   AND2x4_ASAP7_75t_R
+    12376 1.08E+03   AND3x1_ASAP7_75t_R
+       26    2.654   AND3x2_ASAP7_75t_R
+     9292  948.342   AND4x1_ASAP7_75t_R
+      512    59.72   AND4x2_ASAP7_75t_R
+     1638  191.056   AND5x1_ASAP7_75t_R
+      256    59.72   AO211x2_ASAP7_75t_R
+    40990 3.59E+03   AO21x1_ASAP7_75t_R
+      280   28.577   AO21x2_ASAP7_75t_R
+      800   116.64   AO221x1_ASAP7_75t_R
+     2048  268.739   AO22x1_ASAP7_75t_R
+       64    14.93   AO31x2_ASAP7_75t_R
+       33    3.849   AO32x1_ASAP7_75t_R
+       16    2.799   AOI211x1_ASAP7_75t_R
+     8954  783.296   AOI211xp5_ASAP7_75t_R
+      784   91.446   AOI21x1_ASAP7_75t_R
+    77510 5.65E+03   AOI21xp33_ASAP7_75t_R
+    17153 1.25E+03   AOI21xp5_ASAP7_75t_R
+        6    1.225   AOI221x1_ASAP7_75t_R
+      596   60.828   AOI221xp5_ASAP7_75t_R
+     1578  138.043   AOI22xp33_ASAP7_75t_R
+      544   47.589   AOI22xp5_ASAP7_75t_R
+     3786  386.399   AOI311xp33_ASAP7_75t_R
+     7765  679.282   AOI31xp33_ASAP7_75t_R
+      272   51.555   AOI31xp67_ASAP7_75t_R
+      545   63.569   AOI321xp33_ASAP7_75t_R
+      837   85.424   AOI32xp33_ASAP7_75t_R
+       17    1.983   AOI33xp33_ASAP7_75t_R
+    18795 1.37E+03   BUFx2_ASAP7_75t_R
+     5618  491.463   BUFx3_ASAP7_75t_R
+     1303  151.982   BUFx4f_ASAP7_75t_R
+     2827  412.177   BUFx6f_ASAP7_75t_R
+    42078 1.23E+04   DFFHQNx1_ASAP7_75t_R
+    81314 4.74E+03   HB1xp67_ASAP7_75t_R
+    17876  781.896   INVx1_ASAP7_75t_R
+    49277 2.16E+03   INVxp33_ASAP7_75t_R
+     3991  174.566   INVxp67_ASAP7_75t_R
+    22020 2.25E+03   MAJIxp5_ASAP7_75t_R
+     4179  548.368   MAJx2_ASAP7_75t_R
+      528   46.189   NAND2x1_ASAP7_75t_R
+       16    1.866   NAND2x1p5_ASAP7_75t_R
+   110354 6.44E+03   NAND2xp33_ASAP7_75t_R
+    10832  631.722   NAND2xp5_ASAP7_75t_R
+        7    0.612   NAND2xp67_ASAP7_75t_R
+     2080   333.59   NAND3x1_ASAP7_75t_R
+    26454 1.93E+03   NAND3xp33_ASAP7_75t_R
+    20863 1.83E+03   NAND4xp25_ASAP7_75t_R
+     1828  373.131   NAND4xp75_ASAP7_75t_R
+     5999  612.258   NAND5xp2_ASAP7_75t_R
+     2864  250.543   NOR2x1_ASAP7_75t_R
+        3     0.35   NOR2x1p5_ASAP7_75t_R
+   141860 8.27E+03   NOR2xp33_ASAP7_75t_R
+      521   45.577   NOR2xp67_ASAP7_75t_R
+     1314  210.739   NOR3x1_ASAP7_75t_R
+    26370 1.92E+03   NOR3xp33_ASAP7_75t_R
+    15710 1.37E+03   NOR4xp25_ASAP7_75t_R
+     1360  277.603   NOR4xp75_ASAP7_75t_R
+     8799  898.026   NOR5xp2_ASAP7_75t_R
+    62642 5.48E+03   O2A1O1Ixp33_ASAP7_75t_R
+      553   64.502   O2A1O1Ixp5_ASAP7_75t_R
+     3731  435.184   OA211x2_ASAP7_75t_R
+    27301  2786.34   OA21x2_ASAP7_75t_R
+      256    59.72   OA221x2_ASAP7_75t_R
+       48    8.398   OA222x2_ASAP7_75t_R
+      640   93.312   OA22x2_ASAP7_75t_R
+     1296  283.435   OA31x2_ASAP7_75t_R
+     1281   186.77   OA33x2_ASAP7_75t_R
+    11576 1.01E+03   OAI211xp5_ASAP7_75t_R
+     1362  158.864   OAI21x1_ASAP7_75t_R
+    87184 6.36E+03   OAI21xp33_ASAP7_75t_R
+    41232 3.01E+03   OAI21xp5_ASAP7_75t_R
+     2096  213.918   OAI221xp5_ASAP7_75t_R
+      256   37.325   OAI222xp33_ASAP7_75t_R
+     3914  342.397   OAI22xp33_ASAP7_75t_R
+      512    44.79   OAI22xp5_ASAP7_75t_R
+     1815  185.239   OAI311xp33_ASAP7_75t_R
+     8695  760.639   OAI31xp33_ASAP7_75t_R
+     2336  442.765   OAI31xp67_ASAP7_75t_R
+      278   32.426   OAI321xp33_ASAP7_75t_R
+     2097   214.02   OAI32xp33_ASAP7_75t_R
+    20706 1.81E+03   OR2x2_ASAP7_75t_R
+    14689 1.28E+03   OR3x1_ASAP7_75t_R
+     6748  688.701   OR4x1_ASAP7_75t_R
+       19    2.216   OR4x2_ASAP7_75t_R
+     3113    363.1   OR5x1_ASAP7_75t_R
+        5    0.656   OR5x2_ASAP7_75t_R
+     3405  546.094   XNOR2x2_ASAP7_75t_R
+    96581 1.27E+04   XNOR2xp5_ASAP7_75t_R
+      256    44.79   XOR2x1_ASAP7_75t_R
+     1795  287.882   XOR2x2_ASAP7_75t_R
+    39909 5.24E+03   XOR2xp5_ASAP7_75t_R
+      256 1.13E+05 submodules
+      256 1.13E+05   VX_cmu_pe
+
+   Area for cell type $paramod$955a23aac80facde3f52cb8a6fd61e322ba865e5\VX_dp_ram_asic is unknown!
+   Area for cell type $paramod$668730abd76027f513cdec14eaddd191e9c3a9b5\VX_dp_ram_asic is unknown!
+
+   Chip area for top module '\VX_cmu_boundary_top': 124525.651320
+     of which used for sequential elements: 12269.944800 (9.85%)
+
+   Estimated number of transistors:          0+
+

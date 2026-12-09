@@ -30,6 +30,7 @@
 
 
 #include <cstdlib>
+#include <stdexcept>
 #include <iostream>
 #include <fstream>
 #include <iomanip>
@@ -80,6 +81,12 @@ using namespace vortex;
 static uint32_t g_mem_bank_addr_width = (VX_CFG_PLATFORM_MEMORY_ADDR_WIDTH - log2ceil(VX_CFG_PLATFORM_MEMORY_NUM_BANKS));
 
 static uint64_t timestamp = 0;
+
+#ifdef POWER_TRACE
+static int power_window = 0;
+static uint64_t power_trace_origin = 0;
+extern "C" int vx_power_window() { return power_window; }
+#endif
 
 double sc_time_stamp() {
   return timestamp;
@@ -152,6 +159,9 @@ public:
 
   ~Impl() {
     this->cout_flush();
+  #ifdef POWER_TRACE
+    if (!power_finalized_) device_->final();
+  #endif
 
   #ifdef VCD_OUTPUT
     tfp_->close();
@@ -186,6 +196,22 @@ public:
   #ifndef NDEBUG
     std::cout << std::dec << timestamp << ": [sim] run()" << std::endl;
   #endif
+  #ifdef POWER_TRACE
+    if (power_finalized_)
+      throw std::runtime_error("POWER_TRACE captures one launch per process");
+    const bool idle_capture = std::getenv("POWER_IDLE") != nullptr;
+    // Clocks run after configuration has settled; no workload is issued.
+    power_trace_origin = timestamp;
+    power_window = idle_capture ? 2 : 0;
+    for (int i = 0; i < (idle_capture ? 1024 : 0); ++i)
+      this->tick();
+  #ifdef SAIF_OUTPUT
+    if (idle_capture) sfp_->dump(timestamp - power_trace_origin);
+  #endif
+    if (!idle_capture) power_trace_origin = timestamp;
+    power_window = idle_capture ? 0 : 1;
+    const uint64_t power_start = timestamp;
+  #endif
     // pulse start for one cycle
     device_->start = 1;
     this->tick();
@@ -217,6 +243,20 @@ public:
       if (monitor && monitor->enabled() && monitor->tick(*ram_))
         break;
     }
+  #ifdef POWER_TRACE
+  #ifdef SAIF_OUTPUT
+    if (!idle_capture) sfp_->dump(timestamp - power_trace_origin);
+  #endif
+    power_window = 0;
+    device_->final();
+    power_finalized_ = true;
+  #ifdef SAIF_OUTPUT
+    sfp_->close();
+  #endif
+    std::cout << "POWER_WINDOW: mode=" << (idle_capture ? "idle" : "launch")
+              << " cycles=" << (idle_capture ? 1024 : (timestamp - power_start) / 2)
+              << " half_periods=" << (idle_capture ? 2048 : timestamp - power_start) << std::endl;
+  #endif
     if (cout_drainer) cout_drainer->tick(); // final flush
 
     this->cout_flush();
@@ -250,6 +290,9 @@ public:
   }
 
 private:
+#ifdef POWER_TRACE
+  bool power_finalized_ = false;
+#endif
 
   void reset() {
     this->mem_bus_reset();
@@ -331,8 +374,16 @@ private:
     }
   #endif
   #ifdef SAIF_OUTPUT
-    if (sim_trace_enabled()) {
+    if (sim_trace_enabled()
+    #ifdef POWER_TRACE
+        && power_window != 0
+    #endif
+    ) {
+    #ifdef POWER_TRACE
+      sfp_->dump(timestamp - power_trace_origin);
+    #else
       sfp_->dump(timestamp);
+    #endif
     }
   #endif
     ++timestamp;

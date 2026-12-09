@@ -1,0 +1,2 @@
+top,clock_mhz,fmax_mhz,wns_ns,tns_ns,cell_area_um2,seq_area_um2,sram_area_um2,cell_count,power_mw
+VX_cmu_boundary_top,400.0,405.778,0.0356,0.0,10945.775,4954.284,79143.2,99503,386.0

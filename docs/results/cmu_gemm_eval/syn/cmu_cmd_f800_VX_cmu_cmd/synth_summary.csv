@@ -1,0 +1,2 @@
+top,clock_mhz,fmax_mhz,wns_ns,tns_ns,cell_area_um2,seq_area_um2,sram_area_um2,cell_count,power_mw
+VX_cmu_cmd,800.0,1604.107,0.6266,0.0,2875.861,889.672,0.0,29624,3.32

@@ -1,0 +1,41 @@
+GEMM 256^3 fp16 -> fp32; CMU 72981 cycles, Hopper-style 179366 cycles (SimX) at 400 MHz
+design                   part                           total nJ  active nJ
+CMU                      logic: 256 cells                14049.3    11798.0  
+CMU                      logic: rest of unit              1970.5      518.2  
+CMU                      cmu_spad_bank reads               144.7      144.7  
+CMU                      cmu_spad_bank writes              134.0      134.0  
+CMU                      cmu_acc writes                    820.5      820.5  
+CMU                      cmu_acc reads                     363.1      363.1  
+CMU                      l2_bank reads                     397.3      397.3  
+CMU                      l2_bank writes                    137.3      137.3  
+Hopper-style (TFR)       logic: 4 tensor units           16051.9     5531.8  rtlsim: GEMM 154936 cycles, trace 173819
+Hopper-style (TFR)       smem32k_bank reads                497.1      497.1  
+Hopper-style (TFR)       smem32k_bank writes               120.0      120.0  
+Hopper-style (TFR)       gpr_bank reads                    324.4      324.4  
+Hopper-style (TFR)       gpr_bank writes                   413.9      413.9  
+Hopper-style (TFR)       l2_bank reads                     794.7      794.7  
+Hopper-style (TFR)       l2_bank writes                    137.3      137.3  
+Hopper-style (HardFloat) logic: 4 tensor units           43653.9    12272.4  rtlsim: GEMM 154589 cycles, trace 173461
+Hopper-style (HardFloat) smem32k_bank reads                497.1      497.1  
+Hopper-style (HardFloat) smem32k_bank writes               120.0      120.0  
+Hopper-style (HardFloat) gpr_bank reads                    324.4      324.4  
+Hopper-style (HardFloat) gpr_bank writes                   413.9      413.9  
+Hopper-style (HardFloat) l2_bank reads                     794.7      794.7  
+Hopper-style (HardFloat) l2_bank writes                    137.3      137.3  
+CMU                      SUM                             18016.8    14313.2
+Hopper-style (TFR)       SUM                             18339.3     7819.2
+Hopper-style (HardFloat) SUM                             45941.3    14559.8
+
+Leakage (not in the totals above): logic from OpenSTA (7 nm), SRAM from CACTI (22 nm itrs-hp, not scaled); energy over the GEMM's cycles
+design                   part                                 mW         nJ
+CMU                      logic: cells + rest of unit       0.061       11.1
+CMU                      SRAM: 4 x cmu_spad_bank          29.026     5295.9
+CMU                      SRAM: 1 x cmu_acc                13.064     2383.6
+CMU                      SRAM: 32 x smem16k_bank          25.666     4682.8
+Hopper-style (TFR)       logic: 4 tensor units             0.037       14.3
+Hopper-style (TFR)       SRAM: 32 x smem32k_bank          47.569    18425.4
+Hopper-style (HardFloat) logic: 4 tensor units             0.088       34.0
+Hopper-style (HardFloat) SRAM: 32 x smem32k_bank          47.569    18384.1
+CMU                      SUM                              67.817    12373.4
+Hopper-style (TFR)       SUM                              47.606    18439.7
+Hopper-style (HardFloat) SUM                              47.657    18418.1

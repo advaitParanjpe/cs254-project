@@ -20,6 +20,11 @@
 //
 // Check: no protocol error, completions in order without error, every C line
 // written once, C equal to a reference computed in the array's order.
+//
+// -t FILE writes a port trace for gate-level power (cmu_design.md 8.7): one
+// line per clock edge, after the inputs for that edge are set, with every
+// input the run drives and the outputs it reads, in hex. A header line names
+// the fields; an output written name@valid is compared only when valid is 1.
 
 #include "VVX_cmu_boundary_top.h"
 #include "cmu_pe.h"
@@ -28,6 +33,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <random>
@@ -50,6 +56,7 @@ struct Options {
   uint32_t inflight = 8, lat = 35;
   uint32_t seed = 1;
   bool check = true;
+  std::string trace;
 };
 
 struct Cmd {
@@ -94,6 +101,17 @@ public:
     }
     for (uint32_t i = 0; i < cmds_.size(); ++i) cmds_[i].tag = 0x1000 + i;
     nstages_ = tiles_m_ * tiles_n_ * stages_per_tile_;
+    if (!o.trace.empty()) {
+      trace_.open(o.trace);
+      if (!trace_) throw std::runtime_error("cannot open " + o.trace);
+      trace_ << "# in reset fill_valid fill_slot fill_m dxa_valid dxa_addr dxa_data dxa_byteen dxa_last"
+                " cmd_valid cmd_opcode cmd_tag cmd_slot cmd_m cmd_acc_addr cmd_accumulate cmd_n_chunks"
+                " cmd_dst_addr cmd_dst_stride completion_ready acc_rd_valid acc_rd_row mem_req_ready"
+                " ; out fill_ready dxa_ready cmd_ready slot_landed slot_busy busy completion_valid"
+                " completion_tag@completion_valid completion_error@completion_valid mem_req_valid"
+                " mem_req_rw@mem_req_valid mem_req_addr@mem_req_valid mem_req_data@mem_req_valid"
+                " ingress_error sequencer_error datapath_error cwriter_error\n";
+    }
   }
 
   void run() {
@@ -124,6 +142,7 @@ public:
 
       dut_.clk = 0;
       dut_.eval();
+      if (trace_.is_open()) trace_line();
 
       require(!dut_.ingress_error && !dut_.sequencer_error && !dut_.datapath_error && !dut_.cwriter_error,
               "protocol error");
@@ -253,11 +272,32 @@ private:
       dut_.reset = 1;
       dut_.clk = 0;
       dut_.eval();
+      if (trace_.is_open()) trace_line();
       dut_.clk = 1;
       dut_.eval();
     }
     dut_.reset = 0;
     cycle_ = 0;
+  }
+
+  template <typename T> void put(const T& v) { trace_ << ' ' << std::hex << uint64_t(v); }
+  template <std::size_t N> void put(const VlWide<N>& v) {
+    trace_ << ' ' << std::hex << std::setfill('0');
+    for (std::size_t i = N; i-- > 0;) trace_ << std::setw(8) << v[i];
+  }
+
+  void trace_line() {
+    auto& d = dut_;
+    put(d.reset); put(d.fill_valid); put(d.fill_slot); put(d.fill_m); put(d.dxa_valid); put(d.dxa_addr);
+    put(d.dxa_data); put(d.dxa_byteen); put(d.dxa_last); put(d.cmd_valid); put(d.cmd_opcode);
+    put(d.cmd_tag); put(d.cmd_slot); put(d.cmd_m); put(d.cmd_acc_addr); put(d.cmd_accumulate);
+    put(d.cmd_n_chunks); put(d.cmd_dst_addr); put(d.cmd_dst_stride); put(d.completion_ready);
+    put(d.acc_rd_valid); put(d.acc_rd_row); put(d.mem_req_ready);
+    put(d.fill_ready); put(d.dxa_ready); put(d.cmd_ready); put(d.slot_landed); put(d.slot_busy);
+    put(d.busy); put(d.completion_valid); put(d.completion_tag); put(d.completion_error);
+    put(d.mem_req_valid); put(d.mem_req_rw); put(d.mem_req_addr); put(d.mem_req_data);
+    put(d.ingress_error); put(d.sequencer_error); put(d.datapath_error); put(d.cwriter_error);
+    trace_ << '\n';
   }
 
   uint32_t lines(uint32_t xfer) const { return (xfer % 2 ? TILE_K : TILE_M) * 2; }
@@ -312,6 +352,7 @@ private:
   std::vector<uint8_t> c_written_;
   std::vector<Cmd> cmds_;
   VVX_cmu_boundary_top dut_;
+  std::ofstream trace_;
   uint64_t cycle_ = 0, cycles_ = 0, blocks_ = 0, dxa_bytes_ = 0, dxa_held_ = 0;
   std::vector<uint64_t> first_block_;
 };
@@ -335,11 +376,12 @@ int main(int argc, char** argv) {
       else if (a == "-l") o.lat = val();
       else if (a == "-s") o.seed = val();
       else if (a == "--no-check") o.check = false;
-      else if (a.rfind("+verilator", 0) == 0) continue;
+      else if (a == "-t") { if (i + 1 >= argc) throw std::invalid_argument("-t needs a file"); o.trace = argv[++i]; }
+      else if (a.rfind("+", 0) == 0) continue;   // plusargs are the model's
       else throw std::invalid_argument("unknown option " + a);
     } catch (const std::exception& e) {
       std::cerr << "usage: cmu_gemm [-m M] [-n N] [-k K] [-w reads in flight] [-l read latency] [-s seed] "
-                   "[--no-check]\n" << e.what() << '\n';
+                   "[--no-check] [-t port trace file]\n" << e.what() << '\n';
       return 2;
     }
   }

@@ -1,0 +1,22 @@
+00:59:16 256 w8 l1: PASS: CMU GEMM, C equals the reference
+00:59:16 256 w8 l20: PASS: CMU GEMM, C equals the reference
+00:59:36 256 w8 l35: PASS: CMU GEMM, C equals the reference
+00:59:37 256 w8 l45: PASS: CMU GEMM, C equals the reference
+01:00:02 256 w8 l60: PASS: CMU GEMM, C equals the reference
+01:00:10 256 w8 l80: PASS: CMU GEMM, C equals the reference
+01:00:32 256 w16 l80: PASS: CMU GEMM, C equals the reference
+01:00:53 256 w8 l120: PASS: CMU GEMM, C equals the reference
+01:01:01 256 w16 l120: PASS: CMU GEMM, C equals the reference
+01:33:57 512 w8 l1: PASS: CMU GEMM, C equals the reference
+01:34:01 512 w8 l20: PASS: CMU GEMM, C equals the reference
+01:35:49 512 w8 l35: PASS: CMU GEMM, C equals the reference
+01:35:58 512 w8 l45: PASS: CMU GEMM, C equals the reference
+01:38:41 512 w8 l60: PASS: CMU GEMM, C equals the reference
+01:39:46 512 w8 l80: PASS: CMU GEMM, C equals the reference
+01:41:59 512 w16 l80: PASS: CMU GEMM, C equals the reference
+01:43:44 512 w8 l120: PASS: CMU GEMM, C equals the reference
+01:44:23 512 w16 l120: PASS: CMU GEMM, C equals the reference
+01:46:09 1024 w8 l35: PASS: CMU GEMM, C equals the reference
+01:46:10 1024 w8 l1: PASS: CMU GEMM, C equals the reference
+01:48:37 1024 w8 l60: PASS: CMU GEMM, C equals the reference
+SWEEP_DONE

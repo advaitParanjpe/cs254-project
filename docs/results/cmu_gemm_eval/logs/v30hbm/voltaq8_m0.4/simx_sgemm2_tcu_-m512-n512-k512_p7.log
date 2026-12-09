@@ -1,0 +1,69 @@
+make: Entering directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/tests/regression/sgemm2_tcu'
+CONFIGS="-DVX_CFG_NUM_CORES=8 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_ICACHES=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_LMEM_LOG_SIZE=14 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_L2_ENABLE -DVX_CFG_L2_SIZE=524288 -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DITYPE=fp16 -DOTYPE=fp32 -DPERF_ENABLE -DMEM_CLOCK_RATIO=0.4"     make -C /home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/simx DESTDIR=/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime
+make[1]: Entering directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/simx'
+DESTDIR=/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime make -C /home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sim/simx /home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/libsimx.so
+make[2]: Entering directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sim/simx'
+make[2]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sim/simx'
+make[1]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/simx'
+make: Leaving directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/tests/regression/sgemm2_tcu'
+make: Entering directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/tests/regression/sgemm2_tcu'
+CONFIGS="-DVX_CFG_NUM_CORES=8 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_ICACHES=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_LMEM_LOG_SIZE=14 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_L2_ENABLE -DVX_CFG_L2_SIZE=524288 -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DITYPE=fp16 -DOTYPE=fp32 -DPERF_ENABLE -DMEM_CLOCK_RATIO=0.4"     make -C /home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/stub DESTDIR=/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime
+make[1]: Entering directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/stub'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/stub'
+CONFIGS="-DVX_CFG_NUM_CORES=8 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_ICACHES=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_LMEM_LOG_SIZE=14 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_L2_ENABLE -DVX_CFG_L2_SIZE=524288 -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DITYPE=fp16 -DOTYPE=fp32 -DPERF_ENABLE -DMEM_CLOCK_RATIO=0.4"     make -C /home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/simx DESTDIR=/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime
+make[1]: Entering directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/simx'
+DESTDIR=/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime make -C /home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sim/simx /home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/libsimx.so
+make[2]: Entering directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sim/simx'
+make[2]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sim/simx'
+make[1]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime/simx'
+LD_LIBRARY_PATH=/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/sw/runtime: VORTEX_DRIVER=simx ./sgemm2_tcu -m512 -n512 -k512
+open device connection
+input data type: fp16 (id=2)
+output data type: fp32 (id=0)
+WMMA Core Dimension: M=4, N=2, K=2
+WMMA Per-Warp Tile: M=8, N=8, K=16
+WMMA CTA Tile: M=32, N=8, K=16
+Grid dimension: 64x16
+Block dimension: 32x1
+matrix A: 512x512
+matrix B: 512x512
+matrix C: 512x512
+allocate device memory
+A_addr=0x10000
+B_addr=0x90000
+C_addr=0x110000
+upload matrix A buffer
+upload matrix B buffer
+load kernel module
+start device
+download destination buffer
+wait for completion
+[VXDRV] Warning: CP has not retired a command in 10s.
+[VXDRV]   Q_SEQNUM=26 target=27 CP_CTRL=0x00000001 CP_STATUS=0x00000001 Q_ERROR=0x00000000
+[VXDRV]   RING_BASE=0x0000566232e56880 HEAD_ADDR=0x0000566232dcbf00 CMPL_ADDR=0x0000566232e66940
+[VXDRV]   RING_SIZE_LOG2=16 Q_CONTROL=0x00000001 Q_TAIL=0x00000000000006c0
+[VXDRV]   The ring was accepted but nothing is executing. Set VORTEX_CP_POLL_TIMEOUT_S=<sec> to abort instead of spinning.
+Elapsed time: 458858 ms
+verify result
+cleanup
+PERF: core0: lmem: reqs=5767168, bank_stalls=3906337 (utility=60%)
+PERF: core0: coalescer: misses=270336
+PERF: core1: lmem: reqs=5767168, bank_stalls=3891883 (utility=60%)
+PERF: core1: coalescer: misses=270336
+PERF: core2: lmem: reqs=5767168, bank_stalls=3877389 (utility=60%)
+PERF: core2: coalescer: misses=270336
+PERF: core3: lmem: reqs=5767168, bank_stalls=3886218 (utility=60%)
+PERF: core3: coalescer: misses=270336
+PERF: core4: lmem: reqs=5767168, bank_stalls=3875311 (utility=60%)
+PERF: core4: coalescer: misses=270336
+PERF: core5: lmem: reqs=5767168, bank_stalls=3903850 (utility=60%)
+PERF: core5: coalescer: misses=270336
+PERF: core6: lmem: reqs=5767168, bank_stalls=3891873 (utility=60%)
+PERF: core6: coalescer: misses=270336
+PERF: core7: lmem: reqs=5767168, bank_stalls=3895289 (utility=60%)
+PERF: core7: coalescer: misses=270336
+PERF: memory: reqs=183503 (r=165500, w=18003), lat=11.8 cyc, bank_st=489 (utility=100%)
+PERF: instrs=50368768, cycles=10110109, IPC=4.982
+PASSED!
+make: Leaving directory '/home/su5ti/cs254a/cmu-a/build_voltaq8_m0.4/tests/regression/sgemm2_tcu'

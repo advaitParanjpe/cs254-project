@@ -1,0 +1,23 @@
+design,part,total_pJ,active_pJ,note
+CMU,logic: 256 cells,14049348.261500001,11798030.3735,
+CMU,logic: rest of unit,1970501.2000000002,518179.30000000016,
+CMU,cmu_spad_bank reads,144728.43264,144728.43264,
+CMU,cmu_spad_bank writes,133994.74176000003,133994.74176000003,
+CMU,cmu_acc writes,820480.5734400001,820480.5734400001,
+CMU,cmu_acc reads,363136.94208,363136.94208,
+CMU,l2_bank reads,397339.85280000005,397339.85280000005,
+CMU,l2_bank writes,137303.35402666667,137303.35402666667,
+Hopper-style (TFR),logic: 4 tensor units,16051944.075,5531789.675000001,"rtlsim: GEMM 154936 cycles, trace 173819"
+Hopper-style (TFR),smem32k_bank reads,497120.26965333347,497120.26965333347,
+Hopper-style (TFR),smem32k_bank writes,119993.13919999999,119993.13919999999,
+Hopper-style (TFR),gpr_bank reads,324430.7141973334,324430.7141973334,
+Hopper-style (TFR),gpr_bank writes,413876.96674133337,413876.96674133337,
+Hopper-style (TFR),l2_bank reads,794679.7056000001,794679.7056000001,
+Hopper-style (TFR),l2_bank writes,137303.35402666667,137303.35402666667,
+Hopper-style (HardFloat),logic: 4 tensor units,43653932.75,12272365.750000004,"rtlsim: GEMM 154589 cycles, trace 173461"
+Hopper-style (HardFloat),smem32k_bank reads,497120.26965333347,497120.26965333347,
+Hopper-style (HardFloat),smem32k_bank writes,119993.13919999999,119993.13919999999,
+Hopper-style (HardFloat),gpr_bank reads,324430.7141973334,324430.7141973334,
+Hopper-style (HardFloat),gpr_bank writes,413876.96674133337,413876.96674133337,
+Hopper-style (HardFloat),l2_bank reads,794679.7056000001,794679.7056000001,
+Hopper-style (HardFloat),l2_bank writes,137303.35402666667,137303.35402666667,

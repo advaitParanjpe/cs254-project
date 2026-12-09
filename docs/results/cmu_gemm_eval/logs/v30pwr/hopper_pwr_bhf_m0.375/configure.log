@@ -1,0 +1,88 @@
+Traceback (most recent call last):
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 1557, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 1546, in main
+    out = emit_unresolved_header(toml_defs, layout, enums, args.format, args.output, hex_meta, params_set)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 1208, in emit_unresolved_header
+    _emit_unresolved_key(sec_lines, d, k, toml_defs[k], enums, hex_meta, params, locals_ast)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 1111, in _emit_unresolved_key
+    _emit_unresolved_conditional(lines, d, key, tree.body, enums, expr2, params)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 978, in _emit_unresolved_conditional
+    _emit_test_tree(lines, d, node.test, emit_true, emit_false)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 866, in _emit_test_tree
+    emit_false()
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 974, in emit_false
+    _emit_unresolved_conditional(lines, d, key, node.orelse, enums, expr_src, params)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 978, in _emit_unresolved_conditional
+    _emit_test_tree(lines, d, node.test, emit_true, emit_false)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 864, in _emit_test_tree
+    emit_true()
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 970, in emit_true
+    _emit_unresolved_define_value(lines, d, key, node.body, enums, expr_src, params)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 960, in _emit_unresolved_define_value
+    rhs = tr._emit(value_node, current_key=None, enums=enums)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 801, in _emit
+    b = self._emit(node.right, current_key, enums)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 800, in _emit
+    a = self._emit(node.left, current_key, enums)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 827, in _emit
+    args = [self._emit(a, current_key, enums) for a in node.args]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 800, in _emit
+    a = self._emit(node.left, current_key, enums)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 801, in _emit
+    b = self._emit(node.right, current_key, enums)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 852, in _emit
+    raise ValueError("Conditional expressions must be emitted via `ifdef trees, not as RHS")
+ValueError: Conditional expressions must be emitted via `ifdef trees, not as RHS
+Traceback (most recent call last):
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 1557, in <module>
+    raise SystemExit(main(sys.argv[1:]))
+                     ^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 1546, in main
+    out = emit_unresolved_header(toml_defs, layout, enums, args.format, args.output, hex_meta, params_set)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 1208, in emit_unresolved_header
+    _emit_unresolved_key(sec_lines, d, k, toml_defs[k], enums, hex_meta, params, locals_ast)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 1111, in _emit_unresolved_key
+    _emit_unresolved_conditional(lines, d, key, tree.body, enums, expr2, params)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 978, in _emit_unresolved_conditional
+    _emit_test_tree(lines, d, node.test, emit_true, emit_false)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 866, in _emit_test_tree
+    emit_false()
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 974, in emit_false
+    _emit_unresolved_conditional(lines, d, key, node.orelse, enums, expr_src, params)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 978, in _emit_unresolved_conditional
+    _emit_test_tree(lines, d, node.test, emit_true, emit_false)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 864, in _emit_test_tree
+    emit_true()
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 970, in emit_true
+    _emit_unresolved_define_value(lines, d, key, node.body, enums, expr_src, params)
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 960, in _emit_unresolved_define_value
+    rhs = tr._emit(value_node, current_key=None, enums=enums)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 801, in _emit
+    b = self._emit(node.right, current_key, enums)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 800, in _emit
+    a = self._emit(node.left, current_key, enums)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 827, in _emit
+    args = [self._emit(a, current_key, enums) for a in node.args]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 800, in _emit
+    a = self._emit(node.left, current_key, enums)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 801, in _emit
+    b = self._emit(node.right, current_key, enums)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/su5ti/cs254a/cmu-a/ci/gen_config.py", line 852, in _emit
+    raise ValueError("Conditional expressions must be emitted via `ifdef trees, not as RHS")
+ValueError: Conditional expressions must be emitted via `ifdef trees, not as RHS

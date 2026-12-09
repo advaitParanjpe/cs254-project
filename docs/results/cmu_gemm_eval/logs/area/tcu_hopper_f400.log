@@ -1,0 +1,686 @@
+make: Entering directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/dut'
+make -C .. timing PREFIX=tcu_hopper_f400 \
+  TOP_LEVEL_ENTITY=VX_tcu_unit_top \
+  EXTRA_INCLUDE="-I/home/su5ti/cs254a/cmu-a/hw/unittest/tcu_unit" \
+  EXTRA_CONFIGS=" -DVX_CFG_EXT_F_DISABLE  -DVX_CFG_EXT_TCU_ENABLE  -DVX_CFG_ISSUE_WIDTH=1  -DVX_CFG_LMEM_LOG_SIZE=15  -DVX_CFG_NUM_CORES=4  -DVX_CFG_NUM_THREADS=8  -DVX_CFG_NUM_WARPS=8  -DVX_CFG_SOCKET_SIZE=4  -DVX_CFG_TCU_BPREFETCH_DEPTH=2  -DVX_CFG_TCU_BPREFETCH_ENABLE  -DVX_CFG_TCU_FEDP2K  -DVX_CFG_TCU_TYPE=TFR  -DVX_CFG_TCU_WGMMA_ENABLE"
+make[1]: Entering directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys'
+mkdir -p tcu_hopper_f400_VX_tcu_unit_top
+/home/su5ti/cs254a/cmu-a/hw/scripts/gen_sources.sh -P -DNDEBUG -DVX_CFG_XLEN=32 -DVX_CFG_XLEN_32 -DSYNTHESIS -DASIC -DYOSYS -DVX_CFG_EXT_F_DISABLE  -DVX_CFG_EXT_TCU_ENABLE  -DVX_CFG_ISSUE_WIDTH=1  -DVX_CFG_LMEM_LOG_SIZE=15  -DVX_CFG_NUM_CORES=4  -DVX_CFG_NUM_THREADS=8  -DVX_CFG_NUM_WARPS=8  -DVX_CFG_SOCKET_SIZE=4  -DVX_CFG_TCU_BPREFETCH_DEPTH=2  -DVX_CFG_TCU_BPREFETCH_ENABLE  -DVX_CFG_TCU_FEDP2K  -DVX_CFG_TCU_TYPE=TFR  -DVX_CFG_TCU_WGMMA_ENABLE -DVX_CFG_FPU_TYPE_STD -DVX_CFG_TCU_TYPE_TFR -I/home/su5ti/cs254a/cmu-a/build_unit/sw -I/home/su5ti/cs254a/cmu-a/build_unit/hw -I/home/su5ti/cs254a/cmu-a/hw/rtl -I/home/su5ti/cs254a/cmu-a/hw/rtl/libs -I/home/su5ti/cs254a/cmu-a/hw/rtl/interfaces -I/home/su5ti/cs254a/cmu-a/hw/rtl/core -I/home/su5ti/cs254a/cmu-a/hw/rtl/mem -I/home/su5ti/cs254a/cmu-a/hw/rtl/vm -I/home/su5ti/cs254a/cmu-a/hw/rtl/cache -I/home/su5ti/cs254a/cmu-a/hw/syn/libs/no_mem -I/home/su5ti/cs254a/cmu-a/hw/rtl/tcu -I/home/su5ti/cs254a/cmu-a/hw/rtl/tcu/tfr -I/home/su5ti/cs254a/cmu-a/hw/unittest/tcu_unit -Ctcu_hopper_f400_VX_tcu_unit_top/src
+/home/su5ti/cs254a/cmu-a/hw/scripts/sv2v.sh -tVX_tcu_unit_top -Itcu_hopper_f400_VX_tcu_unit_top/src -otcu_hopper_f400_VX_tcu_unit_top/project.v
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_pkg.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_axi_xbar.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_pe_switch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mux.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bus_switch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_ibuffer_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mmu.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_wallace_mul.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_classifier.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_coalescer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_adapter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lzc.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_gbar_bus_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_priority_arbiter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_mem_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_wmul.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_shift_register.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_i4.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_pending_size.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cta_dispatch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_amo.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_transpose.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_decode_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/Vortex_axi.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_pipe_register.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_popcount.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_repl.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_pipe_register.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lmem_switch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_to_avs.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_matrix_arbiter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_local_mem.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_sched_unlock_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cluster.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_ticket_lock.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_flush.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_f8.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_result_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_onehot_encoder.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_skid_buffer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_l1.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_ks_adder.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_flush_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_switch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_placeholder.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_decompressor.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bus_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cyclic_arbiter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_uuid_gen.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bus_slice.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_operands_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mm_axi_xbar.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mmu_snoop.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_acc.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_csr_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_priority_encoder.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_xbar.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_i8.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dp_ram_asic.v
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_slice.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_fetch_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_agu.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_abuf.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_trace_pkg.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_exc_reduce.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_sched_csr_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_gto_arbiter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_tags.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_sp_ram_asic.v
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_align.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_fanout_buffer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_data_adapter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_scheduler.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_nz_iterator.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_toggle_buffer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_scoreboard_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_issue_sched_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_scheduler.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_core.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_fork.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_cluster.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_mshr.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mmu_dcr.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_pack.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_issue.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_wctl_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_decode_sched_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_execute_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_serial_mul.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_txbar_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_l2.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_fetch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_data.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_sp_mux.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_uop_sequencer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_bus_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_unit_top.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_generic_arbiter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_bypass.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_kmu.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_scheduler.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_demux.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_ptw.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_reset_relay.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_max_exp.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_scan.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_pkg.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_allocator.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_fold_mul.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_alu_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_pe_serializer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_shared_mul.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_axi_slice.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dispatcher.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_lane_mask.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_fifo_queue.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_bar_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lane_gather.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_f16.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_membus_from_axi.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_csa_mod4.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_divider.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_decode.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_mx_scale.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_elastic_buffer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_graphics.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_clockgate.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/Vortex.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_ptw_cache.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_sched_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_to_axi.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_fedp_tfr.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_branch_ctl_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mm_axi_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_wrap.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_mem_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bus_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_flush.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_data.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bank_adapter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_axi_write_ack.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_alu_int.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_bits_insert.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_agu.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_socket.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_join.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_gpu_pkg.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_dispatch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_serial_div.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_alu_muldiv.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_amo_alu.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_multiplier.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_gbar_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_split_join.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_gfx_uops.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_ptw_walker.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_scoreboard.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_uops.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_xpoint.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_commit_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_sp_ram.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_operands.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_scope_switch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_ibuffer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_commit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_bits_concat.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_buffer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_amo_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_index_queue.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_lane_dispatch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_execute.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_rr_arbiter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_kmu_bus_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_warp_ctl_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_flush_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_commit_sched_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_writeback_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_join.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_lockstep.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_norm_round.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_unpack.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_csr_data.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_cam.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_opc_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_mshr.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_gbar_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_xbar.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_bus_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_find_first.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_sfu_csr_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_bus_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_uop_packld.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mmu_fault_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_onehot_mux.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_f4.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_sfu_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_bank.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_init.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_index_buffer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_from_axi.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_bypass_buffer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tbuf.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_ipdom_stack.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_bbuf.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dispatch_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_issue_slice.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_wgmma.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mm_axi_slice.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_csa_tree.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_axi_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_edge_trigger.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_csa_32.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_axi_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_dp_ram.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_core.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_onehot_shift.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_meta.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_reduce_tree.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_membus_to_axi.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_omega.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_async_ram_patch.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_dsm.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_elastic_adapter.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_csr_unit.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_schedule_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_txbar_bus_if.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_kmu_bus_arb.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_bits_remove.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_scope_tap.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_pipe_buffer.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_power_ram_monitor.sv
+file: tcu_hopper_f400_VX_tcu_unit_top/src/VX_csa_42.sv
+/home/su5ti/tools/sv2v/bin/sv2v --top=VX_tcu_unit_top   -Itcu_hopper_f400_VX_tcu_unit_top/src  tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_pkg.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_axi_xbar.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_pe_switch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mux.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bus_switch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_ibuffer_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mmu.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_wallace_mul.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_classifier.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_coalescer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_adapter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lzc.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_gbar_bus_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_priority_arbiter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_mem_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_wmul.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_shift_register.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_i4.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_pending_size.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cta_dispatch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_amo.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_transpose.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_decode_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/Vortex_axi.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_pipe_register.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_popcount.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_repl.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_pipe_register.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lmem_switch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_to_avs.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_matrix_arbiter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_local_mem.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_sched_unlock_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cluster.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_ticket_lock.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_flush.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_f8.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_result_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_onehot_encoder.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_skid_buffer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_l1.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_ks_adder.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_flush_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_switch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_placeholder.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_decompressor.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bus_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cyclic_arbiter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_uuid_gen.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bus_slice.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_operands_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mm_axi_xbar.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mmu_snoop.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_acc.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_csr_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_priority_encoder.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_xbar.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_i8.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dp_ram_asic.v tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_slice.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_fetch_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_agu.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_abuf.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_trace_pkg.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_exc_reduce.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_sched_csr_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_gto_arbiter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_tags.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_sp_ram_asic.v tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_align.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_fanout_buffer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_data_adapter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_scheduler.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_nz_iterator.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_toggle_buffer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_scoreboard_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_issue_sched_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_scheduler.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_core.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_fork.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_cluster.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_mshr.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mmu_dcr.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_pack.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_issue.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_wctl_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_decode_sched_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_execute_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_serial_mul.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_txbar_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_l2.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_fetch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_data.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_sp_mux.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_uop_sequencer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_bus_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_unit_top.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_generic_arbiter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_bypass.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_kmu.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_scheduler.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_demux.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_ptw.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_reset_relay.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_max_exp.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_scan.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_pkg.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_allocator.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_fold_mul.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_alu_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_pe_serializer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_shared_mul.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_axi_slice.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dispatcher.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_lane_mask.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_fifo_queue.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_bar_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lane_gather.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_f16.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_membus_from_axi.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_csa_mod4.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_divider.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_decode.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_mx_scale.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_elastic_buffer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_graphics.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_clockgate.sv tcu_hopper_f400_VX_tcu_unit_top/src/Vortex.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_ptw_cache.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_sched_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_to_axi.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_fedp_tfr.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_branch_ctl_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mm_axi_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_wrap.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_mem_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bus_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_flush.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_data.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_bank_adapter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_axi_write_ack.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_alu_int.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_bits_insert.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lsu_agu.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_socket.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_join.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_gpu_pkg.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_dispatch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_serial_div.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_alu_muldiv.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_amo_alu.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_multiplier.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_gbar_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_split_join.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_gfx_uops.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_ptw_walker.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_scoreboard.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_uops.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_xpoint.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_commit_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_sp_ram.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_operands.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_scope_switch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_ibuffer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_commit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_bits_concat.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_buffer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_amo_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_index_queue.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_lane_dispatch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_execute.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_rr_arbiter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_kmu_bus_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_warp_ctl_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_flush_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_commit_sched_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_writeback_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_join.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_lockstep.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_norm_round.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_unpack.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_csr_data.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_cam.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_opc_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_mshr.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_gbar_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_xbar.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dcr_bus_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_find_first.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_sfu_csr_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tlb_bus_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_uop_packld.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mmu_fault_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_onehot_mux.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tfr_mul_f4.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_sfu_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_bank.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_cache_init.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_index_buffer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_from_axi.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_bypass_buffer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_tbuf.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_ipdom_stack.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_bbuf.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dispatch_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_issue_slice.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_wgmma.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mm_axi_slice.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_csa_tree.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_axi_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_edge_trigger.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_csa_32.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_mem_axi_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_dp_ram.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_core.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_onehot_shift.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_meta.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_reduce_tree.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_membus_to_axi.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_stream_omega.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_async_ram_patch.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_tcu_dsm.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_elastic_adapter.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_csr_unit.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_schedule_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_txbar_bus_if.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_kmu_bus_arb.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_bits_remove.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_scope_tap.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_pipe_buffer.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_power_ram_monitor.sv tcu_hopper_f400_VX_tcu_unit_top/src/VX_csa_42.sv -v -w tcu_hopper_f400_VX_tcu_unit_top/project.v
+# Remove severity/control system-task lines yosys can't synthesize
+# (atal/rror/arning/nfo/top are used by the cvfpu sources).
+sed -ri '/^[[:space:]]*[$](finish|display|fatal|error|warning|info|stop)/d' tcu_hopper_f400_VX_tcu_unit_top/project.v
+echo /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v > tcu_hopper_f400_VX_tcu_unit_top/sources.txt
+/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/install.sh --install-dir=/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7 --vt=rvt
+ASAP7 rvt collateral is already installed in /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7
+cd tcu_hopper_f400_VX_tcu_unit_top; TOP=VX_tcu_unit_top \
+SRC_FILE=sources.txt \
+SDC_FILE=/home/su5ti/cs254a/cmu-a/hw/syn/yosys/project.sdc \
+BB_MODULES="VX_dp_ram_asic,VX_sp_ram_asic" \
+CLOCK_FREQ=400 \
+DELAY_UNC=0.02 \
+DELAY_IO=0.05 \
+DFF_DONT_USE="*DFFHQx4* *DFFLQx4*" \
+ABC_DRIVER_CELL=BUFx4_ASAP7_75t_R \
+ABC_LOAD=5.0 \
+ABC_COMB_DCH=1 \
+YOSYS_FLATTEN=1 \
+YOSYS_SHARE=1 \
+SAIF_FILE="" \
+SAIF_INST="" \
+PDK=asap7 \
+LIB_TGT=/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib \
+TOOL_DIR=/home/su5ti/cs254a/cmu-a/hw/scripts \
+RUN_STA=1 \
+/home/su5ti/cs254a/cmu-a/hw/syn/yosys/run_synth.sh
+[run_synth] TOP=VX_tcu_unit_top  RUN_SYNTH=1 RUN_MAP=1 RUN_STA=1
+[run_synth] PDK=asap7  Liberty=1
+[run_synth] Sources=1  Incdirs=0  Defines=0
+[run_synth] ABC_PERIOD=2500.0 ps
+[run_synth] Resolved SDC: out/VX_tcu_unit_top.resolved.sdc
+[run_synth] ABC constraints: out/VX_tcu_unit_top.abc.constr
+[run_synth] Writing out/synth.ys
+TIME gen-ys            stage=00:00:00  total=00:00:00
+[run_synth] /home/su5ti/tools/yosys/bin/yosys -q -s out/synth.ys -l reports/yosys.log
+Warning: Selection "VX_dp_ram_asic" did not match any module.
+Warning: Selection "VX_sp_ram_asic" did not match any module.
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[0].sv2v_autoblock_23.k_idx_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24888
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[0].sv2v_autoblock_23.rem_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24891
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[0].sv2v_autoblock_23.n_in_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24908
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[0].sv2v_autoblock_23.cand_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24911
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[0].sv2v_autoblock_23.w_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24914
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[1].sv2v_autoblock_23.k_idx_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24917
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[1].sv2v_autoblock_23.rem_l [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$24920
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[1].sv2v_autoblock_23.rem_l [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24923
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[1].sv2v_autoblock_23.n_in_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24926
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[1].sv2v_autoblock_23.cand_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24929
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[1].sv2v_autoblock_23.w_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24932
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[2].sv2v_autoblock_23.k_idx_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24935
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[2].sv2v_autoblock_23.rem_l [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24938
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[2].sv2v_autoblock_23.rem_l [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$24941
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[2].sv2v_autoblock_23.rem_l [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24944
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[2].sv2v_autoblock_23.n_in_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24947
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[2].sv2v_autoblock_23.cand_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24950
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[2].sv2v_autoblock_23.w_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24953
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[3].sv2v_autoblock_23.k_idx_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24956
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[3].sv2v_autoblock_23.rem_l [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$24959
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[3].sv2v_autoblock_23.rem_l [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24962
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[3].sv2v_autoblock_23.n_in_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24965
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[3].sv2v_autoblock_23.cand_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24968
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[3].sv2v_autoblock_23.w_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24971
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[4].sv2v_autoblock_23.k_idx_l [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$24974
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[4].sv2v_autoblock_23.k_idx_l [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24977
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[4].sv2v_autoblock_23.rem_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24980
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[4].sv2v_autoblock_23.n_in_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24983
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[4].sv2v_autoblock_23.cand_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24986
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[4].sv2v_autoblock_23.w_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$24989
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[5].sv2v_autoblock_23.k_idx_l [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$24992
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[5].sv2v_autoblock_23.k_idx_l [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$24995
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[5].sv2v_autoblock_23.rem_l [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$24998
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[5].sv2v_autoblock_23.rem_l [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$25001
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[5].sv2v_autoblock_23.n_in_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$25004
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[5].sv2v_autoblock_23.cand_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$25007
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[5].sv2v_autoblock_23.w_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$25010
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[6].sv2v_autoblock_23.k_idx_l [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$25013
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[6].sv2v_autoblock_23.k_idx_l [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$25016
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[6].sv2v_autoblock_23.rem_l [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$25019
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[6].sv2v_autoblock_23.rem_l [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$25022
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[6].sv2v_autoblock_23.rem_l [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$25025
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[6].sv2v_autoblock_23.n_in_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$25028
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[6].sv2v_autoblock_23.cand_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$25031
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[6].sv2v_autoblock_23.w_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$25034
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[7].sv2v_autoblock_23.k_idx_l [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$25037
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[7].sv2v_autoblock_23.k_idx_l [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$25040
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[7].sv2v_autoblock_23.rem_l [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:545:proc_dlatch$25043
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[7].sv2v_autoblock_23.rem_l [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:543:proc_dlatch$25046
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[7].sv2v_autoblock_23.n_in_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$25049
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[7].sv2v_autoblock_23.cand_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$25052
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_22.$for_loop$32[7].sv2v_autoblock_23.w_l' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6458$4185': $auto$proc_dlatch.cc:547:proc_dlatch$25055
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.z [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25088
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.z [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:545:proc_dlatch$25091
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.z [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25094
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[0].sv2v_autoblock_16.c [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25097
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[0].sv2v_autoblock_16.c [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:545:proc_dlatch$25100
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[0].sv2v_autoblock_16.c [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25103
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[0].sv2v_autoblock_16.$for_loop$29[0].sv2v_autoblock_17.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25122
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[0].sv2v_autoblock_16.$for_loop$29[0].sv2v_autoblock_17.tgt' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25125
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[0].sv2v_autoblock_16.$for_loop$29[0].sv2v_autoblock_17.sv2v_autoblock_18.tgt_b' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25170
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[0].sv2v_autoblock_16.$for_loop$29[1].sv2v_autoblock_17.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25173
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[0].sv2v_autoblock_16.$for_loop$29[1].sv2v_autoblock_17.tgt' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25176
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[0].sv2v_autoblock_16.$for_loop$29[1].sv2v_autoblock_17.sv2v_autoblock_18.tgt_b' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25221
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[1].sv2v_autoblock_16.c [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25224
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[1].sv2v_autoblock_16.c [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:545:proc_dlatch$25227
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[1].sv2v_autoblock_16.c [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25230
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[1].sv2v_autoblock_16.$for_loop$29[0].sv2v_autoblock_17.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25233
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[1].sv2v_autoblock_16.$for_loop$29[0].sv2v_autoblock_17.tgt' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25236
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[1].sv2v_autoblock_16.$for_loop$29[0].sv2v_autoblock_17.sv2v_autoblock_18.tgt_b' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25281
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[1].sv2v_autoblock_16.$for_loop$29[1].sv2v_autoblock_17.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25284
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[1].sv2v_autoblock_16.$for_loop$29[1].sv2v_autoblock_17.tgt' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25287
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_15.$for_loop$28[1].sv2v_autoblock_16.$for_loop$29[1].sv2v_autoblock_17.sv2v_autoblock_18.tgt_b' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25332
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.k [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25387
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.k [2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:545:proc_dlatch$25390
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.k [31:3]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25393
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.$for_loop$30[0].sv2v_autoblock_20.dst' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25416
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.$for_loop$30[0].sv2v_autoblock_20.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25419
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.$for_loop$30[1].sv2v_autoblock_20.dst' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25422
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.$for_loop$30[1].sv2v_autoblock_20.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25425
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.$for_loop$30[2].sv2v_autoblock_20.dst' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25428
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.$for_loop$30[2].sv2v_autoblock_20.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25431
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.$for_loop$30[3].sv2v_autoblock_20.dst' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25434
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_19.$for_loop$30[3].sv2v_autoblock_20.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:547:proc_dlatch$25437
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_21.b [2:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25474
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_21.b [3]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:545:proc_dlatch$25477
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.bbuf.sv2v_autoblock_21.b [31:4]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:6262$2866': $auto$proc_dlatch.cc:543:proc_dlatch$25480
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[0].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25499
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[0].sv2v_autoblock_7.sv2v_autoblock_8.row' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25508
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[0].sv2v_autoblock_7.sv2v_autoblock_8.k' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25511
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[1].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25530
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[1].sv2v_autoblock_7.sv2v_autoblock_8.row' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25533
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[1].sv2v_autoblock_7.sv2v_autoblock_8.k [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25536
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[1].sv2v_autoblock_7.sv2v_autoblock_8.k [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25539
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[2].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25558
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[2].sv2v_autoblock_7.sv2v_autoblock_8.row' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25561
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[2].sv2v_autoblock_7.sv2v_autoblock_8.k [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25564
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[2].sv2v_autoblock_7.sv2v_autoblock_8.k [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25567
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[2].sv2v_autoblock_7.sv2v_autoblock_8.k [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25570
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[3].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25589
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[3].sv2v_autoblock_7.sv2v_autoblock_8.row' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25592
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[3].sv2v_autoblock_7.sv2v_autoblock_8.k [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25595
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[3].sv2v_autoblock_7.sv2v_autoblock_8.k [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25598
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[4].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25617
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[4].sv2v_autoblock_7.sv2v_autoblock_8.row [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25620
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[4].sv2v_autoblock_7.sv2v_autoblock_8.row [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25623
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[4].sv2v_autoblock_7.sv2v_autoblock_8.k' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25626
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[5].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25645
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[5].sv2v_autoblock_7.sv2v_autoblock_8.row [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25648
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[5].sv2v_autoblock_7.sv2v_autoblock_8.row [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25651
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[5].sv2v_autoblock_7.sv2v_autoblock_8.k [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25654
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[5].sv2v_autoblock_7.sv2v_autoblock_8.k [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25657
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[6].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25676
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[6].sv2v_autoblock_7.sv2v_autoblock_8.row [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25679
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[6].sv2v_autoblock_7.sv2v_autoblock_8.row [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25682
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[6].sv2v_autoblock_7.sv2v_autoblock_8.k [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25685
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[6].sv2v_autoblock_7.sv2v_autoblock_8.k [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25688
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[6].sv2v_autoblock_7.sv2v_autoblock_8.k [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25691
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[7].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25710
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[7].sv2v_autoblock_7.sv2v_autoblock_8.row [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25713
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[7].sv2v_autoblock_7.sv2v_autoblock_8.row [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25716
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[7].sv2v_autoblock_7.sv2v_autoblock_8.k [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25719
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[7].sv2v_autoblock_7.sv2v_autoblock_8.k [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25722
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[8].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25741
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[8].sv2v_autoblock_7.sv2v_autoblock_8.row [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25744
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[8].sv2v_autoblock_7.sv2v_autoblock_8.row [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25747
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[8].sv2v_autoblock_7.sv2v_autoblock_8.row [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25750
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[8].sv2v_autoblock_7.sv2v_autoblock_8.k' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25753
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[9].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25772
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[9].sv2v_autoblock_7.sv2v_autoblock_8.row [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25775
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[9].sv2v_autoblock_7.sv2v_autoblock_8.row [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25778
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[9].sv2v_autoblock_7.sv2v_autoblock_8.row [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25781
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[9].sv2v_autoblock_7.sv2v_autoblock_8.k [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25784
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[9].sv2v_autoblock_7.sv2v_autoblock_8.k [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25787
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[10].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25806
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[10].sv2v_autoblock_7.sv2v_autoblock_8.row [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25809
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[10].sv2v_autoblock_7.sv2v_autoblock_8.row [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25812
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[10].sv2v_autoblock_7.sv2v_autoblock_8.row [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25815
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[10].sv2v_autoblock_7.sv2v_autoblock_8.k [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25818
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[10].sv2v_autoblock_7.sv2v_autoblock_8.k [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25821
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[10].sv2v_autoblock_7.sv2v_autoblock_8.k [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25824
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[11].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25843
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[11].sv2v_autoblock_7.sv2v_autoblock_8.row [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25846
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[11].sv2v_autoblock_7.sv2v_autoblock_8.row [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25849
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[11].sv2v_autoblock_7.sv2v_autoblock_8.row [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25852
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[11].sv2v_autoblock_7.sv2v_autoblock_8.k [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25855
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[11].sv2v_autoblock_7.sv2v_autoblock_8.k [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25858
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[12].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25877
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[12].sv2v_autoblock_7.sv2v_autoblock_8.row [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25880
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[12].sv2v_autoblock_7.sv2v_autoblock_8.row [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25883
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[12].sv2v_autoblock_7.sv2v_autoblock_8.k' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25886
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[13].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25905
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[13].sv2v_autoblock_7.sv2v_autoblock_8.row [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25908
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[13].sv2v_autoblock_7.sv2v_autoblock_8.row [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25911
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[13].sv2v_autoblock_7.sv2v_autoblock_8.k [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25914
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[13].sv2v_autoblock_7.sv2v_autoblock_8.k [31:1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25917
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[14].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25936
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[14].sv2v_autoblock_7.sv2v_autoblock_8.row [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25939
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[14].sv2v_autoblock_7.sv2v_autoblock_8.row [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25942
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[14].sv2v_autoblock_7.sv2v_autoblock_8.k [0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25945
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[14].sv2v_autoblock_7.sv2v_autoblock_8.k [1]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25948
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[14].sv2v_autoblock_7.sv2v_autoblock_8.k [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25951
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[15].sv2v_autoblock_7.src_idx' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:547:proc_dlatch$25970
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[15].sv2v_autoblock_7.sv2v_autoblock_8.row [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25973
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[15].sv2v_autoblock_7.sv2v_autoblock_8.row [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25976
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[15].sv2v_autoblock_7.sv2v_autoblock_8.k [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:545:proc_dlatch$25979
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_6.$for_loop$23[15].sv2v_autoblock_7.sv2v_autoblock_8.k [31:2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5376$1508': $auto$proc_dlatch.cc:543:proc_dlatch$25982
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.k [1:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:543:proc_dlatch$26015
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.k [2]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:545:proc_dlatch$26018
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.k [31:3]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:543:proc_dlatch$26021
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.$for_loop$21[0].sv2v_autoblock_4.dst' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:547:proc_dlatch$26040
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.$for_loop$21[0].sv2v_autoblock_4.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:547:proc_dlatch$26043
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.$for_loop$21[1].sv2v_autoblock_4.dst' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:547:proc_dlatch$26046
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.$for_loop$21[1].sv2v_autoblock_4.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:547:proc_dlatch$26049
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.$for_loop$21[2].sv2v_autoblock_4.dst' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:547:proc_dlatch$26052
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.$for_loop$21[2].sv2v_autoblock_4.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:547:proc_dlatch$26055
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.$for_loop$21[3].sv2v_autoblock_4.dst' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:547:proc_dlatch$26058
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_3.$for_loop$21[3].sv2v_autoblock_4.src' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:547:proc_dlatch$26061
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_5.b [2:0]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:543:proc_dlatch$26076
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_5.b [3]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:545:proc_dlatch$26079
+Warning: Latch inferred for signal `\VX_tcu_unit_top.\tcu_unit.wgmma.tbuf.g_abufs[0].abuf.sv2v_autoblock_5.b [31:4]' from process `\VX_tcu_unit_top.$proc$/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_f400_VX_tcu_unit_top/project.v:5298$753': $auto$proc_dlatch.cc:543:proc_dlatch$26082
+TIME yosys             stage=00:03:34  total=00:03:34
+TIME strip-signed      stage=00:00:00  total=00:03:34
+[run_synth] Running SRAM Area Estimator...
+/home/su5ti/cs254a/cmu-a/hw/syn/yosys/sram_cost.py:44: SyntaxWarning: invalid escape sequence '\V'
+  """
+
+================================================================================
+SRAM AREA ESTIMATION (Connectivity Inference)
+  Top Module  : VX_tcu_unit_top
+  Target RAMs : ['VX_sp_ram_asic', 'VX_dp_ram_asic']
+  Scanning    : Data Ports=['wdata', 'rdata'] | Addr Ports=['addr', 'waddr', 'raddr']
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+TOTAL SRAM ESTIMATED AREA: 0.0000 um^2
+================================================================================
+
+[run_synth] TOP=VX_tcu_unit_top NETLIST=out/VX_tcu_unit_top_mapped.v LIB_TGT=/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib LIB_ROOT= SDC_FILE=out/VX_tcu_unit_top.resolved.sdc RPT_DIR=reports SAIF_FILE= SAIF_INST= /home/su5ti/tools/sta/bin/sta /home/su5ti/cs254a/cmu-a/hw/syn/yosys/run_sta.tcl
+OpenSTA 3.1.0 2f6ccdaeee Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+read_liberty /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19966, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19999, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20032, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20065, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20098, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20131, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20164, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21560, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21593, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21626, timing group from output port.
+read_verilog out/VX_tcu_unit_top_mapped.v
+link_design VX_tcu_unit_top
+read_sdc out/VX_tcu_unit_top.resolved.sdc
+INFO: Using clock port: clk
+INFO: Found reset ports: _30a3e64428610000_p_Port
+ time 1ns
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1pW
+ distance 1um
+Clock                   Period          Waveform
+----------------------------------------------------
+clk                       2.50        0.00      1.25
+ext_clk                   2.50        0.00      1.25
+wns max 0.0000
+tns max 0.0000
+worst slack max 1.2036
+Startpoint: _294230_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _306275_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _294230_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.057    0.057 v _294230_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.022    0.079 ^ _151622_/Y (INVx2_ASAP7_75t_R)
+   0.064    0.143 v _151624_/Y (NAND5xp2_ASAP7_75t_R)
+   0.035    0.178 ^ _151677_/Y (NOR2xp67_ASAP7_75t_R)
+   0.042    0.220 v _151680_/Y (OAI311xp33_ASAP7_75t_R)
+   0.040    0.260 ^ _151681_/Y (MAJIxp5_ASAP7_75t_R)
+   0.023    0.283 v _151701_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.031    0.314 v _151702_/Y (BUFx3_ASAP7_75t_R)
+   0.029    0.343 v _151744_/Y (OA21x2_ASAP7_75t_R)
+   0.042    0.385 ^ _151745_/Y (XNOR2x2_ASAP7_75t_R)
+   0.023    0.408 ^ _151746_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.041    0.449 v _151782_/Y (NAND5xp2_ASAP7_75t_R)
+   0.069    0.518 v _151791_/Y (OR5x1_ASAP7_75t_R)
+   0.028    0.547 ^ _151920_/Y (NAND3x2_ASAP7_75t_R)
+   0.037    0.583 ^ _151944_/Y (OA21x2_ASAP7_75t_R)
+   0.027    0.610 ^ _151954_/Y (BUFx3_ASAP7_75t_R)
+   0.023    0.633 v _151995_/Y (NAND3xp33_ASAP7_75t_R)
+   0.028    0.661 ^ _151996_/Y (NAND4xp25_ASAP7_75t_R)
+   0.020    0.681 v _152003_/Y (NAND4xp25_ASAP7_75t_R)
+   0.052    0.733 v _152010_/Y (OR5x1_ASAP7_75t_R)
+   0.041    0.774 v _152011_/Y (OA33x2_ASAP7_75t_R)
+   0.048    0.822 ^ _249071_/Y (OAI211xp5_ASAP7_75t_R)
+   0.045    0.867 v _249126_/Y (OAI21xp5_ASAP7_75t_R)
+   0.049    0.915 ^ _249154_/Y (OAI21xp5_ASAP7_75t_R)
+   0.039    0.955 ^ _249155_/Y (BUFx2_ASAP7_75t_R)
+   0.023    0.978 v _249203_/Y (AOI221xp5_ASAP7_75t_R)
+   0.024    1.002 ^ _249207_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.047    1.049 v _249215_/Y (NAND5xp2_ASAP7_75t_R)
+   0.062    1.111 v _249236_/Y (OR4x1_ASAP7_75t_R)
+   0.037    1.148 ^ _249808_/Y (NAND3x1_ASAP7_75t_R)
+   0.032    1.180 ^ _249965_/Y (BUFx3_ASAP7_75t_R)
+   0.014    1.193 v _249969_/Y (AOI21xp33_ASAP7_75t_R)
+   0.016    1.210 ^ _249971_/Y (AOI21xp5_ASAP7_75t_R)
+   0.021    1.231 ^ _249972_/Y (BUFx2_ASAP7_75t_R)
+   0.000    1.231 ^ _306275_/D (DFFHQNx1_ASAP7_75t_R)
+            1.231   data arrival time
+
+   2.500    2.500   clock clk (rise edge)
+   0.000    2.500   clock network delay (ideal)
+  -0.050    2.450   clock uncertainty
+   0.000    2.450   clock reconvergence pessimism
+            2.450 ^ _306275_/CLK (DFFHQNx1_ASAP7_75t_R)
+  -0.015    2.435   library setup time
+            2.435   data required time
+-----------------------------------------------------------
+            2.435   data required time
+           -1.231   data arrival time
+-----------------------------------------------------------
+            1.204   slack (MET)
+
+
+Startpoint: _306300_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: tcu_lmem_req_addr[8] (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _306300_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.048    0.048 v _306300_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.044    0.092 v _151787_/Y (HB1xp67_ASAP7_75t_R)
+   0.033    0.125 ^ _151810_/Y (INVxp33_ASAP7_75t_R)
+   0.020    0.146 v _151811_/Y (NAND2xp33_ASAP7_75t_R)
+   0.043    0.188 v _151812_/Y (HB1xp67_ASAP7_75t_R)
+   0.044    0.232 ^ _249748_/Y (NAND2xp33_ASAP7_75t_R)
+   0.024    0.255 v _249756_/Y (NOR2xp33_ASAP7_75t_R)
+   0.047    0.303 ^ _249761_/Y (OAI211xp5_ASAP7_75t_R)
+   0.029    0.332 v _249774_/Y (NOR2xp33_ASAP7_75t_R)
+   0.062    0.394 ^ _249775_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.025    0.419 v _249780_/Y (NAND2xp33_ASAP7_75t_R)
+   0.045    0.464 v _249781_/Y (HB1xp67_ASAP7_75t_R)
+   0.023    0.487 ^ _290054_/Y (OAI22xp33_ASAP7_75t_R)
+   0.019    0.507 v _290063_/Y (OAI32xp33_ASAP7_75t_R)
+   0.016    0.523 ^ _290071_/Y (AOI21xp33_ASAP7_75t_R)
+   0.019    0.541 ^ _290072_/Y (HB1xp67_ASAP7_75t_R)
+   0.000    0.541 ^ tcu_lmem_req_addr[8] (out)
+            0.541   data arrival time
+
+   2.500    2.500   clock ext_clk (rise edge)
+   0.000    2.500   clock network delay (ideal)
+   0.000    2.500   clock reconvergence pessimism
+  -0.125    2.375   output external delay
+            2.375   data required time
+-----------------------------------------------------------
+            2.375   data required time
+           -0.541   data arrival time
+-----------------------------------------------------------
+            1.834   slack (MET)
+
+
+Startpoint: _305433_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _294571_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _305433_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.043    0.043 ^ _305433_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.008    0.051 v _238143_/Y (INVx1_ASAP7_75t_R)
+   0.000    0.051 v _294571_/D (DFFHQNx1_ASAP7_75t_R)
+            0.051   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.050    0.050   clock uncertainty
+   0.000    0.050   clock reconvergence pessimism
+            0.050 ^ _294571_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.009    0.059   library hold time
+            0.059   data required time
+-----------------------------------------------------------
+            0.059   data required time
+           -0.051   data arrival time
+-----------------------------------------------------------
+           -0.008   slack (VIOLATED)
+
+
+Startpoint: _300261_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: commit_PC[12] (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _300261_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.044    0.044 v _300261_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.008    0.052 ^ _151053_/Y (INVx1_ASAP7_75t_R)
+   0.000    0.052 ^ commit_PC[12] (out)
+            0.052   data arrival time
+
+   0.000    0.000   clock ext_clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000   clock reconvergence pessimism
+  -0.125   -0.125   output external delay
+           -0.125   data required time
+-----------------------------------------------------------
+           -0.125   data required time
+           -0.052   data arrival time
+-----------------------------------------------------------
+            0.177   slack (MET)
+
+
+INFO: SAIF_FILE not provided; power is vectorless/default.
+STA done.
+TIME sta               stage=00:00:40  total=00:04:15
+
+DONE. Top: VX_tcu_unit_top  |  RUN_SYNTH=1  RUN_MAP=1  RUN_STA=1
+TOTAL ELAPSED: 00:04:15
+synth_summary.csv  area=15171.977 um^2  Fmax=771.367 MHz  WNS=1.2036 ns  cells=155426
+make[1]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys'
+make: Leaving directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/dut'

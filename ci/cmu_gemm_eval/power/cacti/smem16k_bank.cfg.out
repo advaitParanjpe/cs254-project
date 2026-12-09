@@ -1,0 +1,2 @@
+Tech node (nm), Capacity (bytes), Number of banks, Associativity, Output width (bits), Access time (ns), Random cycle time (ns), Dynamic search energy (nJ), Dynamic read energy (nJ), Dynamic write energy (nJ), Standby leakage per bank(mW), Area (mm2), Ndwl, Ndbl, Nspd, Ndcm, Ndsam_level_1, Ndsam_level_2, Data arrary area efficiency %, Ntwl, Ntbl, Ntspd, Ntcm, Ntsam_level_1, Ntsam_level_2, Tag arrary area efficiency %, 
+22, 2048, 1, 1, 32, 0.0944664, 0.0773977, N/A, 0.000564295, 0.000607232, 0.804282, 0.00198002, 2, 2, 4, 8, 1, 1, 65.7812, N/A, N/A, N/A, N/A, N/A, N/A, N/A, 

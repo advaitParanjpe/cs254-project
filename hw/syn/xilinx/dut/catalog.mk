@@ -11,7 +11,8 @@
 # directory, no dispatcher edit.
 
 DUTS := cache core cp dxa fpu gfx issue lmem mem_unit om raster rtu \
-        scope tcu tensor tex top unittest vm vortex
+        scope tcu tensor tex top unittest vm vortex \
+        cmu cmu_pe cmu_cmd cmu_engine cmu_core tcu_hopper tcu_hopper_bhf tcu_physical
 
 # ---------------------------------------------------------------------------
 # shared include fragments
@@ -149,3 +150,59 @@ vortex_PRJ := Vortex
 vortex_IP  := 1
 vortex_EXT := 1
 vortex_INC  = $(BASE_INC) -I$(RTL_DIR)/core -I$(RTL_DIR)/mem -I$(RTL_DIR)/vm -I$(RTL_DIR)/cache $(FPU_INC)
+
+# CMU physical-cost evaluation: the cluster matrix unit and the per-core tensor
+# unit it is compared against at equal MACs (docs/proposals/cmu_design.md 5).
+#
+# cmu: ingress, sequencer, datapath (operand and accumulator SRAMs, array,
+# executor, fp32 adders) and C writer, through the cmu_boundary test top. Its
+# 256 cells are one fp32 FMA each; VX_cmu_pe is keep_hierarchy, so the flat
+# run synthesizes the cell once (flattening all 256 needs ~10 GB in Yosys).
+# TCU_TYPE=BHF only brings in the HardFloat sources the rtl/cmu files include
+# (the flow preprocesses the whole directory); no TCU
+# logic is in these tops.
+CMU_HF_CFG := -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_TCU_TYPE=BHF -DVX_CFG_EXT_F_DISABLE
+
+cmu_PRJ := VX_cmu_boundary_top
+cmu_INC = $(BASE_INC) $(TCU_INC) -I$(UNITTEST_DIR)/cmu_boundary -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4
+
+cmu_pe_PRJ := VX_cmu_pe
+cmu_pe_INC = $(BASE_INC) $(TCU_INC) -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_pe_CFG := $(CMU_HF_CFG)
+
+# Command block, 4 clients (one per core of the socket).
+cmu_cmd_PRJ := VX_cmu_cmd
+cmu_cmd_INC = $(BASE_INC) $(TCU_INC) -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_cmd_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4
+
+# Hopper-style baseline, one core's tensor unit (x4 for the socket): NT = NW = 8,
+# single issue, WGMMA with the 2*TC_K dot product and the 2-row B prefetch,
+# fp16 in / fp32 out only, 32 KB shared memory (cmu_design.md 4).
+TCU_HOPPER_CFG := -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 \
+                  -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_LMEM_LOG_SIZE=15 \
+                  -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_F_DISABLE -DVX_CFG_TCU_WGMMA_ENABLE \
+                  -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2
+
+tcu_hopper_PRJ := VX_tcu_unit_top
+tcu_hopper_INC = $(BASE_INC) $(TCU_INC) -I$(UNITTEST_DIR)/tcu_unit
+tcu_hopper_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=TFR
+
+# Same with HardFloat dot products, the arithmetic library of the CMU's cells.
+tcu_hopper_bhf_PRJ := VX_tcu_unit_top
+tcu_hopper_bhf_INC = $(BASE_INC) $(TCU_INC) -I$(UNITTEST_DIR)/tcu_unit
+tcu_hopper_bhf_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=BHF
+
+cmu_engine_PRJ := VX_cmu_engine
+cmu_engine_INC = $(BASE_INC) $(TCU_INC) -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_engine_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8
+
+cmu_core_PRJ := VX_cmu_core_top
+cmu_core_INC = $(BASE_INC) $(TCU_INC) -I$(VORTEX_HOME)/hw/syn/wrappers -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_core_CFG := $(cmu_engine_CFG)
+
+tcu_physical_PRJ := VX_tcu_physical_top
+tcu_physical_IP := 1
+tcu_physical_INC = $(BASE_INC) -I$(RTL_DIR)/core -I$(RTL_DIR)/mem -I$(RTL_DIR)/vm -I$(VORTEX_HOME)/hw/syn/wrappers $(TCU_INC)
+tcu_physical_PKG = $(TCU_PKG)
+tcu_physical_CFG := $(filter-out -DVX_CFG_EXT_F_DISABLE,$(TCU_HOPPER_CFG)) -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_TYPE=TFR -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_DCACHE_WRITEBACK=1

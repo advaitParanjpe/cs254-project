@@ -1,0 +1,5 @@
+23:54:11 cmu_pe @ 400 MHz: exit 0 after 123 s
+00:10:11 cmu @ 400 MHz: exit 0 after 960 s
+00:11:56 cmu_cmd @ 400 MHz: exit 0 after 105 s
+00:17:17 tcu_hopper @ 400 MHz: exit 0 after 321 s
+00:26:28 tcu_hopper_bhf @ 400 MHz: exit 0 after 551 s

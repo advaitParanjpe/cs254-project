@@ -1,0 +1,6 @@
+TB lines=173461 mismatches=0
+TB PASS: 173461 cycles replayed
+- /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_bhf_f400_VX_tcu_unit_top/tcu_replay/tb/tb.sv:106: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 434us; walltime 3518.660 s; speed 123.244 ns/s
+- Verilator: cpu 3517.937 s on 1 threads; allocated 638 MB

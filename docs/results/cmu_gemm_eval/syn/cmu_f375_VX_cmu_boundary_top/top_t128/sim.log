@@ -1,0 +1,6 @@
+TB lines=3807 mismatches=0
+TB PASS: 3807 cycles replayed
+- /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/cmu_f375_VX_cmu_boundary_top/top_t128/tb/tb.sv:143: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.050 2026-07-01
+- Verilator: $finish at 10us; walltime 44.725 s; speed 226.930 ns/s
+- Verilator: cpu 47.222 s on 1 threads; allocated 306 MB

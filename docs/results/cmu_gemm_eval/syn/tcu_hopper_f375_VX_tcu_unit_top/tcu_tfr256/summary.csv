@@ -1,0 +1,5 @@
+core,internal_W,switching_W,leakage_W,total_W,cycles
+g_cores0,7.74e-03,2.16e-03,1.07e-05,9.91e-03,172250
+g_cores1,7.74e-03,2.16e-03,1.07e-05,9.91e-03,172250
+g_cores2,7.75e-03,2.18e-03,1.07e-05,9.94e-03,172250
+g_cores3,7.73e-03,2.16e-03,1.07e-05,9.91e-03,172250

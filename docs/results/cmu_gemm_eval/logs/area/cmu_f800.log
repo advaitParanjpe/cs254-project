@@ -1,0 +1,579 @@
+make: Entering directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/dut'
+make -C .. timing PREFIX=cmu_f800 \
+  TOP_LEVEL_ENTITY=VX_cmu_boundary_top \
+  EXTRA_INCLUDE="-I/home/su5ti/cs254a/cmu-a/hw/unittest/cmu_boundary -I/home/su5ti/cs254a/cmu-a/hw/rtl/cmu" \
+  EXTRA_CONFIGS=" -DVX_CFG_EXT_F_DISABLE  -DVX_CFG_EXT_TCU_ENABLE  -DVX_CFG_NUM_CORES=4  -DVX_CFG_SOCKET_SIZE=4  -DVX_CFG_TCU_TYPE=BHF"
+make[1]: Entering directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys'
+mkdir -p cmu_f800_VX_cmu_boundary_top
+/home/su5ti/cs254a/cmu-a/hw/scripts/gen_sources.sh -P -DNDEBUG -DVX_CFG_XLEN=32 -DVX_CFG_XLEN_32 -DSYNTHESIS -DASIC -DYOSYS -DVX_CFG_EXT_F_DISABLE  -DVX_CFG_EXT_TCU_ENABLE  -DVX_CFG_NUM_CORES=4  -DVX_CFG_SOCKET_SIZE=4  -DVX_CFG_TCU_TYPE=BHF -DVX_CFG_FPU_TYPE_STD -DVX_CFG_TCU_TYPE_BHF -I/home/su5ti/cs254a/cmu-a/build_unit/sw -I/home/su5ti/cs254a/cmu-a/build_unit/hw -I/home/su5ti/cs254a/cmu-a/hw/rtl -I/home/su5ti/cs254a/cmu-a/hw/rtl/libs -I/home/su5ti/cs254a/cmu-a/hw/rtl/interfaces -I/home/su5ti/cs254a/cmu-a/hw/rtl/core -I/home/su5ti/cs254a/cmu-a/hw/rtl/mem -I/home/su5ti/cs254a/cmu-a/hw/rtl/vm -I/home/su5ti/cs254a/cmu-a/hw/rtl/cache -I/home/su5ti/cs254a/cmu-a/hw/syn/libs/no_mem -I/home/su5ti/cs254a/cmu-a/hw/rtl/tcu -I/home/su5ti/cs254a/cmu-a/hw/rtl/tcu/bhf -J/home/su5ti/cs254a/cmu-a/third_party/hardfloat/source/RISCV -I/home/su5ti/cs254a/cmu-a/third_party/hardfloat/source -I/home/su5ti/cs254a/cmu-a/hw/unittest/cmu_boundary -I/home/su5ti/cs254a/cmu-a/hw/rtl/cmu -Ccmu_f800_VX_cmu_boundary_top/src
+/home/su5ti/cs254a/cmu-a/hw/scripts/sv2v.sh -tVX_cmu_boundary_top -Icmu_f800_VX_cmu_boundary_top/src -ocmu_f800_VX_cmu_boundary_top/project.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tlb_pkg.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_axi_xbar.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_pe_switch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mux.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_bus_switch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_ibuffer_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mmu.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_wallace_mul.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_coalescer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lsu_adapter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/recFNToIN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lzc.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_pe.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_gbar_bus_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_priority_arbiter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lsu_mem_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_shift_register.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_cmd.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_pending_size.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cta_dispatch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_amo.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_transpose.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_cwriter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_decode_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/Vortex_axi.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_pipe_register.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_popcount.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_repl.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lmem_switch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_to_avs.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_matrix_arbiter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_local_mem.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_sched_unlock_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_spad.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cluster.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_ticket_lock.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dcr_flush.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_result_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_onehot_encoder.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_skid_buffer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tlb_l1.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_ks_adder.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dcr_flush_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_switch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_placeholder.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dcr_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_decompressor.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_bus_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cyclic_arbiter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_uuid_gen.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_bus_slice.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_operands_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mm_axi_xbar.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mmu_snoop.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dcr_csr_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_priority_encoder.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_xbar.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dp_ram_asic.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lsu_slice.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_fetch_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_agu.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_abuf.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_trace_pkg.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_sched_csr_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_gto_arbiter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_bhf_fp8mul.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_tags.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_sp_ram_asic.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_fanout_buffer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_data_adapter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_scheduler.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_nz_iterator.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_toggle_buffer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_scoreboard_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/addRecFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_issue_sched_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lsu_scheduler.sv
+file: cmu_f800_VX_cmu_boundary_top/src/HardFloat_rawFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_core.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_fork.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_cluster.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_mshr.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mmu_dcr.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_pack.sv
+file: cmu_f800_VX_cmu_boundary_top/src/divSqrtRecFN_small.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_issue.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_bhf_fadd.sv
+file: cmu_f800_VX_cmu_boundary_top/src/recFNToRecFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_wctl_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_decode_sched_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_execute_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_serial_mul.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_txbar_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tlb_l2.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_acc.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_fetch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_data.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_sp_mux.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_uop_sequencer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tlb_bus_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_generic_arbiter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_bypass.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_kmu.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_scheduler.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_demux.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_ptw.sv
+file: cmu_f800_VX_cmu_boundary_top/src/divSqrtRecFN_medium.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_reset_relay.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_scan.sv
+file: cmu_f800_VX_cmu_boundary_top/src/mulRecFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_pkg.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_allocator.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_fold_mul.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_alu_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_pe_serializer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_axi_slice.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dispatcher.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_fifo_queue.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_bar_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lane_gather.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_membus_from_axi.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_csa_mod4.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_divider.sv
+file: cmu_f800_VX_cmu_boundary_top/src/recFNToFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_decode.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_mx_scale.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_elastic_buffer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_graphics.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_clockgate.sv
+file: cmu_f800_VX_cmu_boundary_top/src/Vortex.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_fadd.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_ptw_cache.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lsu_sched_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/iNToRecFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_to_axi.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_fedp_bhf.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_branch_ctl_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mm_axi_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_wrap.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lsu_mem_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lsu_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_bus_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/HardFloat_specialize.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_flush.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dcr_data.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_bank_adapter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_axi_write_ack.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_alu_int.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_bits_insert.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lsu_agu.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_socket.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_join.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_gpu_pkg.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_dispatch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_serial_div.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_alu_muldiv.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_amo_alu.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_multiplier.sv
+file: cmu_f800_VX_cmu_boundary_top/src/compareRecFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_gbar_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_split_join.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_gfx_uops.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_ptw_walker.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_scoreboard.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_uops.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_xpoint.sv
+file: cmu_f800_VX_cmu_boundary_top/src/divSqrtFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_commit_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_sp_ram.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_array.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_operands.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_scope_switch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/HardFloat_primitives.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_ibuffer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/bsg_hardfloat_pkg.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_commit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_bits_concat.sv
+file: cmu_f800_VX_cmu_boundary_top/src/isSigNaNRecFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_buffer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_boundary_top.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_amo_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_index_queue.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_lane_dispatch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_execute.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_rr_arbiter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_kmu_bus_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_warp_ctl_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tlb_flush_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_commit_sched_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/fNToRecFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_writeback_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_lockstep.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_unpack.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_csr_data.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tlb_cam.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_opc_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tlb_mshr.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_gbar_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_xbar.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dcr_bus_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_find_first.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_sfu_csr_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tlb_bus_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_uop_packld.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mmu_fault_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_bhf_fmul.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_onehot_mux.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_operand_ingress.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_sfu_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_bank.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cache_init.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_index_buffer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_from_axi.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_bypass_buffer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_tbuf.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_ipdom_stack.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_bbuf.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dispatch_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_issue_slice.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_wgmma.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mm_axi_slice.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_csa_tree.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_axi_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_edge_trigger.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_csa_32.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_mem_axi_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_dp_ram.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_core.sv
+file: cmu_f800_VX_cmu_boundary_top/src/bsg_counting_leading_zeros.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_sequencer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/divSqrtRecFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_onehot_shift.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_datapath.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_meta.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_reduce_tree.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_membus_to_axi.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_stream_omega.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_async_ram_patch.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_cmu_fma.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_tcu_dsm.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_elastic_adapter.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_csr_unit.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_schedule_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_txbar_bus_if.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_kmu_bus_arb.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_bits_remove.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_scope_tap.sv
+file: cmu_f800_VX_cmu_boundary_top/src/mulAddRecFN.v
+file: cmu_f800_VX_cmu_boundary_top/src/VX_pipe_buffer.sv
+file: cmu_f800_VX_cmu_boundary_top/src/VX_csa_42.sv
+/home/su5ti/tools/sv2v/bin/sv2v --top=VX_cmu_boundary_top   -Icmu_f800_VX_cmu_boundary_top/src  cmu_f800_VX_cmu_boundary_top/src/VX_stream_arb.sv cmu_f800_VX_cmu_boundary_top/src/VX_tlb_pkg.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_axi_xbar.sv cmu_f800_VX_cmu_boundary_top/src/VX_pe_switch.sv cmu_f800_VX_cmu_boundary_top/src/VX_mux.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_bus_switch.sv cmu_f800_VX_cmu_boundary_top/src/VX_ibuffer_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_mmu.sv cmu_f800_VX_cmu_boundary_top/src/VX_wallace_mul.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_coalescer.sv cmu_f800_VX_cmu_boundary_top/src/VX_lsu_adapter.sv cmu_f800_VX_cmu_boundary_top/src/recFNToIN.v cmu_f800_VX_cmu_boundary_top/src/VX_lzc.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_pe.sv cmu_f800_VX_cmu_boundary_top/src/VX_gbar_bus_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_priority_arbiter.sv cmu_f800_VX_cmu_boundary_top/src/VX_lsu_mem_arb.sv cmu_f800_VX_cmu_boundary_top/src/VX_shift_register.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_cmd.sv cmu_f800_VX_cmu_boundary_top/src/VX_pending_size.sv cmu_f800_VX_cmu_boundary_top/src/VX_cta_dispatch.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_amo.sv cmu_f800_VX_cmu_boundary_top/src/VX_transpose.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_cwriter.sv cmu_f800_VX_cmu_boundary_top/src/VX_decode_if.sv cmu_f800_VX_cmu_boundary_top/src/Vortex_axi.sv cmu_f800_VX_cmu_boundary_top/src/VX_pipe_register.sv cmu_f800_VX_cmu_boundary_top/src/VX_popcount.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_repl.sv cmu_f800_VX_cmu_boundary_top/src/VX_lmem_switch.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_to_avs.sv cmu_f800_VX_cmu_boundary_top/src/VX_matrix_arbiter.sv cmu_f800_VX_cmu_boundary_top/src/VX_local_mem.sv cmu_f800_VX_cmu_boundary_top/src/VX_sched_unlock_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_spad.sv cmu_f800_VX_cmu_boundary_top/src/VX_cluster.sv cmu_f800_VX_cmu_boundary_top/src/VX_ticket_lock.sv cmu_f800_VX_cmu_boundary_top/src/VX_dcr_flush.sv cmu_f800_VX_cmu_boundary_top/src/VX_result_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_onehot_encoder.sv cmu_f800_VX_cmu_boundary_top/src/VX_skid_buffer.sv cmu_f800_VX_cmu_boundary_top/src/VX_tlb_l1.sv cmu_f800_VX_cmu_boundary_top/src/VX_ks_adder.sv cmu_f800_VX_cmu_boundary_top/src/VX_dcr_flush_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_stream_switch.sv cmu_f800_VX_cmu_boundary_top/src/VX_placeholder.sv cmu_f800_VX_cmu_boundary_top/src/VX_dcr_arb.sv cmu_f800_VX_cmu_boundary_top/src/VX_decompressor.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_bus_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_cyclic_arbiter.sv cmu_f800_VX_cmu_boundary_top/src/VX_uuid_gen.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_bus_slice.sv cmu_f800_VX_cmu_boundary_top/src/VX_operands_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_mm_axi_xbar.sv cmu_f800_VX_cmu_boundary_top/src/VX_mmu_snoop.sv cmu_f800_VX_cmu_boundary_top/src/VX_dcr_csr_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_priority_encoder.sv cmu_f800_VX_cmu_boundary_top/src/VX_stream_xbar.sv cmu_f800_VX_cmu_boundary_top/src/VX_dp_ram_asic.v cmu_f800_VX_cmu_boundary_top/src/VX_lsu_slice.sv cmu_f800_VX_cmu_boundary_top/src/VX_fetch_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_agu.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_abuf.sv cmu_f800_VX_cmu_boundary_top/src/VX_trace_pkg.sv cmu_f800_VX_cmu_boundary_top/src/VX_sched_csr_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_gto_arbiter.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_bhf_fp8mul.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_tags.sv cmu_f800_VX_cmu_boundary_top/src/VX_sp_ram_asic.v cmu_f800_VX_cmu_boundary_top/src/VX_fanout_buffer.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_data_adapter.sv cmu_f800_VX_cmu_boundary_top/src/VX_scheduler.sv cmu_f800_VX_cmu_boundary_top/src/VX_nz_iterator.sv cmu_f800_VX_cmu_boundary_top/src/VX_toggle_buffer.sv cmu_f800_VX_cmu_boundary_top/src/VX_scoreboard_if.sv cmu_f800_VX_cmu_boundary_top/src/addRecFN.v cmu_f800_VX_cmu_boundary_top/src/VX_issue_sched_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_lsu_scheduler.sv cmu_f800_VX_cmu_boundary_top/src/HardFloat_rawFN.v cmu_f800_VX_cmu_boundary_top/src/VX_core.sv cmu_f800_VX_cmu_boundary_top/src/VX_stream_fork.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_cluster.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_mshr.sv cmu_f800_VX_cmu_boundary_top/src/VX_mmu_dcr.sv cmu_f800_VX_cmu_boundary_top/src/VX_stream_pack.sv cmu_f800_VX_cmu_boundary_top/src/divSqrtRecFN_small.v cmu_f800_VX_cmu_boundary_top/src/VX_issue.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_bhf_fadd.sv cmu_f800_VX_cmu_boundary_top/src/recFNToRecFN.v cmu_f800_VX_cmu_boundary_top/src/VX_wctl_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_decode_sched_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_execute_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_serial_mul.sv cmu_f800_VX_cmu_boundary_top/src/VX_txbar_arb.sv cmu_f800_VX_cmu_boundary_top/src/VX_tlb_l2.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_acc.sv cmu_f800_VX_cmu_boundary_top/src/VX_fetch.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_data.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_sp_mux.sv cmu_f800_VX_cmu_boundary_top/src/VX_uop_sequencer.sv cmu_f800_VX_cmu_boundary_top/src/VX_tlb_bus_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_generic_arbiter.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_bypass.sv cmu_f800_VX_cmu_boundary_top/src/VX_kmu.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_scheduler.sv cmu_f800_VX_cmu_boundary_top/src/VX_demux.sv cmu_f800_VX_cmu_boundary_top/src/VX_ptw.sv cmu_f800_VX_cmu_boundary_top/src/divSqrtRecFN_medium.v cmu_f800_VX_cmu_boundary_top/src/VX_reset_relay.sv cmu_f800_VX_cmu_boundary_top/src/VX_scan.sv cmu_f800_VX_cmu_boundary_top/src/mulRecFN.v cmu_f800_VX_cmu_boundary_top/src/VX_tcu_pkg.sv cmu_f800_VX_cmu_boundary_top/src/VX_allocator.sv cmu_f800_VX_cmu_boundary_top/src/VX_fold_mul.sv cmu_f800_VX_cmu_boundary_top/src/VX_alu_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_pe_serializer.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_axi_slice.sv cmu_f800_VX_cmu_boundary_top/src/VX_dispatcher.sv cmu_f800_VX_cmu_boundary_top/src/VX_fifo_queue.sv cmu_f800_VX_cmu_boundary_top/src/VX_bar_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_lane_gather.sv cmu_f800_VX_cmu_boundary_top/src/VX_membus_from_axi.sv cmu_f800_VX_cmu_boundary_top/src/VX_csa_mod4.sv cmu_f800_VX_cmu_boundary_top/src/VX_divider.sv cmu_f800_VX_cmu_boundary_top/src/recFNToFN.v cmu_f800_VX_cmu_boundary_top/src/VX_decode.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_mx_scale.sv cmu_f800_VX_cmu_boundary_top/src/VX_elastic_buffer.sv cmu_f800_VX_cmu_boundary_top/src/VX_graphics.sv cmu_f800_VX_cmu_boundary_top/src/VX_clockgate.sv cmu_f800_VX_cmu_boundary_top/src/Vortex.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_fadd.sv cmu_f800_VX_cmu_boundary_top/src/VX_ptw_cache.sv cmu_f800_VX_cmu_boundary_top/src/VX_lsu_sched_if.sv cmu_f800_VX_cmu_boundary_top/src/iNToRecFN.v cmu_f800_VX_cmu_boundary_top/src/VX_mem_to_axi.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_fedp_bhf.sv cmu_f800_VX_cmu_boundary_top/src/VX_branch_ctl_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_mm_axi_arb.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_wrap.sv cmu_f800_VX_cmu_boundary_top/src/VX_lsu_mem_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_lsu_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_bus_arb.sv cmu_f800_VX_cmu_boundary_top/src/HardFloat_specialize.v cmu_f800_VX_cmu_boundary_top/src/VX_cache_flush.sv cmu_f800_VX_cmu_boundary_top/src/VX_dcr_data.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_bank_adapter.sv cmu_f800_VX_cmu_boundary_top/src/VX_axi_write_ack.sv cmu_f800_VX_cmu_boundary_top/src/VX_alu_int.sv cmu_f800_VX_cmu_boundary_top/src/VX_bits_insert.sv cmu_f800_VX_cmu_boundary_top/src/VX_lsu_agu.sv cmu_f800_VX_cmu_boundary_top/src/VX_socket.sv cmu_f800_VX_cmu_boundary_top/src/VX_stream_join.sv cmu_f800_VX_cmu_boundary_top/src/VX_gpu_pkg.sv cmu_f800_VX_cmu_boundary_top/src/VX_stream_dispatch.sv cmu_f800_VX_cmu_boundary_top/src/VX_serial_div.sv cmu_f800_VX_cmu_boundary_top/src/VX_alu_muldiv.sv cmu_f800_VX_cmu_boundary_top/src/VX_amo_alu.sv cmu_f800_VX_cmu_boundary_top/src/VX_multiplier.sv cmu_f800_VX_cmu_boundary_top/src/compareRecFN.v cmu_f800_VX_cmu_boundary_top/src/VX_gbar_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_split_join.sv cmu_f800_VX_cmu_boundary_top/src/VX_gfx_uops.sv cmu_f800_VX_cmu_boundary_top/src/VX_ptw_walker.sv cmu_f800_VX_cmu_boundary_top/src/VX_scoreboard.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_uops.sv cmu_f800_VX_cmu_boundary_top/src/VX_stream_xpoint.sv cmu_f800_VX_cmu_boundary_top/src/divSqrtFN.v cmu_f800_VX_cmu_boundary_top/src/VX_commit_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_sp_ram.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_array.sv cmu_f800_VX_cmu_boundary_top/src/VX_operands.sv cmu_f800_VX_cmu_boundary_top/src/VX_scope_switch.sv cmu_f800_VX_cmu_boundary_top/src/HardFloat_primitives.v cmu_f800_VX_cmu_boundary_top/src/VX_ibuffer.sv cmu_f800_VX_cmu_boundary_top/src/bsg_hardfloat_pkg.sv cmu_f800_VX_cmu_boundary_top/src/VX_commit.sv cmu_f800_VX_cmu_boundary_top/src/VX_bits_concat.sv cmu_f800_VX_cmu_boundary_top/src/isSigNaNRecFN.v cmu_f800_VX_cmu_boundary_top/src/VX_stream_buffer.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_boundary_top.sv cmu_f800_VX_cmu_boundary_top/src/VX_amo_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_index_queue.sv cmu_f800_VX_cmu_boundary_top/src/VX_lane_dispatch.sv cmu_f800_VX_cmu_boundary_top/src/VX_execute.sv cmu_f800_VX_cmu_boundary_top/src/VX_rr_arbiter.sv cmu_f800_VX_cmu_boundary_top/src/VX_kmu_bus_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_warp_ctl_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_tlb_flush_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_commit_sched_if.sv cmu_f800_VX_cmu_boundary_top/src/fNToRecFN.v cmu_f800_VX_cmu_boundary_top/src/VX_writeback_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_lockstep.sv cmu_f800_VX_cmu_boundary_top/src/VX_stream_unpack.sv cmu_f800_VX_cmu_boundary_top/src/VX_csr_data.sv cmu_f800_VX_cmu_boundary_top/src/VX_tlb_cam.sv cmu_f800_VX_cmu_boundary_top/src/VX_opc_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_tlb_mshr.sv cmu_f800_VX_cmu_boundary_top/src/VX_gbar_arb.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_xbar.sv cmu_f800_VX_cmu_boundary_top/src/VX_dcr_bus_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_find_first.sv cmu_f800_VX_cmu_boundary_top/src/VX_sfu_csr_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_tlb_bus_arb.sv cmu_f800_VX_cmu_boundary_top/src/VX_uop_packld.sv cmu_f800_VX_cmu_boundary_top/src/VX_mmu_fault_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_bhf_fmul.sv cmu_f800_VX_cmu_boundary_top/src/VX_onehot_mux.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_operand_ingress.sv cmu_f800_VX_cmu_boundary_top/src/VX_sfu_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_bank.sv cmu_f800_VX_cmu_boundary_top/src/VX_cache_init.sv cmu_f800_VX_cmu_boundary_top/src/VX_index_buffer.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_from_axi.sv cmu_f800_VX_cmu_boundary_top/src/VX_bypass_buffer.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_tbuf.sv cmu_f800_VX_cmu_boundary_top/src/VX_ipdom_stack.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_bbuf.sv cmu_f800_VX_cmu_boundary_top/src/VX_dispatch_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_issue_slice.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_wgmma.sv cmu_f800_VX_cmu_boundary_top/src/VX_mm_axi_slice.sv cmu_f800_VX_cmu_boundary_top/src/VX_csa_tree.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_axi_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_edge_trigger.sv cmu_f800_VX_cmu_boundary_top/src/VX_csa_32.sv cmu_f800_VX_cmu_boundary_top/src/VX_mem_axi_arb.sv cmu_f800_VX_cmu_boundary_top/src/VX_dp_ram.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_core.sv cmu_f800_VX_cmu_boundary_top/src/bsg_counting_leading_zeros.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_sequencer.sv cmu_f800_VX_cmu_boundary_top/src/divSqrtRecFN.v cmu_f800_VX_cmu_boundary_top/src/VX_onehot_shift.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_datapath.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_meta.sv cmu_f800_VX_cmu_boundary_top/src/VX_reduce_tree.sv cmu_f800_VX_cmu_boundary_top/src/VX_membus_to_axi.sv cmu_f800_VX_cmu_boundary_top/src/VX_stream_omega.sv cmu_f800_VX_cmu_boundary_top/src/VX_async_ram_patch.sv cmu_f800_VX_cmu_boundary_top/src/VX_cmu_fma.sv cmu_f800_VX_cmu_boundary_top/src/VX_tcu_dsm.sv cmu_f800_VX_cmu_boundary_top/src/VX_elastic_adapter.sv cmu_f800_VX_cmu_boundary_top/src/VX_csr_unit.sv cmu_f800_VX_cmu_boundary_top/src/VX_schedule_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_txbar_bus_if.sv cmu_f800_VX_cmu_boundary_top/src/VX_kmu_bus_arb.sv cmu_f800_VX_cmu_boundary_top/src/VX_bits_remove.sv cmu_f800_VX_cmu_boundary_top/src/VX_scope_tap.sv cmu_f800_VX_cmu_boundary_top/src/mulAddRecFN.v cmu_f800_VX_cmu_boundary_top/src/VX_pipe_buffer.sv cmu_f800_VX_cmu_boundary_top/src/VX_csa_42.sv -v -w cmu_f800_VX_cmu_boundary_top/project.v
+# Remove severity/control system-task lines yosys can't synthesize
+# (atal/rror/arning/nfo/top are used by the cvfpu sources).
+sed -ri '/^[[:space:]]*[$](finish|display|fatal|error|warning|info|stop)/d' cmu_f800_VX_cmu_boundary_top/project.v
+echo /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/cmu_f800_VX_cmu_boundary_top/project.v > cmu_f800_VX_cmu_boundary_top/sources.txt
+/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/install.sh --install-dir=/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7 --vt=rvt
+ASAP7 rvt collateral is already installed in /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7
+cd cmu_f800_VX_cmu_boundary_top; TOP=VX_cmu_boundary_top \
+SRC_FILE=sources.txt \
+SDC_FILE=/home/su5ti/cs254a/cmu-a/hw/syn/yosys/project.sdc \
+BB_MODULES="VX_dp_ram_asic,VX_sp_ram_asic" \
+CLOCK_FREQ=800 \
+DELAY_UNC=0.02 \
+DELAY_IO=0.05 \
+DFF_DONT_USE="*DFFHQx4* *DFFLQx4*" \
+ABC_DRIVER_CELL=BUFx4_ASAP7_75t_R \
+ABC_LOAD=5.0 \
+YOSYS_FLATTEN=1 \
+YOSYS_SHARE=1 \
+SAIF_FILE="" \
+SAIF_INST="" \
+PDK=asap7 \
+LIB_TGT=/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib \
+TOOL_DIR=/home/su5ti/cs254a/cmu-a/hw/scripts \
+RUN_STA=1 \
+/home/su5ti/cs254a/cmu-a/hw/syn/yosys/run_synth.sh
+[run_synth] TOP=VX_cmu_boundary_top  RUN_SYNTH=1 RUN_MAP=1 RUN_STA=1
+[run_synth] PDK=asap7  Liberty=1
+[run_synth] Sources=1  Incdirs=0  Defines=0
+[run_synth] ABC_PERIOD=1250.0 ps
+[run_synth] Resolved SDC: out/VX_cmu_boundary_top.resolved.sdc
+[run_synth] ABC constraints: out/VX_cmu_boundary_top.abc.constr
+[run_synth] Writing out/synth.ys
+TIME gen-ys            stage=00:00:00  total=00:00:00
+[run_synth] /home/su5ti/tools/yosys/bin/yosys -q -s out/synth.ys -l reports/yosys.log
+Warning: Selection "VX_dp_ram_asic" did not match any module.
+Warning: Selection "VX_sp_ram_asic" did not match any module.
+TIME yosys             stage=00:00:41  total=00:00:42
+TIME strip-signed      stage=00:00:00  total=00:00:42
+[run_synth] Running SRAM Area Estimator...
+/home/su5ti/cs254a/cmu-a/hw/syn/yosys/sram_cost.py:44: SyntaxWarning: invalid escape sequence '\V'
+  """
+
+================================================================================
+SRAM AREA ESTIMATION (Connectivity Inference)
+  Top Module  : VX_cmu_boundary_top
+  Target RAMs : ['VX_dp_ram_asic', 'VX_sp_ram_asic']
+  Scanning    : Data Ports=['wdata', 'rdata'] | Addr Ports=['addr', 'waddr', 'raddr']
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+TOTAL SRAM ESTIMATED AREA: 79143.2000 um^2
+================================================================================
+
+[run_synth] TOP=VX_cmu_boundary_top NETLIST=out/VX_cmu_boundary_top_mapped.v LIB_TGT=/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib LIB_ROOT= SDC_FILE=out/VX_cmu_boundary_top.resolved.sdc RPT_DIR=reports SAIF_FILE= SAIF_INST= /home/su5ti/tools/sta/bin/sta /home/su5ti/cs254a/cmu-a/hw/syn/yosys/run_sta.tcl
+OpenSTA 3.1.0 2f6ccdaeee Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+read_liberty /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19966, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19999, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20032, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20065, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20098, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20131, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20164, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21560, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21593, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21626, timing group from output port.
+read_verilog out/VX_cmu_boundary_top_mapped.v
+link_design VX_cmu_boundary_top
+Warning 198: out/VX_cmu_boundary_top_mapped.v line 639618, module $paramod$955a23aac80facde3f52cb8a6fd61e322ba865e5\\VX_dp_ram_asic not found. Creating black box for \datapath.acc.mem.g_asic.dp_ram_asic .
+Warning 198: out/VX_cmu_boundary_top_mapped.v line 643213, module $paramod$668730abd76027f513cdec14eaddd191e9c3a9b5\\VX_dp_ram_asic not found. Creating black box for \datapath.spad.g_bank[0].mem.g_asic.dp_ram_asic .
+read_sdc out/VX_cmu_boundary_top.resolved.sdc
+INFO: Using clock port: clk
+INFO: Found reset ports: _905ca9557e610000_p_Port
+ time 1ns
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1pW
+ distance 1um
+Clock                   Period          Waveform
+----------------------------------------------------
+clk                       1.25        0.00      0.62
+ext_clk                   1.25        0.00      0.62
+wns max -1.3365
+tns max -11006.2168
+worst slack max -1.3365
+Startpoint: datapath.array.g_row[9].g_col[0].pe/_09971_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: datapath.array.g_row[10].g_col[0].pe/_09957_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ datapath.array.g_row[9].g_col[0].pe/_09971_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.063    0.063 ^ datapath.array.g_row[9].g_col[0].pe/_09971_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.028    0.092 ^ datapath.array.g_row[9].g_col[0].pe/_05227_/Y (BUFx6f_ASAP7_75t_R)
+   0.019    0.110 v datapath.array.g_row[9].g_col[0].pe/_05268_/Y (NOR2xp33_ASAP7_75t_R)
+   0.039    0.149 ^ datapath.array.g_row[9].g_col[0].pe/_05281_/Y (AOI21xp33_ASAP7_75t_R)
+   0.040    0.189 v datapath.array.g_row[9].g_col[0].pe/_05285_/Y (NAND4xp25_ASAP7_75t_R)
+   0.040    0.230 ^ datapath.array.g_row[9].g_col[0].pe/_05286_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.042    0.272 v datapath.array.g_row[9].g_col[0].pe/_05287_/Y (OAI21xp5_ASAP7_75t_R)
+   0.052    0.324 ^ datapath.array.g_row[9].g_col[0].pe/_05295_/Y (NOR4xp75_ASAP7_75t_R)
+   0.048    0.373 ^ datapath.array.g_row[9].g_col[0].pe/_05499_/Y (OA31x2_ASAP7_75t_R)
+   0.023    0.395 ^ datapath.array.g_row[9].g_col[0].pe/_05566_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.038    0.433 ^ datapath.array.g_row[9].g_col[0].pe/_05568_/Y (XOR2xp5_ASAP7_75t_R)
+   0.062    0.495 ^ datapath.array.g_row[9].g_col[0].pe/_05612_/Y (XOR2xp5_ASAP7_75t_R)
+   0.030    0.525 v datapath.array.g_row[9].g_col[0].pe/_05616_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.054    0.579 ^ datapath.array.g_row[9].g_col[0].pe/_05630_/Y (OAI31xp33_ASAP7_75t_R)
+   0.024    0.603 v datapath.array.g_row[9].g_col[0].pe/_05657_/Y (AOI21xp5_ASAP7_75t_R)
+   0.044    0.647 v datapath.array.g_row[9].g_col[0].pe/_05658_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.033    0.680 v datapath.array.g_row[9].g_col[0].pe/_05687_/Y (AND2x2_ASAP7_75t_R)
+   0.039    0.719 ^ datapath.array.g_row[9].g_col[0].pe/_05692_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.036    0.755 v datapath.array.g_row[9].g_col[0].pe/_05716_/Y (NAND4xp75_ASAP7_75t_R)
+   0.037    0.792 v datapath.array.g_row[9].g_col[0].pe/_05717_/Y (BUFx3_ASAP7_75t_R)
+   0.023    0.815 v datapath.array.g_row[9].g_col[0].pe/_05718_/Y (BUFx6f_ASAP7_75t_R)
+   0.024    0.839 ^ datapath.array.g_row[9].g_col[0].pe/_05731_/Y (OAI31xp33_ASAP7_75t_R)
+   0.025    0.864 v datapath.array.g_row[9].g_col[0].pe/_05732_/Y (OAI21xp5_ASAP7_75t_R)
+   0.029    0.893 ^ datapath.array.g_row[9].g_col[0].pe/_05774_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.029    0.922 ^ datapath.array.g_row[9].g_col[0].pe/_05777_/Y (OR2x2_ASAP7_75t_R)
+   0.016    0.938 v datapath.array.g_row[9].g_col[0].pe/_07074_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.044    0.982 ^ datapath.array.g_row[9].g_col[0].pe/_07075_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.040    1.023 ^ datapath.array.g_row[9].g_col[0].pe/_07082_/Y (XOR2xp5_ASAP7_75t_R)
+   0.045    1.068 v datapath.array.g_row[9].g_col[0].pe/_07104_/Y (XNOR2x2_ASAP7_75t_R)
+   0.035    1.103 ^ datapath.array.g_row[9].g_col[0].pe/_07142_/Y (XOR2x2_ASAP7_75t_R)
+   0.033    1.136 ^ datapath.array.g_row[9].g_col[0].pe/_07143_/Y (AND4x1_ASAP7_75t_R)
+   0.031    1.167 v datapath.array.g_row[9].g_col[0].pe/_07144_/Y (NAND4xp25_ASAP7_75t_R)
+   0.050    1.217 ^ datapath.array.g_row[9].g_col[0].pe/_07211_/Y (NOR3xp33_ASAP7_75t_R)
+   0.028    1.245 v datapath.array.g_row[9].g_col[0].pe/_07449_/Y (OAI31xp67_ASAP7_75t_R)
+   0.038    1.283 v datapath.array.g_row[9].g_col[0].pe/_07459_/Y (AO21x1_ASAP7_75t_R)
+   0.028    1.311 ^ datapath.array.g_row[9].g_col[0].pe/_07460_/Y (NAND2x1_ASAP7_75t_R)
+   0.037    1.348 ^ datapath.array.g_row[9].g_col[0].pe/_07461_/Y (BUFx2_ASAP7_75t_R)
+   0.026    1.374 ^ datapath.array.g_row[9].g_col[0].pe/_07519_/Y (BUFx4f_ASAP7_75t_R)
+   0.011    1.385 v datapath.array.g_row[9].g_col[0].pe/_07524_/Y (OAI21x1_ASAP7_75t_R)
+   0.066    1.451 ^ datapath.array.g_row[9].g_col[0].pe/_07537_/Y (NOR5xp2_ASAP7_75t_R)
+   0.069    1.520 ^ datapath.array.g_row[9].g_col[0].pe/_07556_/Y (AND4x2_ASAP7_75t_R)
+   0.019    1.538 v datapath.array.g_row[9].g_col[0].pe/_07557_/Y (NAND2xp5_ASAP7_75t_R)
+   0.066    1.605 ^ datapath.array.g_row[9].g_col[0].pe/_07786_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.045    1.650 ^ datapath.array.g_row[9].g_col[0].pe/_08009_/Y (OR2x2_ASAP7_75t_R)
+   0.029    1.678 v datapath.array.g_row[9].g_col[0].pe/_08014_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.025    1.704 ^ datapath.array.g_row[9].g_col[0].pe/_08035_/Y (OAI211xp5_ASAP7_75t_R)
+   0.058    1.761 v datapath.array.g_row[9].g_col[0].pe/_08039_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.061    1.822 ^ datapath.array.g_row[9].g_col[0].pe/_09171_/Y (NOR4xp25_ASAP7_75t_R)
+   0.035    1.857 v datapath.array.g_row[9].g_col[0].pe/_09172_/Y (OAI21xp5_ASAP7_75t_R)
+   0.051    1.908 ^ datapath.array.g_row[9].g_col[0].pe/_09254_/Y (AOI32xp33_ASAP7_75t_R)
+   0.031    1.940 v datapath.array.g_row[9].g_col[0].pe/_09255_/Y (NAND5xp2_ASAP7_75t_R)
+   0.038    1.978 v datapath.array.g_row[9].g_col[0].pe/_09256_/Y (BUFx2_ASAP7_75t_R)
+   0.027    2.005 ^ datapath.array.g_row[9].g_col[0].pe/_09257_/Y (NOR4xp25_ASAP7_75t_R)
+   0.029    2.033 v datapath.array.g_row[9].g_col[0].pe/_09302_/Y (OAI211xp5_ASAP7_75t_R)
+   0.048    2.081 ^ datapath.array.g_row[9].g_col[0].pe/_09303_/Y (XOR2x2_ASAP7_75t_R)
+   0.058    2.139 v datapath.array.g_row[9].g_col[0].pe/_09314_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.060    2.199 ^ datapath.array.g_row[9].g_col[0].pe/_09351_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.019    2.218 v datapath.array.g_row[9].g_col[0].pe/_09352_/Y (AOI21xp33_ASAP7_75t_R)
+   0.031    2.249 ^ datapath.array.g_row[9].g_col[0].pe/_09355_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.049    2.298 v datapath.array.g_row[9].g_col[0].pe/_09356_/Y (NAND4xp25_ASAP7_75t_R)
+   0.037    2.335 v datapath.array.g_row[9].g_col[0].pe/_09363_/Y (AND4x1_ASAP7_75t_R)
+   0.036    2.370 ^ datapath.array.g_row[9].g_col[0].pe/_09366_/Y (AOI21xp5_ASAP7_75t_R)
+   0.023    2.394 v datapath.array.g_row[9].g_col[0].pe/_09368_/Y (NAND3xp33_ASAP7_75t_R)
+   0.032    2.425 v datapath.array.g_row[9].g_col[0].pe/_09376_/Y (OA22x2_ASAP7_75t_R)
+   0.021    2.446 v datapath.array.g_row[9].g_col[0].pe/_09377_/Y (BUFx6f_ASAP7_75t_R)
+   0.021    2.467 v datapath.array.g_row[9].g_col[0].pe/_09717_/Y (BUFx6f_ASAP7_75t_R)
+   0.026    2.493 ^ datapath.array.g_row[9].g_col[0].pe/_09910_/Y (NOR5xp2_ASAP7_75t_R)
+   0.026    2.519 ^ datapath.array.g_row[9].g_col[0].pe/_09911_/Y (AO21x2_ASAP7_75t_R)
+   0.011    2.530 v datapath.array.g_row[10].g_col[0].pe/_05068_/Y (NAND2xp33_ASAP7_75t_R)
+   0.013    2.543 ^ datapath.array.g_row[10].g_col[0].pe/_05069_/Y (OAI21xp5_ASAP7_75t_R)
+   0.000    2.543 ^ datapath.array.g_row[10].g_col[0].pe/_09957_/D (DFFHQNx1_ASAP7_75t_R)
+            2.543   data arrival time
+
+   1.250    1.250   clock clk (rise edge)
+   0.000    1.250   clock network delay (ideal)
+  -0.025    1.225   clock uncertainty
+   0.000    1.225   clock reconvergence pessimism
+            1.225 ^ datapath.array.g_row[10].g_col[0].pe/_09957_/CLK (DFFHQNx1_ASAP7_75t_R)
+  -0.019    1.206   library setup time
+            1.206   data required time
+-----------------------------------------------------------
+            1.206   data required time
+           -2.543   data arrival time
+-----------------------------------------------------------
+           -1.336   slack (VIOLATED)
+
+
+Startpoint: dxa_addr[10] (input port clocked by ext_clk)
+Endpoint: obs_wr_valid (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock ext_clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.062    0.062 v input external delay
+   0.000    0.062 v dxa_addr[10] (in)
+   0.013    0.076 ^ _090928_/Y (INVxp33_ASAP7_75t_R)
+   0.047    0.123 ^ _090929_/Y (HB1xp67_ASAP7_75t_R)
+   0.042    0.165 v _091308_/Y (OAI21xp33_ASAP7_75t_R)
+   0.034    0.199 v _091326_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.034    0.233 v _091327_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.031    0.264 v _091357_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.034    0.297 v _091358_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.031    0.328 v _091377_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.034    0.362 v _091378_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.031    0.392 v _091391_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.033    0.425 v _091392_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.030    0.455 v _091394_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.028    0.483 ^ _091395_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.028    0.511 v _091396_/Y (MAJIxp5_ASAP7_75t_R)
+   0.040    0.551 ^ _091397_/Y (MAJIxp5_ASAP7_75t_R)
+   0.035    0.585 v _091400_/Y (AOI21xp33_ASAP7_75t_R)
+   0.042    0.628 v _091401_/Y (OR4x1_ASAP7_75t_R)
+   0.027    0.655 ^ _091403_/Y (OAI311xp33_ASAP7_75t_R)
+   0.038    0.693 v _091404_/Y (NAND3xp33_ASAP7_75t_R)
+   0.039    0.732 v _091405_/Y (OR3x1_ASAP7_75t_R)
+   0.030    0.762 ^ _091406_/Y (INVxp33_ASAP7_75t_R)
+   0.052    0.815 ^ _091407_/Y (AND5x1_ASAP7_75t_R)
+   0.026    0.841 v _091408_/Y (NAND4xp25_ASAP7_75t_R)
+   0.042    0.882 v _091409_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.031    0.913 v _091410_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.023    0.937 ^ _091414_/Y (NOR2xp33_ASAP7_75t_R)
+   0.022    0.958 v _091420_/Y (NAND3xp33_ASAP7_75t_R)
+   0.032    0.990 ^ _091433_/Y (NOR4xp25_ASAP7_75t_R)
+   0.036    1.026 v _091460_/Y (NAND5xp2_ASAP7_75t_R)
+   0.039    1.066 ^ _091549_/Y (NOR3xp33_ASAP7_75t_R)
+   0.018    1.084 v _091550_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.035    1.119 ^ _091553_/Y (NOR4xp25_ASAP7_75t_R)
+   0.034    1.153 ^ _091665_/Y (AND4x1_ASAP7_75t_R)
+   0.018    1.171 ^ _091666_/Y (HB1xp67_ASAP7_75t_R)
+   0.000    1.171 ^ obs_wr_valid (out)
+            1.171   data arrival time
+
+   1.250    1.250   clock ext_clk (rise edge)
+   0.000    1.250   clock network delay (ideal)
+   0.000    1.250   clock reconvergence pessimism
+  -0.062    1.188   output external delay
+            1.188   data required time
+-----------------------------------------------------------
+            1.188   data required time
+           -1.171   data arrival time
+-----------------------------------------------------------
+            0.017   slack (MET)
+
+
+Startpoint: _177342_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _177310_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _177342_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.043    0.043 ^ _177342_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.008    0.051 v _102949_/Y (INVx1_ASAP7_75t_R)
+   0.000    0.051 v _177310_/D (DFFHQNx1_ASAP7_75t_R)
+            0.051   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.025    0.025   clock uncertainty
+   0.000    0.025   clock reconvergence pessimism
+            0.025 ^ _177310_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.009    0.034   library hold time
+            0.034   data required time
+-----------------------------------------------------------
+            0.034   data required time
+           -0.051   data arrival time
+-----------------------------------------------------------
+            0.017   slack (MET)
+
+
+Startpoint: _189292_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: datapath_error (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _189292_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.042    0.042 v _189292_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.009    0.051 ^ _126145_/Y (NAND3xp33_ASAP7_75t_R)
+   0.000    0.051 ^ datapath_error (out)
+            0.051   data arrival time
+
+   0.000    0.000   clock ext_clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000   clock reconvergence pessimism
+  -0.062   -0.062   output external delay
+           -0.062   data required time
+-----------------------------------------------------------
+           -0.062   data required time
+           -0.051   data arrival time
+-----------------------------------------------------------
+            0.114   slack (MET)
+
+
+INFO: SAIF_FILE not provided; power is vectorless/default.
+STA done.
+TIME sta               stage=00:07:12  total=00:07:54
+
+DONE. Top: VX_cmu_boundary_top  |  RUN_SYNTH=1  RUN_MAP=1  RUN_STA=1
+TOTAL ELAPSED: 00:07:54
+synth_summary.csv  area=11420.31 um^2  Fmax=386.623 MHz  WNS=-1.3365 ns  cells=102792
+make[1]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys'
+make: Leaving directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/dut'

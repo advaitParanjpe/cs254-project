@@ -1,0 +1,26 @@
+[14:29:36] start simx sgemm2_tcu -m256 -n256 -k256 perf=1
+[14:32:32] end   simx sgemm2_tcu -m256 -n256 -k256 perf=1 exit=0
+[14:32:32] start simx sgemm2_tcu -m256 -n256 -k256 perf=7
+[14:33:28] end   simx sgemm2_tcu -m256 -n256 -k256 perf=7 exit=0
+[14:33:28] start simx sgemm2_tcu -m256 -n256 -k256 perf=11
+[14:34:24] end   simx sgemm2_tcu -m256 -n256 -k256 perf=11 exit=0
+[14:34:24] start simx sgemm2_tcu -m512 -n512 -k512 perf=1
+[14:42:31] end   simx sgemm2_tcu -m512 -n512 -k512 perf=1 exit=0
+[14:42:31] start simx sgemm2_tcu -m512 -n512 -k512 perf=7
+[14:50:16] end   simx sgemm2_tcu -m512 -n512 -k512 perf=7 exit=0
+[14:50:16] start simx sgemm2_tcu -m512 -n512 -k512 perf=11
+[14:57:52] end   simx sgemm2_tcu -m512 -n512 -k512 perf=11 exit=0
+[14:57:52] start simx sgemm2_tcu -m1024 -n1024 -k1024 perf=1
+[15:10:07] skip  simx sgemm2_tcu -m256 -n256 -k256 perf=1 (already passed)
+[15:10:07] skip  simx sgemm2_tcu -m256 -n256 -k256 perf=7 (already passed)
+[15:10:07] skip  simx sgemm2_tcu -m256 -n256 -k256 perf=11 (already passed)
+[15:10:07] skip  simx sgemm2_tcu -m512 -n512 -k512 perf=1 (already passed)
+[15:10:07] skip  simx sgemm2_tcu -m512 -n512 -k512 perf=7 (already passed)
+[15:10:07] skip  simx sgemm2_tcu -m512 -n512 -k512 perf=11 (already passed)
+[15:10:07] start simx sgemm2_tcu -m1024 -n1024 -k1024 perf=1
+[16:47:26] end   simx sgemm2_tcu -m1024 -n1024 -k1024 perf=1 exit=0
+[16:47:26] start simx sgemm2_tcu -m1024 -n1024 -k1024 perf=7
+[19:55:17] end   simx sgemm2_tcu -m1024 -n1024 -k1024 perf=7 exit=0
+[19:55:17] start simx sgemm2_tcu -m1024 -n1024 -k1024 perf=11
+[20:45:35] end   simx sgemm2_tcu -m1024 -n1024 -k1024 perf=11 exit=0
+[20:45:35] volta done

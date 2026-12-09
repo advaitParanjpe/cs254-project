@@ -346,6 +346,20 @@ one FPU block per core), one 16 KB L1I and L1D per core
 `DISPATCH_QUEUE_SIZE=8` (agreed with Person B; the default 4 caps the
 Hopper-style tensor unit near 30%, §8.2).
 
+Every design runs at one clock, 400 MHz, Virgo's clock (decided
+2026-12-08). The unit's cell does a whole FMA in one cycle; the unit closes
+at 406 MHz when ABC runs `&dch` on the combinational logic
+(`ABC_COMB_DCH=1` in `hw/syn/yosys/run_synth.sh`, no RTL change,
+[cmu_physical.md](cmu_physical.md)). The baseline tensor units close at
+739–771 MHz (§8.6). Time is cycles ÷ 400 MHz, so cycle ratios are time
+ratios. SimX's HBM2 model (`HBM2_2Gbps`, 1 GHz) runs on its own clock
+against the 400 MHz core: `-DMEM_CLOCK_RATIO=0.4` in every design's
+`CONFIGS` (`ci/cmu_gemm_eval/run_all.sh` sets it from `P8_MHZ=400`).
+§8.1–8.4 used SimX's default of 1, which ticks HBM2 once per core cycle.
+An earlier version of §8 ran everything at 375 MHz with
+`MEM_CLOCK_RATIO=0.375`, the unit's Fmax without `&dch`; its results are
+kept in `docs/results/cmu_gemm_eval` under the `m0.375` and `f375` names.
+
 | design | cores | tensor hardware | MACs | shared memory | Vortex settings |
 |---|---|---|---|---|---|
 | Volta-style | 8 | 1 WMMA block per core | 8 × 32 = 256 | 16 KB per core | `NUM_CORES=8 SOCKET_SIZE=4 LMEM_LOG_SIZE=14`, `sgemm2_tcu` |
@@ -389,6 +403,7 @@ The unit adds the same 32 KB over its baseline that Virgo adds over its own.
 | quantity | source |
 |---|---|
 | cycles | MPM core class |
+| time | cycles ÷ 400 MHz, the common clock (§4) |
 | MAC utilization | M·N·K ÷ (cycles × peak MACs per cycle of the design, §4) |
 | retired instructions, paper's sense | `KERNEL_INSTRS`, §6 |
 | tensor micro-ops | `INSTR_TCU` (counts micro-ops) |
@@ -396,8 +411,8 @@ The unit adds the same 32 KB over its baseline that Virgo adds over its own.
 | shared-memory read footprint (paper Table 4) | tile-buffer reads (`TCU_LMEM_READS`) × 32 B; the unit's own operand-SRAM reads |
 | shared-memory traffic | MEM class `LMEM_READS/WRITES` (all bank requests, DMA included), DXA `LMEM_WRITES` |
 | global traffic | MEM and L2 classes |
-| area, timing | Yosys/OpenSTA on the `tcu` DUT and a new unit DUT, same clock |
-| energy | active energy: Σ accesses × energy per access (register file, shared memory, operand and accumulator SRAM, from one source such as CACTI) + OpenSTA logic power with rtlsim SAIF, minus idle |
+| area, timing | Yosys/OpenSTA, ASAP7, every target at 400 MHz (§8.6) |
+| energy | active energy: Σ accesses × energy per access (register file, shared memory, operand and accumulator SRAM, from one source such as CACTI) + OpenSTA logic power at 400 MHz with rtlsim SAIF, minus idle |
 
 The open-source flow blackboxes every SRAM, including the GPR banks, so it
 reports SRAM area only as a per-bit estimate and no SRAM power; the per-access
@@ -476,7 +491,8 @@ Hopper-style baseline; comparing against them would overstate the unit's
 advantage. Timebox: about 3 days or 50% MAC utilization at 512³ on 4 cores,
 whichever comes first; the result is reported either way.
 
-Outcome (2026-11-14): 46.4% at 512³ and 49.3% at 1K³, with two baseline
+Outcome (2026-11-14): 46.4% at 512³ and 49.3% at 1K³ with SimX's default
+memory timing (48.5% and 56.9% with the comparison's, §4 and §8), with two baseline
 hardware changes the kernel alone could not avoid: dispatch queue 8 for every
 design and a 2-row B prefetch in the tensor unit's tile buffer (§8.2). The
 rest of the gap to the paper is a per-WGMMA start-up through the tensor unit's
@@ -529,10 +545,11 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
   already stored. At 512³ they cost 2.4% and 3.2% of the run (§8.5). To decide
   before the equal-MAC runs.
 - DXA reads in flight (`VX_CFG_DXA_MAX_INFLIGHT`, 8). With one DXA worker per
-  socket, 8 reads cover the unit's 11.7 B/cycle only up to about 43 cycles of
-  read latency; the baseline's DXA runs at about 33–38 (§8.5). 16 would leave
-  margin; 32 did not change the baseline at dispatch queue 4 (§8.2), to
-  recheck at queue 8. To agree with Person B and set the same in every
+  socket, 8 reads cover the unit's 11.7 B/cycle up to about 43 cycles of
+  read latency. The baseline's DXA runs at about 23–25 with the comparison's
+  memory timing (33–38 with SimX's default, §8.5), so 8 is enough; 16 would
+  leave margin. 32 did not change the baseline at dispatch queue 4 (§8.2),
+  to recheck at queue 8. To agree with Person B and set the same in every
   design.
 - Accumulator offload overlaps Project 14; the contribution here is
   cluster-level sharing and decode-shaped (skinny) GEMMs.
@@ -540,8 +557,10 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
   FlashAttention-3 forward pass (sequence 1024, head dimension 64, one head,
   batch 1) on its FP32 configuration, against the Ampere-style design only.
   Here the cores cannot write the operand SRAM (§4.2 row 4), so GEMM-2's P
-  tile would go core → global memory → DXA. Owner: Person B; approach to be
-  decided.
+  tile would go core → global memory → DXA. Person B implements this
+  ownership path in the [fused MLP workload](cmu_fused.md), using two GEMMs
+  with SIMT ReLU and FP16 conversion between them. Attention remains outside
+  this workload.
 
 ---
 
@@ -551,16 +570,40 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
 fp32 out; every run matches the CPU reference. §8.3–8.4 are the earlier runs
 on upstream `942e381aa`, kept for their findings. §8.5 has preliminary
 numbers for the unit, from its RTL with a DXA model, until the SimX
-integration exists.
+integration exists. §8.6 is area and timing, §8.7 energy. §8.1–8.4 use SimX's default
+memory timing (HBM2 ticked once per core cycle); the final baselines below
+and §8.5–8.7 use the comparison's: a 400 MHz core against 1 GHz HBM2 (§4),
+on the tree with Person B's branch merged (`7a96d965a`).
+Person B's integrated unit, measured in SimX, is in
+[cmu_decode_scaling.md](cmu_decode_scaling.md); their configuration-matched
+area, timing and power at 400 MHz are in [cmu_physical.md](cmu_physical.md).
+Scripts for §8 are in `ci/cmu_gemm_eval/` (see its README); logs and compact
+results are in `docs/results/cmu_gemm_eval/`.
 
 **Final baselines for the comparison** (frozen hardware of §4: dispatch
-queue 8 in every core; Hopper-style adds the 2-row B prefetch). Cycles (MAC
-utilization), `p8-runs/final_baselines.sh`, logs in `p8-runs/logs/v30final`:
+queue 8 in every core; Hopper-style adds the 2-row B prefetch), 400 MHz core
+and 1 GHz HBM2. Cycles (MAC utilization),
+`MEM_CLOCK_RATIO=0.4 ci/cmu_gemm_eval/final_baselines.sh`, logs in
+`docs/results/cmu_gemm_eval/logs/v30hbm/*_m0.4`:
 
 | design | 256³ | 512³ | 1K³ | paper |
 |---|---|---|---|---|
-| Volta-style, stock `sgemm2_tcu` | 1,259,942 (5.2%) | 10,036,388 (5.2%) | 85,067,610 (4.9%) | 25.6 / 30.3 / 30.3% |
-| Hopper-style, `sgemm_tcu_wg_tuned` | 183,222 (35.8%) | 1,131,106 (46.4%) | 8,502,836 (49.3%) | 60.5 / 72.8 / 77.0% |
+| Volta-style, stock `sgemm2_tcu` | 1,277,127 (5.1%) | 10,110,109 (5.2%) | 83,621,811 (5.0%) | 25.6 / 30.3 / 30.3% |
+| Hopper-style, `sgemm_tcu_wg_tuned` | 179,366 (36.5%) | 1,101,483 (47.6%) | 7,854,183 (53.4%) | 60.5 / 72.8 / 77.0% |
+
+At 375 MHz (`MEM_CLOCK_RATIO=0.375`, before the merge) they were
+1,246,826 / 9,939,928 / 83,071,266 and 168,835 / 1,080,644 / 7,373,164.
+The Hopper-style design now needs 2–7% more cycles (Volta-style 1–2%): the
+faster core sees a relatively slower memory, and the merge changed SimX's
+DXA, cache, memory and arbiter timing. With SimX's
+default memory timing, before the merge
+(`docs/results/cmu_gemm_eval/logs/v30final`), they were
+1,259,942 / 10,036,388 / 85,067,610 cycles (5.2 / 5.2 / 4.9%) and
+183,222 / 1,131,106 / 8,502,836 (35.8 / 46.4 / 49.3%). Instruction,
+register, tensor-unit shared-memory and DXA line-read counts do not change.
+DXA's shared-memory write requests do (1 → 3 per thousand MACs): after the
+merge DXA writes element-sized requests that its drain gathers by bank row.
+§8.7 counts bank writes from DXA's line reads, so it is unaffected.
 
 Per thousand MACs at 1K³ (warp-wide register accesses, tensor-unit share in
 parentheses): Hopper-style 21 GPR reads (17), 18 writes (16), 3.96 M kernel
@@ -596,7 +639,7 @@ warps, 32 × 32 output tile; with `ISSUE_WIDTH = 1` each warp is its own WGMMA
 group), K = 64 per DXA stage, double-buffered, eight WGMMAs per warp between
 barriers. The host pre-packs A and B into contiguous block-major stage tiles
 (§4.2 row 8), and descriptors advance by constants. Run with
-`p8-runs/tuned.sh <size> [perf class] [-D flags]`.
+`ci/cmu_gemm_eval/tuned.sh <size> [perf class] [-D flags]`.
 
 | version | 256³ | 512³ |
 |---|---|---|
@@ -720,10 +763,10 @@ clean with the prefetch off and at depths 1 and 2.
 
 An earlier RTL version promoted a prefetched row only after its data
 arrived, so it fetched one row at a time and ran 11.5% slower than SimX; the
-SimX/RTL traces (`p8-runs/dbg_parity.sh`) showed SimX overlapping two reads
+SimX/RTL traces (`ci/cmu_gemm_eval/dbg_parity.sh`) showed SimX overlapping two reads
 instead, which the ring now does in both. SimX vs. rtlsim on one core
 (Hopper-style per-core settings, queue 8, 32 × 64 tile, 64 × 128 × 128,
-`p8-runs/tuned_parity.sh`), all runs correct:
+`ci/cmu_gemm_eval/tuned_parity.sh`), all runs correct:
 
 | | SimX cycles | rtlsim cycles | gap |
 |---|---|---|---|
@@ -856,9 +899,9 @@ Findings:
    each B element 32 times and each A element 16 times, about 6 MiB at 256³
    before tile-buffer refetches; the paper's 16×16 tile reads 4 MiB.
 
-Raw logs and `summary.csv` are produced by the scripts in `../p8-runs`, next
-to this worktree (`baseline_v2.sh`, `simx_sweep.sh`, `simx_sweep_ss.sh`,
-`parity.sh`, `summarize.py`).
+Raw logs and `summary.csv` came from exploratory scripts (`baseline_v2.sh`,
+`simx_sweep.sh`, `simx_sweep_ss.sh`, `parity.sh`) that are not in the repo;
+`ci/cmu_gemm_eval/summarize.py` builds the summaries.
 
 ### 8.5 Preliminary unit numbers (RTL unit, DXA model)
 
@@ -866,7 +909,8 @@ Not yet the equal-MAC result. Until the unit is in SimX (Person B), its
 numbers come from `cmu_gemm` (§3.5): the unit's RTL (ingress, sequencer,
 datapath, C writer) runs a whole GEMM, A and B row-major, with DXA modelled
 and the cores left out. Every run's C equals the reference.
-`p8-runs/cmu_gemm_sweep.sh`, logs and `summary.csv` in `p8-runs/logs/cmu_gemm`.
+`ci/cmu_gemm_eval/cmu_gemm_sweep.sh`, logs and `summary.csv` in
+`docs/results/cmu_gemm_eval/logs/cmu_gemm`.
 
 The model:
 
@@ -881,18 +925,24 @@ The model:
 - **C writes:** accepted at one line per cycle.
 
 **Choosing L.** SimX times a DXA transfer from the worker's start to its last
-write. In the final Hopper-style runs, a 96-line transfer takes 501, 445 and
-505 cycles at 256³, 512³ and 1K³, with all 8 slots often full. With 8 reads
+write. In the final Hopper-style runs, a 96-line transfer takes 382, 355 and
+373 cycles at 256³, 512³ and 1K³, with all 8 slots often full. With 8 reads
 in flight, such a transfer takes about L + 12 (L + 1) cycles, so
-L ≈ 33–38. L = 35 is the reference point below.
+L ≈ 28, 26 and 28, and each size runs at its own L below
+(`run_all.sh` derives them from the Hopper-style logs). At 375 MHz, before
+the merge, the transfers took 328, 306 and 337 cycles (L ≈ 24, 23, 25); with
+SimX's default memory timing, 501, 445 and 505 (L ≈ 33–38).
 
 Cycles (MAC utilization at 256 MACs), and Hopper-style cycles ÷ unit cycles:
 
 | | 256³ | 512³ | 1K³ |
 |---|---|---|---|
-| Hopper-style (§8, SimX) | 183,222 (35.8%) | 1,131,106 (46.4%) | 8,502,836 (49.3%) |
-| unit, L = 35 | 73,317 (89.4%), **2.50×** | 557,693 (94.0%), **2.03×** | 4,383,069 (95.7%), **1.94×** |
-| unit, L = 60 | 97,279 (67.4%), 1.88× | 759,871 (69.0%), 1.49× | 6,060,607 (69.2%), 1.40× |
+| Hopper-style (§8, SimX) | 179,366 (36.5%) | 1,101,483 (47.6%) | 7,854,183 (53.4%) |
+| unit, L = 28 / 26 / 28 | 72,981 (89.8%), **2.46×** | 557,261 (94.1%), **1.98×** | 4,382,733 (95.7%), **1.79×** |
+| unit, L = 60 | 97,279 (67.4%), 1.84× | 759,871 (69.0%), 1.45× | 6,060,607 (69.2%), 1.30× |
+
+At 375 MHz the ratios were 2.32×, 1.94× and 1.68×. The unit's cycles barely
+move (L is below its DXA knee); the change is the baseline's.
 
 MAC utilization against read latency at 512³:
 
@@ -903,24 +953,27 @@ MAC utilization against read latency at 512³:
 
 Findings:
 
-1. **With DXA as fast as the baseline's, the unit needs about half the
-   cycles**: 2.03× fewer at 512³ and 1.94× fewer at 1K³. At 256³ the ratio is
-   2.50×, because the baseline loses more there to its C stores (§8.2).
+1. **With DXA as fast as the baseline's, the unit needs 1.8–2.5× fewer
+   cycles**: 1.98× at 512³ and 1.79× at 1K³. At 256³ the ratio is 2.46×,
+   because the baseline loses more there to its C stores (§8.2). The ratio
+   falls with size because the baseline's utilization rises (37 → 53%)
+   while the unit is already at 90–96%.
 2. **Below the DXA knee, what remains is the unit's own overhead.** At 512³
-   the 557,693 cycles break down as:
+   the 557,261 cycles break down as:
 
    | part | cycles | share |
    |---|---|---|
-   | block ops | 524,288 | 94.0% |
+   | block ops | 524,288 | 94.1% |
    | 224 gaps between COMPUTEs, 59 cycles each | 13,216 | 2.4% |
    | 31 tile boundaries, 576 cycles each, mostly the 514-cycle STORE | 17,856 | 3.2% |
-   | start-up (1,759) and tail (574) | 2,333 | 0.4% |
+   | start-up (1,327) and tail (574) | 1,901 | 0.3% |
 
    The overlap items in §7.4 would take it to about 99.5%.
-3. **The DXA knee is close to the measured latency.** 8 reads in flight
-   deliver 512 B per L + 1 cycles. A stage needs 24 KB per 2,107 cycles
-   (11.7 B/cycle), so above L ≈ 43 every COMPUTE waits on DXA, and the
-   STORE hides inside that wait. At L = 120 the unit is slower than the
+3. **The DXA knee is at about 1.6× the measured latency.** 8 reads in
+   flight deliver 512 B per L + 1 cycles. A stage needs 24 KB per 2,107
+   cycles (11.7 B/cycle), so above L ≈ 43 every COMPUTE waits on DXA, and
+   the STORE hides inside that wait. The baseline's L is 26–28 (33–38 with
+   SimX's default memory timing). At L = 120 the unit is slower than the
    baseline. 16 reads in flight move the knee to about L = 86 (§7.4).
 4. **The unit reads half the operand bytes.** Its 128 × 64 tile needs 24 KB
    per K step: 6 MiB at 512³ and 48 MiB at 1K³. The baseline's DXA reads
@@ -936,3 +989,307 @@ Not modelled, and all in the unit's favour (the SimX runs will include them):
   fit in the 512 KB L2 at 512³ or above in either design.
 - **Simulator.** The baseline comes from SimX and the unit from RTL. SimX/RTL
   parity for the unit is a week-9 item.
+
+### 8.6 Area and timing (ASAP7)
+
+The flow is Vortex's Yosys/OpenSTA flow (`hw/syn/yosys`): ASAP7 RVT cells, TT
+corner, flattened and mapped by ABC without retiming, then OpenSTA. Each
+target has an entry in `hw/syn/yosys/dut/catalog.mk`. Runs use
+`ci/cmu_gemm_eval/area.sh <MHz> <target>...` with logs in
+`docs/results/cmu_gemm_eval/logs/area`; `ci/cmu_gemm_eval/area_tree.py` breaks a
+run's area down by module.
+
+This is the large-GEMM configuration of §4 at 400 MHz, with the HardFloat
+baseline that matches Virgo's arithmetic. Person B's
+[cmu_physical.md](cmu_physical.md) evaluates the integrated unit against the
+TFR baseline in its own configuration; the two sets of tables use
+different configurations and should not be combined.
+
+The targets:
+
+| target | top | what it is |
+|---|---|---|
+| `cmu` | the `cmu_boundary` top | the whole unit without its command block: ingress, sequencer, datapath (array, operand SRAM, accumulator SRAM, 16 fp32 adders) and C writer |
+| `cmu_pe` | one cell | |
+| `cmu_cmd` | the command block | Person B's block, 4 clients |
+| `tcu_hopper` | `VX_tcu_unit_top` | one core's tensor unit in the Hopper-style configuration of §4 (NT = 8, WGMMA, `TCU_FEDP2K`, depth-2 B prefetch, fp16 only), with Vortex's default TFR fused dot products |
+| `tcu_hopper_bhf` | `VX_tcu_unit_top` | the same, with HardFloat dot products |
+
+`VX_cmu_pe` is `keep_hierarchy`. The flat run then synthesizes the cell once
+and places 256 copies; flattening all 256 needs about 10 GB in Yosys.
+
+**SRAM.** SRAMs are blackboxed and costed by the flow's per-bit estimate:
+0.1 µm² per bit plus 100 µm² per macro, the same for single- and dual-port.
+It is applied the same way to the shared memory (8 single-port banks per
+core).
+
+**Clock.** Every target is synthesized at 400 MHz with `ABC_COMB_DCH=1`
+(§4), on the merged tree. Without `&dch`, each target synthesized to the same
+netlist at 375 MHz and at 800 MHz; that earlier set is in
+`docs/results/cmu_gemm_eval/syn/*_f375_*` and `*_f800_*`.
+
+| target | logic area (µm²) | Fmax | limited by |
+|---|---|---|---|
+| one CMU cell, alone | 379 | 398 MHz | an input port's constrained delay into the FMA |
+| `cmu` (256 cells + rest) | 108,968 (cells 98,022, 383 each) | 406 MHz | a cell to the cell below it: the FMA, all in one cycle |
+| `cmu_cmd` | 3,606 | 1.3 GHz | |
+| tensor unit, TFR | 15,172 per core | 771 MHz | |
+| tensor unit, HardFloat | 34,548 per core | 739 MHz | the dot product, multiplier to the first adder |
+
+Against the earlier set (375 MHz, no `&dch`): the CMU is 12.5% smaller
+(124,526 µm²) and was limited at 387 MHz; the HardFloat unit is 5.7%
+smaller (36,647) and the TFR unit 12.6% (17,365), which also has Person B's
+lane-mask fix (below). Both tensor units were limited at 653–657 MHz by
+WGMMA shared-memory operand-fetch control (1.48–1.49 ns), which is no
+longer their critical path. `cmu_cmd` grew from 2,876 µm² with the merge of
+Person B's command-block changes. The TFR unit's critical path runs between
+flip-flops that flattening left without names, and was not traced.
+
+**Tensor-unit wrapper and HardFloat latency.** The tensor-unit numbers
+committed in b0a4d8d0a (9,822 and 31,946 µm² at 909 and 860 MHz, logs in
+`docs/results/cmu_gemm_eval/logs/area/old_wrapper`) were too small. The synthesis wrapper
+`hw/unittest/tcu_unit/VX_tcu_unit_top.sv`:
+
+- tied `cta_id` and the WGMMA uop fields (`cd_nregs`, `a_from_smem`,
+  `is_first_uop`, `is_last_uop`) to 0;
+- declared its shared-memory port with a 1-bit tag and the default
+  attribute width, where the core uses `TCU_LMEM_TAG_W` and
+  `LMEM_DMA_ATTR_W`. The unit assigns to that port as whole packed structs,
+  so the request address came out of always-zero bits;
+- tied the shared-memory response tag to 0. That tag routes each response
+  back to its operand buffer.
+
+Synthesis therefore removed much of the shared-memory operand fetch that
+the tuned kernel (WGMMA-SS) uses. The wrapper now declares the port as the
+core does and brings these fields and both tags out as ports.
+
+Separately, `VX_config.toml` gave the HardFloat dot product 13 pipeline
+stages under `VX_CFG_TCU_FEDP2K`, which has 16 (the doubled width adds a
+reduction level). RTL simulation stopped on the dot product's latency
+assertion, and synthesis sized the unit's delay line and metadata queue
+for 13. A `tcu_latency_bhf_2k` entry now covers it.
+
+Together these fixes add 15% to both units. With the fixed wrapper, the TFR
+unit's RTL replays the port traces of all four cores from the full-GPU RTL
+simulation (§8.7) without a mismatch.
+
+**TFR lane mask.** The synthesized TFR unit still did not replay: its
+results differed from the RTL's. Under `VX_CFG_TCU_FEDP2K`
+each TFR dot product has 2·N = 8 fp16 lanes, and the multipliers read the
+valid mask at 4 bits per lane, up to bit 31. The mask was
+`TCU_MAX_INPUTS` = 16 bits, sized for N = TC_K. Verilator reads the missing
+bits as 1, so RTL simulation was correct; Yosys reads them as 0 and removed
+lanes 4–7 of every dot product. Person B's fix is the one in the tree:
+`TCU_MAX_INPUTS` is sized by `TCU_WG_FEDP_K`, the sparse block takes
+`N = FEDP_K`, and `VX_tcu_fedp_tfr` drives an all-ones mask when
+`LANE_MASK == 0`. `ci/test_tcu_lane_mask.py` synthesizes the lane mask with
+and without `VX_CFG_TCU_FEDP2K` and checks that every lane stays enabled.
+The TFR numbers here use that fix; the TFR unit's netlist replays all four
+cores' traces of §8.7 without a mismatch. The earlier 375 MHz set used a
+fix of ours that padded the mask with 1s past bit 15: one dot product
+synthesized on its own matched RTL on 20,000 random fp16 inputs and grew
+from 915 to 1,605 µm², and the TFR unit from 11,340 to 17,365 µm² (logs of
+the pruned run in `docs/results/cmu_gemm_eval/logs/area/lane_mask_pruned`).
+RTL behaviour and every cycle count are the same under both fixes. The
+HardFloat dot product does not use this mask.
+
+Per socket (256 MACs). Logic is the tensor hardware; SRAM is the shared
+memory plus the unit's operand and accumulator SRAMs (§4.1):
+
+| design | logic | logic per MAC | SRAM | total |
+|---|---|---|---|---|
+| Hopper-style, TFR | 60,688 | 237 | 108,058 (4 × 32 KB) | 168,746 |
+| Hopper-style, HardFloat | 138,193 | 540 | 108,058 | 246,251 |
+| CMU | 112,574 | 440 | 134,772 (4 × 16 KB + 64 KB + 32 KB) | 247,346 |
+
+Findings:
+
+1. **With the same arithmetic, the unit's logic is 19% smaller than the
+   baseline's.** Virgo §5.3 says both its tensor core and its matrix unit
+   use "fully-pipelined 1 op/cycle hardfloat units", and so does the
+   HardFloat row here. Against it the CMU's logic is 0.81× and the whole
+   socket 1.00×: the 32 KB of SRAM the unit adds (§4.1) cancels the logic
+   it saves. A third of each tensor unit is flip-flops (12,080 of
+   34,548 µm²), the A and B operand buffers among them; the CMU keeps its
+   operands in SRAM, in the SRAM column.
+   Virgo reports its SoC 3.0% larger than its Hopper-style design. Our
+   figure leaves out the cores, L1 and L2, which are the same in both.
+2. **Against Vortex's default tensor unit, the unit is 1.85× the logic.**
+   The TFR dot product multiplies 2·TC_K pairs and rounds once. The cell
+   rounds an fp32 FMA at every one of the 256 MACs, with format conversions
+   on both sides. That makes the TFR-based socket 1.47× smaller in total.
+3. **The unit closes at 406 MHz, the baseline at 739–771 MHz.** The cell
+   matches Gemmini's with `tile_latency = 0`, as Virgo configures it: the
+   whole FMA sits between two cells' registers.
+   Virgo synthesized its designs at 400 MHz (16 nm, §5.3) and does not
+   report a higher clock for any of them. The comparison does the same:
+   every design runs at 400 MHz (§4), which the unit meets with 0.036 ns of
+   slack, so the cycle ratios of §8.5 are time ratios. A cell synthesized
+   alone misses 400 MHz by 0.014 ns, on a path from its `in_valid` input
+   port, whose delay the SDC sets; inside the unit no such port delay
+   applies, and the worst path, cell to cell, meets 400 MHz. The slack is from synthesis at the TT
+   corner without placement. If placement lowers the cell's Fmax, the
+   common clock goes down with it and the cycle ratios still hold.
+   Pipelining the cell's FMA (2–3 stages, a new A skew and a longer drain)
+   would let the unit clock near the baseline, but departs from Virgo's
+   `tile_latency = 0` and was not taken.
+
+### 8.7 Energy (ASAP7 logic, CACTI 7 memories)
+
+Energy of one 256³ fp16 GEMM with fp32 accumulation, per socket (256 MACs),
+at the common 400 MHz. Scripts are in `ci/cmu_gemm_eval/power/`; `energy.py`
+adds everything up. The traces (several GB) are not in the repo; the
+scripts regenerate them. The replay summaries and power reports are in
+`docs/results/cmu_gemm_eval/syn/`, the table in
+`docs/results/cmu_gemm_eval/energy_256.csv`, and `energy.py` reproduces the
+table from those files alone (see `ci/cmu_gemm_eval/README.md`).
+
+**Logic: gate-level replay.** Each design's RTL simulation writes a port
+trace of its tensor hardware. The trace is replayed into the mapped 400 MHz
+netlist of §8.6, which checks every output on every cycle. The replay writes
+SAIF activity, and OpenSTA reports power with the ASAP7 RVT TT library and
+the synthesis SDC (`hw/syn/yosys/run_sta.tcl`). Every replay below matches
+its RTL trace on every cycle.
+
+- CMU: `hw/unittest/cmu_gemm` runs the RTL unit with the DXA model of §8.5
+  (8 reads in flight, 28-cycle reads). It takes 72,981 cycles at 89.8% MAC
+  utilization, and C matches the reference. Each of the 256 cells is
+  replayed from its own trace (`cmu_pe_tracer.sv`, `pe_power.sh`). The rest
+  of the unit (ingress, sequencer, datapath control, the 16 fp32 adders, C
+  writer) is replayed with the cells in RTL; for power, they are reduced to
+  empty shells (`top_power.sh`).
+- Hopper-style: a full-GPU RTL simulation of the tuned kernel in the
+  configuration of `final_baselines.sh hopper` (`tcu_trace_run.sh`), with
+  `tcu_tracer.sv` bound into each core's tensor unit. It takes 154,936
+  cycles with TFR dot products and 154,589 with HardFloat (SimX: 179,366).
+  The instruction count is the same. Each of the four cores' traces is
+  replayed into the tensor-unit netlist (`tcu_power.sh`).
+
+ASAP7's flip-flops are Verilog UDPs. Verilator 5.050 lets their data pass
+through on the clock edge that captures it, so the replays use an
+edge-triggered model of the one flop the netlists use, `DFFHQNx1`
+(`sim_cells.py`).
+
+**Active and total.** Neither design has clock gating, so a unit with
+nothing to do still draws most of its power: the TFR unit draws 6.79 mW idle
+against 9.97 mW at work. Idle power comes from the same netlist replaying its
+own reset and idle cycles for 20,000 cycles (`idle_trace.py`,
+`idle_power.sh`). As in Virgo, the headline is *active* energy:
+
+- active = (power − idle power) × replayed cycles ÷ 400 MHz;
+- total = active + idle power × the GEMM's cycles ÷ 400 MHz.
+
+**Memories: accesses × energy per access.** The flow blackboxes every SRAM
+(§5), so SRAM, register file and L2 energy is accesses × CACTI 7 energy per
+access. CACTI's smallest node is 22 nm (itrs-hp, 360 K, one bank per RAM,
+`cacti_run.py`); the energies are scaled to 7 nm by DeepScaleTool's energy
+factor, 0.11/0.30. Energy per access at 22 nm, before scaling:
+
+| RAM | organisation | read pJ | write pJ |
+|---|---|---|---|
+| shared-memory bank, Hopper-style | 1024 × 32 b | 1.03 | 0.83 |
+| shared-memory bank, CMU design | 512 × 32 b | 0.56 | 0.61 |
+| register-file bank | 64 × 256 b, 1R1W | 3.18 | 4.31 |
+| CMU operand SRAM bank | 512 × 256 b, 1R1W | 5.35 | 14.87 |
+| CMU accumulator SRAM | 512 × 512 b, 1R1W | 15.11 | 34.14 |
+| L2 bank | 128 KB, 8-way, 64 B lines | 88.19 | 91.42 |
+
+- CMU access counts are analytic (§3.4, §4.1). They were checked against
+  the SRAM enables in the gate-level replay of a 128×64×64 GEMM.
+- Baseline access counts come from SimX's counters for the same GEMM:
+  - shared memory: the tensor unit's reads (each 32-byte row reads 8 banks)
+    and the DXA writes (each 64-byte line writes 16 banks);
+  - register file: the tensor instructions' reads and writes;
+  - L2: the DXA reads.
+- Both designs write C once: 256² × 4 B of L2 writes.
+
+Not counted in either design: the cores' pipelines, their other register
+file traffic, the L1 caches and DRAM.
+
+**Results.** One 256³ GEMM per socket, energy in nJ
+(`docs/results/cmu_gemm_eval/energy_256.txt`). The CMU's logic is its 256
+cells (11,798 nJ) plus the rest of the unit (518 nJ):
+
+| active energy (nJ) | CMU | Hopper-style, HardFloat | Hopper-style, TFR |
+|---|---|---|---|
+| tensor logic | 12,316 | 12,272 | 5,532 |
+| operands: CMU operand SRAM / shared memory | 279 | 617 | 617 |
+| accumulators: CMU accumulator SRAM / register file | 1,184 | 738 | 738 |
+| L2 | 535 | 932 | 932 |
+| **active energy** | **14,313** | **14,560** | **7,819** |
+| per MAC | 0.85 pJ | 0.87 pJ | 0.47 pJ |
+| GEMM time | 182.5 µs | 386.5 µs | 387.3 µs |
+| active power (active energy ÷ time) | 78.4 mW | 37.7 mW | 20.2 mW |
+| idle power of the logic | 20.3 mW | 81.2 mW | 27.2 mW |
+| total energy, idle power included | 18,017 | 45,941 | 18,339 |
+
+At 375 MHz without `&dch` (`energy_256_f375.txt`) the active energies were
+15,909, 15,479 and 8,805 nJ. The memory terms are unchanged; the logic
+terms fell by 11% (CMU), 7% (HardFloat) and 15% (TFR) with the smaller
+netlists of §8.6.
+
+Leakage, not in the energies above: logic leakage from OpenSTA, plus CACTI
+leakage (22 nm, not scaled) of the SRAMs that differ between the designs.
+For the CMU these are the operand and accumulator SRAMs and 4 × 16 KB of
+shared memory; for the baseline, 4 × 32 KB of shared memory.
+
+| leakage | CMU | HardFloat | TFR |
+|---|---|---|---|
+| logic | 0.06 mW | 0.09 mW | 0.04 mW |
+| SRAM | 67.8 mW | 47.6 mW | 47.6 mW |
+| over the GEMM | 12.4 µJ | 18.4 µJ | 18.4 µJ |
+
+Findings:
+
+1. **Against the HardFloat baseline the CMU's active energy is about the
+   same (−1.7%), not Virgo's 32.5% lower.** Logic is 84–86% of active
+   energy in both, and per MAC it is equal: 0.73 pJ for the CMU (0.70 in
+   the cells) against 0.73 pJ. Memory energy is 13% lower (2.00 against
+   2.29 µJ), which leaves the total 2% lower. (At 375 MHz without `&dch`
+   the CMU was 2.8% higher.) Virgo credits most of its saving to the
+   SIMT core: fewer retired instructions and register-file accesses (§1).
+   The cores' pipelines are outside this model in both designs. The
+   baseline's cores issue tensor instructions for the whole GEMM, while the
+   CMU design's leader warp issues a few commands, so counting the cores
+   would add more to the baseline than to the CMU.
+2. **Operand reads are 55% lower and L2 43% lower, but accumulators cost
+   60% more.** The operand SRAM reads 2.25 MiB for the GEMM, the figure
+   Virgo reports. The baseline's tensor units read 5.0 MiB of shared memory
+   (Virgo's Hopper-style design: 4 MiB). L2 reads halve: 0.75 MiB against
+   1.5 MiB. The accumulator SRAM moves 8 MiB against the register
+   file's 16.5 MiB. In CACTI, though, a 64-byte access to the 32 KB SRAM
+   costs 2.4× (read) to 4.0× (write) per byte what a 32-byte access to a
+   2 KB register-file bank does. So the accumulator SRAM costs 1.18 µJ
+   against the register file's 0.74 µJ. Virgo attributes part of its saving
+   to keeping accumulators in a single-banked SRAM instead of the register
+   file; with CACTI's figures, that part does not appear here.
+3. **With idle power included, the CMU uses 0.39× the HardFloat
+   baseline's energy.** Neither design gates its clocks. The CMU idles at
+   20.3 mW and the four HardFloat tensor units at 81.2 mW; a third of each
+   unit is flip-flops (§8.6). The baseline also runs 2.1× as long. This
+   saving comes from finishing sooner on ungated hardware, which is why
+   Virgo, and the headline here, use active energy. Active power, Virgo's
+   other metric, is 2.1× the baseline's (78.4 against 37.7 mW), because the
+   CMU does the same work in 0.47× the time.
+4. **Against Vortex's TFR tensor unit, the CMU's active energy is 1.83×**,
+   all of the difference in logic. The TFR dot product rounds once per 8
+   products and spends 0.33 pJ per MAC, against the cells' 0.70. With idle
+   power included the CMU is 2% lower (18.0 against 18.3 µJ).
+5. **Leakage favours the CMU over the GEMM: 0.67×.** CACTI's 22 nm
+   high-performance cells put SRAM leakage in the tens of mW, far above
+   7 nm SRAM, so only the comparison is meaningful. The CMU's SRAMs, 32 KB
+   more than the baseline's, leak 1.42× as much, but the CMU finishes in
+   less than half the time.
+
+Caveats:
+
+- The CMU runs in a unit test with a DXA model; the baseline runs in a
+  full-GPU RTL simulation. The CMU's cycle count waits on the SimX socket
+  integration (Person B).
+- Baseline logic energy uses the RTL simulation (154,936 and 154,589
+  cycles). Its memory access counts come from SimX (179,366 cycles). Both
+  run the same kernel with the same instruction count, and the counts
+  depend on the tiling, not on timing.
+- The netlists are synthesized only: no placement, wires or clock tree. A
+  clock tree would raise both designs' idle power.
+- One energy factor scales CACTI's 22 nm figures to 7 nm for every RAM.

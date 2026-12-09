@@ -22,6 +22,11 @@
 
 `include "VX_platform.vh"
 
+// keep_hierarchy: synthesis flattens inside the cell but keeps the 256 cells
+// as instances of one module (a tile, as a systolic array is laid out), so the
+// cell is optimized once with its HardFloat submodules flattened, and a
+// flattened 16x16 array does not need ~10 GB in Yosys.
+(* keep_hierarchy = "yes" *)
 module VX_cmu_pe (
     input  wire        clk,
     input  wire        reset,

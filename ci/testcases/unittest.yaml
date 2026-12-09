@@ -5,6 +5,18 @@ defaults:
   xlen: [32, 64]
   tier: smoke
 tests:
+  - id: sw-memory-order
+    via: script
+    run: "make -C tests/unittest/memory_order run"
+    touches: [sim/simx/mem/memory.cpp, sim/common/dram_sim.cpp, sim/rtlsim/processor.cpp, tests/unittest/memory_order]
+  - id: sw-tx-arbiter
+    via: script
+    run: "make -C tests/unittest/tx_arbiter run"
+    touches: [sim/simx/types.h, tests/unittest/tx_arbiter]
+  - id: hw-issue-arbiter
+    via: script
+    run: "make -C hw/unittest/issue_arbiter run"
+    touches: [hw/rtl/core/VX_scoreboard.sv, hw/rtl/libs, sim/simx/core.cpp, sim/simx/issue_arbiter.h, hw/unittest/issue_arbiter]
   - id: hw-cmu-operand-ingress
     via: script
     run: "bash ci/test_cmu_operand_ingress.sh"

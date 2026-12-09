@@ -13,6 +13,7 @@
 
 #include <VX_types.h>
 #include "memory.h"
+#include <algorithm>
 #include <vector>
 #include <queue>
 #include <sstream>
@@ -35,7 +36,8 @@ private:
 	// the DRAM model: the platform stages the response and completes a
 	// registered valid/ready handshake at the device boundary, adding two
 	// cycles beyond the response register.
-	static constexpr uint64_t RSP_BOUNDARY_DELAY = 3;
+	// The pending queue below supplies the first of these boundary cycles.
+	static constexpr uint64_t RSP_BOUNDARY_DELAY = 2;
 
 	Memory*   simobject_;
 	Config    config_;
@@ -45,11 +47,12 @@ private:
 	Memory::PreSendHook pre_send_hook_;
 	mutable PerfStats perf_stats_;
 	struct DramCallbackArgs {
-		Memory::Impl* memsim;
 		MemReq request;
-		uint32_t bank_id;
 		std::shared_ptr<mem_block_t> rsp_data;  // captured at request time for reads
+		bool ready = false;
 	};
+	std::vector<std::queue<std::unique_ptr<DramCallbackArgs>>> pending_reqs_;
+	std::vector<std::unique_ptr<DramCallbackArgs>> retired_reqs_;
 
 public:
 	Impl(Memory* simobject, const Config& config)
@@ -57,6 +60,7 @@ public:
 		, config_(config)
 		, dram_sim_(config.num_banks, config.block_size, config.clock_ratio)
 		, ram_(nullptr)
+		, pending_reqs_(config.num_banks)
 	{
 		char sname[100];
 		snprintf(sname, 100, "%s-xbar", simobject->name().c_str());
@@ -80,9 +84,34 @@ public:
 
 	void reset() {
 		dram_sim_.reset();
+		for (auto& pending : pending_reqs_) {
+			while (!pending.empty()) {
+				// Ramulator may still own a callback across a device reset.
+				retired_reqs_.push_back(std::move(pending.front()));
+				pending.pop();
+			}
+		}
 	}
 
 	void tick() {
+		retired_reqs_.erase(std::remove_if(retired_reqs_.begin(), retired_reqs_.end(),
+			[](const auto& req) { return req->ready; }), retired_reqs_.end());
+		// The RTL platform retires requests in arrival order within each bank,
+		// including writes. A younger row hit cannot bypass an older row miss.
+		for (uint32_t i = 0; i < config_.num_banks; ++i) {
+			auto& pending = pending_reqs_.at(i);
+			if (pending.empty() || !pending.front()->ready)
+				continue;
+			auto& done = *pending.front();
+			if (!done.request.is_write()) {
+				MemRsp rsp{done.request.tag, done.request.hart_id, done.request.uuid};
+				rsp.data = done.rsp_data;
+				if (!mem_xbar_->RspIn.at(i).try_send(rsp, RSP_BOUNDARY_DELAY))
+					continue;
+				DT(3, simobject_->name() << " mem-rsp" << i << ": " << rsp);
+			}
+			pending.pop();
+		}
 		dram_sim_.tick();
 
 		for (uint32_t i = 0; i < config_.num_banks; ++i) {
@@ -125,27 +154,19 @@ public:
 			}
 
 			// enqueue the request to the memory system
-			auto req_args = new DramCallbackArgs{this, mem_req, i, rsp_data};
+			auto req_args = std::make_unique<DramCallbackArgs>();
+			req_args->request = mem_req;
+			req_args->rsp_data = rsp_data;
+			auto callback_args = req_args.get();
+			pending_reqs_.at(i).push(std::move(req_args));
 			dram_sim_.send_request(
 				mem_req.addr,
 				mem_req.is_write(),
 				[](void* arg)->bool {
-					auto rsp_args = reinterpret_cast<const DramCallbackArgs*>(arg);
-					if (rsp_args->request.is_write()) {
-						delete rsp_args;
-						return true;
-					} else {
-								MemRsp mem_rsp{rsp_args->request.tag, rsp_args->request.hart_id, rsp_args->request.uuid};
-						mem_rsp.data = rsp_args->rsp_data;
-						if (rsp_args->memsim->mem_xbar_->RspIn.at(rsp_args->bank_id).try_send(mem_rsp, RSP_BOUNDARY_DELAY)) {
-							DT(3, rsp_args->memsim->simobject_->name() << " mem-rsp" << rsp_args->bank_id << ": " << mem_rsp);
-							delete rsp_args;
-							return true;
-						}
-					}
-					return false; // stall
+					static_cast<DramCallbackArgs*>(arg)->ready = true;
+					return true;
 				},
-				req_args
+				callback_args
 			);
 
 			DT(3, simobject_->name() << " mem-req" << i << ": " << mem_req);

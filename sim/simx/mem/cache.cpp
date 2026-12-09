@@ -1900,7 +1900,7 @@ public:
       if (bank_rsp.empty())
         continue;
       auto &core_rsp = bank_rsp.peek();
-      if (simobject_->core_rsp_out.at(req_id).try_send(core_rsp, 0)) {
+      if (simobject_->core_rsp_out.at(req_id).try_send(core_rsp, config_.core_rsp_delay)) {
         DT(3, simobject_->name() << " core-rsp: " << core_rsp);
         bank_rsp.pop();
       }
@@ -2009,7 +2009,7 @@ private:
     uint64_t tag = mem_rsp.tag >> params_.log2_num_inputs;
     MemRsp core_rsp{tag, mem_rsp.hart_id, mem_rsp.uuid};
     core_rsp.data = mem_rsp.data;  // forward TLM payload through bypass
-    simobject_->core_rsp_out.at(req_id).send(core_rsp, 0);
+    simobject_->core_rsp_out.at(req_id).send(core_rsp, config_.core_rsp_delay);
     DT(3, simobject_->name() << " bypass-core-rsp: " << core_rsp);
     return true;
   }

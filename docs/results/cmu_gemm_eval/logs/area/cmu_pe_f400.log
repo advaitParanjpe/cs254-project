@@ -1,0 +1,561 @@
+make: Entering directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/dut'
+make -C .. timing PREFIX=cmu_pe_f400 \
+  TOP_LEVEL_ENTITY=VX_cmu_pe \
+  EXTRA_INCLUDE="-I/home/su5ti/cs254a/cmu-a/hw/rtl/cmu" \
+  EXTRA_CONFIGS=" -DVX_CFG_EXT_DXA_ENABLE  -DVX_CFG_EXT_F_DISABLE  -DVX_CFG_EXT_TCU_ENABLE  -DVX_CFG_TCU_TYPE=BHF"
+make[1]: Entering directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys'
+mkdir -p cmu_pe_f400_VX_cmu_pe
+/home/su5ti/cs254a/cmu-a/hw/scripts/gen_sources.sh -P -DNDEBUG -DVX_CFG_XLEN=32 -DVX_CFG_XLEN_32 -DSYNTHESIS -DASIC -DYOSYS -DVX_CFG_EXT_DXA_ENABLE  -DVX_CFG_EXT_F_DISABLE  -DVX_CFG_EXT_TCU_ENABLE  -DVX_CFG_TCU_TYPE=BHF -DVX_CFG_FPU_TYPE_STD -DVX_CFG_TCU_TYPE_BHF -I/home/su5ti/cs254a/cmu-a/build_unit/sw -I/home/su5ti/cs254a/cmu-a/build_unit/hw -I/home/su5ti/cs254a/cmu-a/hw/rtl -I/home/su5ti/cs254a/cmu-a/hw/rtl/libs -I/home/su5ti/cs254a/cmu-a/hw/rtl/interfaces -I/home/su5ti/cs254a/cmu-a/hw/rtl/core -I/home/su5ti/cs254a/cmu-a/hw/rtl/mem -I/home/su5ti/cs254a/cmu-a/hw/rtl/vm -I/home/su5ti/cs254a/cmu-a/hw/rtl/cache -I/home/su5ti/cs254a/cmu-a/hw/syn/libs/no_mem -I/home/su5ti/cs254a/cmu-a/hw/rtl/tcu -I/home/su5ti/cs254a/cmu-a/hw/rtl/tcu/bhf -J/home/su5ti/cs254a/cmu-a/third_party/hardfloat/source/RISCV -I/home/su5ti/cs254a/cmu-a/third_party/hardfloat/source -I/home/su5ti/cs254a/cmu-a/hw/rtl/dxa -I/home/su5ti/cs254a/cmu-a/hw/rtl/cmu -Ccmu_pe_f400_VX_cmu_pe/src
+/home/su5ti/cs254a/cmu-a/hw/scripts/sv2v.sh -tVX_cmu_pe -Icmu_pe_f400_VX_cmu_pe/src -ocmu_pe_f400_VX_cmu_pe/project.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tlb_pkg.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_axi_xbar.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_pe_switch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mux.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_bus_switch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_ibuffer_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mmu.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_wallace_mul.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_coalescer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lsu_adapter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/recFNToIN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lzc.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_pe.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_gbar_bus_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_priority_arbiter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lsu_mem_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_shift_register.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_cmd.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_pending_size.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cta_dispatch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_amo.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_transpose.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_cwriter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_decode_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/Vortex_axi.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_pipe_register.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_popcount.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_repl.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lmem_switch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_to_avs.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_matrix_arbiter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_local_mem.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_sched_unlock_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_spad.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cluster.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_ticket_lock.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dcr_flush.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_result_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_onehot_encoder.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_skid_buffer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tlb_l1.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_ks_adder.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dcr_flush_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_switch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_placeholder.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dcr_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_decompressor.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_bus_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cyclic_arbiter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_engine.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_uuid_gen.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_bus_slice.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_operands_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mm_axi_xbar.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mmu_snoop.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dcr_csr_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_priority_encoder.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_xbar.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_gmem_req.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dp_ram_asic.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lsu_slice.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_fetch_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_agu.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_abuf.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_trace_pkg.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_sched_csr_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_gto_arbiter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_bhf_fp8mul.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_tags.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_sp_ram_asic.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_worker_req_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_fanout_buffer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_data_adapter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_scheduler.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_nz_iterator.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_toggle_buffer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_scoreboard_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/addRecFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_setup.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_issue_sched_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lsu_scheduler.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_smem_wr.sv
+file: cmu_pe_f400_VX_cmu_pe/src/HardFloat_rawFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_core.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_fork.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_cluster.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_mshr.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mmu_dcr.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_pack.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/divSqrtRecFN_small.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_issue.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_bhf_fadd.sv
+file: cmu_pe_f400_VX_cmu_pe/src/recFNToRecFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_wctl_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_decode_sched_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_execute_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_serial_mul.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_desc_table.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_txbar_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tlb_l2.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_acc.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_fetch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_socket.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_data.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_sp_mux.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_uop_sequencer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tlb_bus_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_generic_arbiter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_bypass.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_kmu.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_scheduler.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_demux.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_ptw.sv
+file: cmu_pe_f400_VX_cmu_pe/src/divSqrtRecFN_medium.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_completion.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_reset_relay.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_scan.sv
+file: cmu_pe_f400_VX_cmu_pe/src/mulRecFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_pkg.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_req_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_allocator.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_fold_mul.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_alu_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_pe_serializer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_axi_slice.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dispatcher.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_fifo_queue.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_bar_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lane_gather.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_membus_from_axi.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_csa_mod4.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_divider.sv
+file: cmu_pe_f400_VX_cmu_pe/src/recFNToFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_decode.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_mx_scale.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_elastic_buffer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_graphics.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_clockgate.sv
+file: cmu_pe_f400_VX_cmu_pe/src/Vortex.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_fadd.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_ptw_cache.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lsu_sched_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_core.sv
+file: cmu_pe_f400_VX_cmu_pe/src/iNToRecFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_to_axi.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_fedp_bhf.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_branch_ctl_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mm_axi_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_wrap.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_watchdog.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lsu_mem_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lsu_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_bus_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/HardFloat_specialize.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_flush.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dcr_data.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_bank_adapter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_axi_write_ack.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_alu_int.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_bits_insert.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lsu_agu.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_socket.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_join.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_gpu_pkg.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_dispatch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_serial_div.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_alu_muldiv.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_amo_alu.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_multiplier.sv
+file: cmu_pe_f400_VX_cmu_pe/src/compareRecFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_gbar_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_split_join.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_worker.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_gfx_uops.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_req_bus_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_ptw_walker.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_scoreboard.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_uops.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_xpoint.sv
+file: cmu_pe_f400_VX_cmu_pe/src/divSqrtFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_commit_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_pkg.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_sp_ram.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_array.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_operands.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_scope_switch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/HardFloat_primitives.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_ibuffer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/bsg_hardfloat_pkg.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_commit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_bits_concat.sv
+file: cmu_pe_f400_VX_cmu_pe/src/isSigNaNRecFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_buffer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_amo_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_index_queue.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_lane_dispatch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_execute.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_rr_arbiter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_kmu_bus_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_warp_ctl_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tlb_flush_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_commit_sched_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/fNToRecFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_writeback_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_lockstep.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_unpack.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_csr_data.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tlb_cam.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_opc_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tlb_mshr.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_gbar_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_xbar.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dcr_bus_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_find_first.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_sfu_csr_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tlb_bus_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_uop_packld.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mmu_fault_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_bhf_fmul.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_onehot_mux.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_operand_ingress.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_sfu_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_addr_gen.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_bank.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cache_init.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_index_buffer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_from_axi.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_bypass_buffer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_tbuf.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_ipdom_stack.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_bbuf.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dispatch_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_issue_slice.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_wgmma.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mm_axi_slice.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_csa_tree.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_axi_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_edge_trigger.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_csa_32.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_mem_axi_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_dispatch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dp_ram.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_core.sv
+file: cmu_pe_f400_VX_cmu_pe/src/bsg_counting_leading_zeros.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_sequencer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/divSqrtRecFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_onehot_shift.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_datapath.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_meta.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_reduce_tree.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_membus_to_axi.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_stream_omega.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_async_ram_patch.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_cmu_fma.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_tcu_dsm.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_elastic_adapter.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_csr_unit.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_schedule_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_dxa_core.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_txbar_bus_if.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_kmu_bus_arb.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_bits_remove.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_scope_tap.sv
+file: cmu_pe_f400_VX_cmu_pe/src/mulAddRecFN.v
+file: cmu_pe_f400_VX_cmu_pe/src/VX_pipe_buffer.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_power_ram_monitor.sv
+file: cmu_pe_f400_VX_cmu_pe/src/VX_csa_42.sv
+/home/su5ti/tools/sv2v/bin/sv2v --top=VX_cmu_pe   -Icmu_pe_f400_VX_cmu_pe/src  cmu_pe_f400_VX_cmu_pe/src/VX_stream_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_tlb_pkg.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_axi_xbar.sv cmu_pe_f400_VX_cmu_pe/src/VX_pe_switch.sv cmu_pe_f400_VX_cmu_pe/src/VX_mux.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_bus_switch.sv cmu_pe_f400_VX_cmu_pe/src/VX_ibuffer_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_mmu.sv cmu_pe_f400_VX_cmu_pe/src/VX_wallace_mul.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_coalescer.sv cmu_pe_f400_VX_cmu_pe/src/VX_lsu_adapter.sv cmu_pe_f400_VX_cmu_pe/src/recFNToIN.v cmu_pe_f400_VX_cmu_pe/src/VX_lzc.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_pe.sv cmu_pe_f400_VX_cmu_pe/src/VX_gbar_bus_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_priority_arbiter.sv cmu_pe_f400_VX_cmu_pe/src/VX_lsu_mem_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_shift_register.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_cmd.sv cmu_pe_f400_VX_cmu_pe/src/VX_pending_size.sv cmu_pe_f400_VX_cmu_pe/src/VX_cta_dispatch.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_amo.sv cmu_pe_f400_VX_cmu_pe/src/VX_transpose.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_cwriter.sv cmu_pe_f400_VX_cmu_pe/src/VX_decode_if.sv cmu_pe_f400_VX_cmu_pe/src/Vortex_axi.sv cmu_pe_f400_VX_cmu_pe/src/VX_pipe_register.sv cmu_pe_f400_VX_cmu_pe/src/VX_popcount.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_repl.sv cmu_pe_f400_VX_cmu_pe/src/VX_lmem_switch.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_to_avs.sv cmu_pe_f400_VX_cmu_pe/src/VX_matrix_arbiter.sv cmu_pe_f400_VX_cmu_pe/src/VX_local_mem.sv cmu_pe_f400_VX_cmu_pe/src/VX_sched_unlock_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_spad.sv cmu_pe_f400_VX_cmu_pe/src/VX_cluster.sv cmu_pe_f400_VX_cmu_pe/src/VX_ticket_lock.sv cmu_pe_f400_VX_cmu_pe/src/VX_dcr_flush.sv cmu_pe_f400_VX_cmu_pe/src/VX_result_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_onehot_encoder.sv cmu_pe_f400_VX_cmu_pe/src/VX_skid_buffer.sv cmu_pe_f400_VX_cmu_pe/src/VX_tlb_l1.sv cmu_pe_f400_VX_cmu_pe/src/VX_ks_adder.sv cmu_pe_f400_VX_cmu_pe/src/VX_dcr_flush_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_stream_switch.sv cmu_pe_f400_VX_cmu_pe/src/VX_placeholder.sv cmu_pe_f400_VX_cmu_pe/src/VX_dcr_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_decompressor.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_bus_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_cyclic_arbiter.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_engine.sv cmu_pe_f400_VX_cmu_pe/src/VX_uuid_gen.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_bus_slice.sv cmu_pe_f400_VX_cmu_pe/src/VX_operands_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_mm_axi_xbar.sv cmu_pe_f400_VX_cmu_pe/src/VX_mmu_snoop.sv cmu_pe_f400_VX_cmu_pe/src/VX_dcr_csr_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_priority_encoder.sv cmu_pe_f400_VX_cmu_pe/src/VX_stream_xbar.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_gmem_req.sv cmu_pe_f400_VX_cmu_pe/src/VX_dp_ram_asic.v cmu_pe_f400_VX_cmu_pe/src/VX_lsu_slice.sv cmu_pe_f400_VX_cmu_pe/src/VX_fetch_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_agu.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_abuf.sv cmu_pe_f400_VX_cmu_pe/src/VX_trace_pkg.sv cmu_pe_f400_VX_cmu_pe/src/VX_sched_csr_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_gto_arbiter.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_bhf_fp8mul.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_tags.sv cmu_pe_f400_VX_cmu_pe/src/VX_sp_ram_asic.v cmu_pe_f400_VX_cmu_pe/src/VX_dxa_worker_req_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_fanout_buffer.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_data_adapter.sv cmu_pe_f400_VX_cmu_pe/src/VX_scheduler.sv cmu_pe_f400_VX_cmu_pe/src/VX_nz_iterator.sv cmu_pe_f400_VX_cmu_pe/src/VX_toggle_buffer.sv cmu_pe_f400_VX_cmu_pe/src/VX_scoreboard_if.sv cmu_pe_f400_VX_cmu_pe/src/addRecFN.v cmu_pe_f400_VX_cmu_pe/src/VX_dxa_setup.sv cmu_pe_f400_VX_cmu_pe/src/VX_issue_sched_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_lsu_scheduler.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_smem_wr.sv cmu_pe_f400_VX_cmu_pe/src/HardFloat_rawFN.v cmu_pe_f400_VX_cmu_pe/src/VX_core.sv cmu_pe_f400_VX_cmu_pe/src/VX_stream_fork.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_cluster.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_mshr.sv cmu_pe_f400_VX_cmu_pe/src/VX_mmu_dcr.sv cmu_pe_f400_VX_cmu_pe/src/VX_stream_pack.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_unit.sv cmu_pe_f400_VX_cmu_pe/src/divSqrtRecFN_small.v cmu_pe_f400_VX_cmu_pe/src/VX_issue.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_bhf_fadd.sv cmu_pe_f400_VX_cmu_pe/src/recFNToRecFN.v cmu_pe_f400_VX_cmu_pe/src/VX_wctl_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_decode_sched_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_execute_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_serial_mul.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_desc_table.sv cmu_pe_f400_VX_cmu_pe/src/VX_txbar_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_tlb_l2.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_acc.sv cmu_pe_f400_VX_cmu_pe/src/VX_fetch.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_socket.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_data.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_sp_mux.sv cmu_pe_f400_VX_cmu_pe/src/VX_uop_sequencer.sv cmu_pe_f400_VX_cmu_pe/src/VX_tlb_bus_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_generic_arbiter.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_bypass.sv cmu_pe_f400_VX_cmu_pe/src/VX_kmu.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_scheduler.sv cmu_pe_f400_VX_cmu_pe/src/VX_demux.sv cmu_pe_f400_VX_cmu_pe/src/VX_ptw.sv cmu_pe_f400_VX_cmu_pe/src/divSqrtRecFN_medium.v cmu_pe_f400_VX_cmu_pe/src/VX_dxa_completion.sv cmu_pe_f400_VX_cmu_pe/src/VX_reset_relay.sv cmu_pe_f400_VX_cmu_pe/src/VX_scan.sv cmu_pe_f400_VX_cmu_pe/src/mulRecFN.v cmu_pe_f400_VX_cmu_pe/src/VX_tcu_pkg.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_req_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_allocator.sv cmu_pe_f400_VX_cmu_pe/src/VX_fold_mul.sv cmu_pe_f400_VX_cmu_pe/src/VX_alu_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_pe_serializer.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_axi_slice.sv cmu_pe_f400_VX_cmu_pe/src/VX_dispatcher.sv cmu_pe_f400_VX_cmu_pe/src/VX_fifo_queue.sv cmu_pe_f400_VX_cmu_pe/src/VX_bar_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_lane_gather.sv cmu_pe_f400_VX_cmu_pe/src/VX_membus_from_axi.sv cmu_pe_f400_VX_cmu_pe/src/VX_csa_mod4.sv cmu_pe_f400_VX_cmu_pe/src/VX_divider.sv cmu_pe_f400_VX_cmu_pe/src/recFNToFN.v cmu_pe_f400_VX_cmu_pe/src/VX_decode.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_mx_scale.sv cmu_pe_f400_VX_cmu_pe/src/VX_elastic_buffer.sv cmu_pe_f400_VX_cmu_pe/src/VX_graphics.sv cmu_pe_f400_VX_cmu_pe/src/VX_clockgate.sv cmu_pe_f400_VX_cmu_pe/src/Vortex.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_fadd.sv cmu_pe_f400_VX_cmu_pe/src/VX_ptw_cache.sv cmu_pe_f400_VX_cmu_pe/src/VX_lsu_sched_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_core.sv cmu_pe_f400_VX_cmu_pe/src/iNToRecFN.v cmu_pe_f400_VX_cmu_pe/src/VX_mem_to_axi.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_fedp_bhf.sv cmu_pe_f400_VX_cmu_pe/src/VX_branch_ctl_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_mm_axi_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_wrap.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_watchdog.sv cmu_pe_f400_VX_cmu_pe/src/VX_lsu_mem_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_lsu_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_bus_arb.sv cmu_pe_f400_VX_cmu_pe/src/HardFloat_specialize.v cmu_pe_f400_VX_cmu_pe/src/VX_cache_flush.sv cmu_pe_f400_VX_cmu_pe/src/VX_dcr_data.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_bank_adapter.sv cmu_pe_f400_VX_cmu_pe/src/VX_axi_write_ack.sv cmu_pe_f400_VX_cmu_pe/src/VX_alu_int.sv cmu_pe_f400_VX_cmu_pe/src/VX_bits_insert.sv cmu_pe_f400_VX_cmu_pe/src/VX_lsu_agu.sv cmu_pe_f400_VX_cmu_pe/src/VX_socket.sv cmu_pe_f400_VX_cmu_pe/src/VX_stream_join.sv cmu_pe_f400_VX_cmu_pe/src/VX_gpu_pkg.sv cmu_pe_f400_VX_cmu_pe/src/VX_stream_dispatch.sv cmu_pe_f400_VX_cmu_pe/src/VX_serial_div.sv cmu_pe_f400_VX_cmu_pe/src/VX_alu_muldiv.sv cmu_pe_f400_VX_cmu_pe/src/VX_amo_alu.sv cmu_pe_f400_VX_cmu_pe/src/VX_multiplier.sv cmu_pe_f400_VX_cmu_pe/src/compareRecFN.v cmu_pe_f400_VX_cmu_pe/src/VX_gbar_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_split_join.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_worker.sv cmu_pe_f400_VX_cmu_pe/src/VX_gfx_uops.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_req_bus_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_ptw_walker.sv cmu_pe_f400_VX_cmu_pe/src/VX_scoreboard.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_uops.sv cmu_pe_f400_VX_cmu_pe/src/VX_stream_xpoint.sv cmu_pe_f400_VX_cmu_pe/src/divSqrtFN.v cmu_pe_f400_VX_cmu_pe/src/VX_commit_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_pkg.sv cmu_pe_f400_VX_cmu_pe/src/VX_sp_ram.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_array.sv cmu_pe_f400_VX_cmu_pe/src/VX_operands.sv cmu_pe_f400_VX_cmu_pe/src/VX_scope_switch.sv cmu_pe_f400_VX_cmu_pe/src/HardFloat_primitives.v cmu_pe_f400_VX_cmu_pe/src/VX_ibuffer.sv cmu_pe_f400_VX_cmu_pe/src/bsg_hardfloat_pkg.sv cmu_pe_f400_VX_cmu_pe/src/VX_commit.sv cmu_pe_f400_VX_cmu_pe/src/VX_bits_concat.sv cmu_pe_f400_VX_cmu_pe/src/isSigNaNRecFN.v cmu_pe_f400_VX_cmu_pe/src/VX_stream_buffer.sv cmu_pe_f400_VX_cmu_pe/src/VX_amo_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_index_queue.sv cmu_pe_f400_VX_cmu_pe/src/VX_lane_dispatch.sv cmu_pe_f400_VX_cmu_pe/src/VX_execute.sv cmu_pe_f400_VX_cmu_pe/src/VX_rr_arbiter.sv cmu_pe_f400_VX_cmu_pe/src/VX_kmu_bus_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_warp_ctl_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_tlb_flush_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_commit_sched_if.sv cmu_pe_f400_VX_cmu_pe/src/fNToRecFN.v cmu_pe_f400_VX_cmu_pe/src/VX_writeback_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_lockstep.sv cmu_pe_f400_VX_cmu_pe/src/VX_stream_unpack.sv cmu_pe_f400_VX_cmu_pe/src/VX_csr_data.sv cmu_pe_f400_VX_cmu_pe/src/VX_tlb_cam.sv cmu_pe_f400_VX_cmu_pe/src/VX_opc_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_tlb_mshr.sv cmu_pe_f400_VX_cmu_pe/src/VX_gbar_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_xbar.sv cmu_pe_f400_VX_cmu_pe/src/VX_dcr_bus_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_find_first.sv cmu_pe_f400_VX_cmu_pe/src/VX_sfu_csr_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_tlb_bus_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_uop_packld.sv cmu_pe_f400_VX_cmu_pe/src/VX_mmu_fault_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_bhf_fmul.sv cmu_pe_f400_VX_cmu_pe/src/VX_onehot_mux.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_operand_ingress.sv cmu_pe_f400_VX_cmu_pe/src/VX_sfu_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_addr_gen.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_bank.sv cmu_pe_f400_VX_cmu_pe/src/VX_cache_init.sv cmu_pe_f400_VX_cmu_pe/src/VX_index_buffer.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_from_axi.sv cmu_pe_f400_VX_cmu_pe/src/VX_bypass_buffer.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_tbuf.sv cmu_pe_f400_VX_cmu_pe/src/VX_ipdom_stack.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_bbuf.sv cmu_pe_f400_VX_cmu_pe/src/VX_dispatch_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_issue_slice.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_wgmma.sv cmu_pe_f400_VX_cmu_pe/src/VX_mm_axi_slice.sv cmu_pe_f400_VX_cmu_pe/src/VX_csa_tree.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_axi_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_edge_trigger.sv cmu_pe_f400_VX_cmu_pe/src/VX_csa_32.sv cmu_pe_f400_VX_cmu_pe/src/VX_mem_axi_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_dispatch.sv cmu_pe_f400_VX_cmu_pe/src/VX_dp_ram.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_core.sv cmu_pe_f400_VX_cmu_pe/src/bsg_counting_leading_zeros.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_sequencer.sv cmu_pe_f400_VX_cmu_pe/src/divSqrtRecFN.v cmu_pe_f400_VX_cmu_pe/src/VX_onehot_shift.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_datapath.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_meta.sv cmu_pe_f400_VX_cmu_pe/src/VX_reduce_tree.sv cmu_pe_f400_VX_cmu_pe/src/VX_membus_to_axi.sv cmu_pe_f400_VX_cmu_pe/src/VX_stream_omega.sv cmu_pe_f400_VX_cmu_pe/src/VX_async_ram_patch.sv cmu_pe_f400_VX_cmu_pe/src/VX_cmu_fma.sv cmu_pe_f400_VX_cmu_pe/src/VX_tcu_dsm.sv cmu_pe_f400_VX_cmu_pe/src/VX_elastic_adapter.sv cmu_pe_f400_VX_cmu_pe/src/VX_csr_unit.sv cmu_pe_f400_VX_cmu_pe/src/VX_schedule_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_dxa_core.sv cmu_pe_f400_VX_cmu_pe/src/VX_txbar_bus_if.sv cmu_pe_f400_VX_cmu_pe/src/VX_kmu_bus_arb.sv cmu_pe_f400_VX_cmu_pe/src/VX_bits_remove.sv cmu_pe_f400_VX_cmu_pe/src/VX_scope_tap.sv cmu_pe_f400_VX_cmu_pe/src/mulAddRecFN.v cmu_pe_f400_VX_cmu_pe/src/VX_pipe_buffer.sv cmu_pe_f400_VX_cmu_pe/src/VX_power_ram_monitor.sv cmu_pe_f400_VX_cmu_pe/src/VX_csa_42.sv -v -w cmu_pe_f400_VX_cmu_pe/project.v
+# Remove severity/control system-task lines yosys can't synthesize
+# (atal/rror/arning/nfo/top are used by the cvfpu sources).
+sed -ri '/^[[:space:]]*[$](finish|display|fatal|error|warning|info|stop)/d' cmu_pe_f400_VX_cmu_pe/project.v
+echo /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/cmu_pe_f400_VX_cmu_pe/project.v > cmu_pe_f400_VX_cmu_pe/sources.txt
+/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/install.sh --install-dir=/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7 --vt=rvt
+ASAP7 rvt collateral is already installed in /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7
+cd cmu_pe_f400_VX_cmu_pe; TOP=VX_cmu_pe \
+SRC_FILE=sources.txt \
+SDC_FILE=/home/su5ti/cs254a/cmu-a/hw/syn/yosys/project.sdc \
+BB_MODULES="VX_dp_ram_asic,VX_sp_ram_asic" \
+CLOCK_FREQ=400 \
+DELAY_UNC=0.02 \
+DELAY_IO=0.05 \
+DFF_DONT_USE="*DFFHQx4* *DFFLQx4*" \
+ABC_DRIVER_CELL=BUFx4_ASAP7_75t_R \
+ABC_LOAD=5.0 \
+ABC_COMB_DCH=1 \
+YOSYS_FLATTEN=1 \
+YOSYS_SHARE=1 \
+SAIF_FILE="" \
+SAIF_INST="" \
+PDK=asap7 \
+LIB_TGT=/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib \
+TOOL_DIR=/home/su5ti/cs254a/cmu-a/hw/scripts \
+RUN_STA=1 \
+/home/su5ti/cs254a/cmu-a/hw/syn/yosys/run_synth.sh
+[run_synth] TOP=VX_cmu_pe  RUN_SYNTH=1 RUN_MAP=1 RUN_STA=1
+[run_synth] PDK=asap7  Liberty=1
+[run_synth] Sources=1  Incdirs=0  Defines=0
+[run_synth] ABC_PERIOD=2500.0 ps
+[run_synth] Resolved SDC: out/VX_cmu_pe.resolved.sdc
+[run_synth] ABC constraints: out/VX_cmu_pe.abc.constr
+[run_synth] Writing out/synth.ys
+TIME gen-ys            stage=00:00:00  total=00:00:00
+[run_synth] /home/su5ti/tools/yosys/bin/yosys -q -s out/synth.ys -l reports/yosys.log
+Warning: Selection "VX_dp_ram_asic" did not match any module.
+Warning: Selection "VX_sp_ram_asic" did not match any module.
+TIME yosys             stage=00:00:10  total=00:00:11
+TIME strip-signed      stage=00:00:00  total=00:00:11
+[run_synth] Running SRAM Area Estimator...
+/home/su5ti/cs254a/cmu-a/hw/syn/yosys/sram_cost.py:44: SyntaxWarning: invalid escape sequence '\V'
+  """
+
+================================================================================
+SRAM AREA ESTIMATION (Connectivity Inference)
+  Top Module  : VX_cmu_pe
+  Target RAMs : ['VX_dp_ram_asic', 'VX_sp_ram_asic']
+  Scanning    : Data Ports=['wdata', 'rdata'] | Addr Ports=['addr', 'waddr', 'raddr']
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+TOTAL SRAM ESTIMATED AREA: 0.0000 um^2
+================================================================================
+
+[run_synth] TOP=VX_cmu_pe NETLIST=out/VX_cmu_pe_mapped.v LIB_TGT=/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib LIB_ROOT= SDC_FILE=out/VX_cmu_pe.resolved.sdc RPT_DIR=reports SAIF_FILE= SAIF_INST= /home/su5ti/tools/sta/bin/sta /home/su5ti/cs254a/cmu-a/hw/syn/yosys/run_sta.tcl
+OpenSTA 3.1.0 2f6ccdaeee Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+read_liberty /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19966, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19999, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20032, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20065, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20098, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20131, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20164, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21560, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21593, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21626, timing group from output port.
+read_verilog out/VX_cmu_pe_mapped.v
+link_design VX_cmu_pe
+read_sdc out/VX_cmu_pe.resolved.sdc
+INFO: Using clock port: clk
+INFO: Found reset ports: _d0ce4d5553570000_p_Port
+ time 1ns
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1pW
+ distance 1um
+Clock                   Period          Waveform
+----------------------------------------------------
+clk                       2.50        0.00      1.25
+ext_clk                   2.50        0.00      1.25
+wns max -0.0136
+tns max -0.1686
+worst slack max -0.0136
+Startpoint: in_valid (input port clocked by ext_clk)
+Endpoint: _8730_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock ext_clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.125    0.125 ^ input external delay
+   0.000    0.125 ^ in_valid (in)
+   0.029    0.154 ^ _4388_/Y (HB1xp67_ASAP7_75t_R)
+   0.044    0.198 ^ _4391_/Y (HB1xp67_ASAP7_75t_R)
+   0.059    0.257 ^ _4392_/Y (HB1xp67_ASAP7_75t_R)
+   0.023    0.280 v _4393_/Y (NAND2xp33_ASAP7_75t_R)
+   0.014    0.294 ^ _4394_/Y (OAI21xp5_ASAP7_75t_R)
+   0.000    0.294 ^ _8730_/D (DFFHQNx1_ASAP7_75t_R)
+            0.294   data arrival time
+
+   2.500    2.500   clock clk (rise edge)
+   0.000    2.500   clock network delay (ideal)
+  -0.050    2.450   clock uncertainty
+   0.000    2.450   clock reconvergence pessimism
+            2.450 ^ _8730_/CLK (DFFHQNx1_ASAP7_75t_R)
+  -0.019    2.431   library setup time
+            2.431   data required time
+-----------------------------------------------------------
+            2.431   data required time
+           -0.294   data arrival time
+-----------------------------------------------------------
+            2.137   slack (MET)
+
+
+Startpoint: _8730_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: out_b[3] (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _8730_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.060    0.060 ^ _8730_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.027    0.087 ^ _4635_/Y (BUFx6f_ASAP7_75t_R)
+   0.025    0.112 ^ _4636_/Y (BUFx3_ASAP7_75t_R)
+   0.022    0.134 v _4669_/Y (OAI21xp5_ASAP7_75t_R)
+   0.036    0.170 ^ _4670_/Y (NAND2xp5_ASAP7_75t_R)
+   0.029    0.198 v _4671_/Y (NOR3x1_ASAP7_75t_R)
+   0.036    0.235 ^ _4677_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.035    0.269 v _4705_/Y (NAND4xp25_ASAP7_75t_R)
+   0.047    0.317 ^ _4720_/Y (NOR3xp33_ASAP7_75t_R)
+   0.036    0.353 v _4721_/Y (AOI21xp5_ASAP7_75t_R)
+   0.031    0.384 ^ _4781_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.022    0.405 v _4783_/Y (NOR2xp33_ASAP7_75t_R)
+   0.046    0.451 ^ _4784_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.025    0.476 v _4907_/Y (NOR2xp67_ASAP7_75t_R)
+   0.036    0.511 ^ _4908_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.038    0.549 ^ _4909_/Y (XOR2xp5_ASAP7_75t_R)
+   0.037    0.586 v _4911_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.047    0.634 ^ _4914_/Y (AOI21xp5_ASAP7_75t_R)
+   0.046    0.680 ^ _4976_/Y (AND4x1_ASAP7_75t_R)
+   0.028    0.708 ^ _4986_/Y (BUFx3_ASAP7_75t_R)
+   0.026    0.734 ^ _5108_/Y (BUFx3_ASAP7_75t_R)
+   0.020    0.754 v _5289_/Y (NAND3xp33_ASAP7_75t_R)
+   0.028    0.782 ^ _5290_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.019    0.801 v _5651_/Y (NOR3xp33_ASAP7_75t_R)
+   0.021    0.822 ^ _5652_/Y (AOI21xp5_ASAP7_75t_R)
+   0.025    0.848 v _5656_/Y (OAI21xp5_ASAP7_75t_R)
+   0.040    0.887 ^ _5657_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.027    0.914 v _5904_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.048    0.962 ^ _5906_/Y (NOR3xp33_ASAP7_75t_R)
+   0.038    1.000 v _5908_/Y (NOR2xp67_ASAP7_75t_R)
+   0.038    1.038 ^ _6009_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.032    1.070 v _6555_/Y (NAND4xp75_ASAP7_75t_R)
+   0.027    1.097 ^ _6669_/Y (OAI21x1_ASAP7_75t_R)
+   0.032    1.129 v _6671_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.041    1.170 v _6672_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.061    1.231 v _6705_/Y (OR5x1_ASAP7_75t_R)
+   0.049    1.280 ^ _6834_/Y (NOR5xp2_ASAP7_75t_R)
+   0.035    1.315 v _6838_/Y (NOR2xp33_ASAP7_75t_R)
+   0.047    1.362 ^ _6839_/Y (XOR2x2_ASAP7_75t_R)
+   0.050    1.413 ^ _6856_/Y (AND5x1_ASAP7_75t_R)
+   0.030    1.443 ^ _7023_/Y (AND2x2_ASAP7_75t_R)
+   0.035    1.478 v _7030_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.041    1.520 v _7108_/Y (XNOR2x2_ASAP7_75t_R)
+   0.047    1.567 ^ _7113_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.039    1.606 v _7116_/Y (OAI211xp5_ASAP7_75t_R)
+   0.041    1.646 ^ _7139_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.051    1.698 v _7152_/Y (XNOR2x2_ASAP7_75t_R)
+   0.040    1.738 v _8007_/Y (OR4x1_ASAP7_75t_R)
+   0.021    1.759 ^ _8024_/Y (AOI21xp5_ASAP7_75t_R)
+   0.044    1.803 v _8151_/Y (OAI32xp33_ASAP7_75t_R)
+   0.047    1.851 ^ _8159_/Y (NOR3x1_ASAP7_75t_R)
+   0.030    1.881 v _8166_/Y (NAND4xp75_ASAP7_75t_R)
+   0.048    1.929 v _8179_/Y (OR4x1_ASAP7_75t_R)
+   0.030    1.959 v _8180_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.053    2.012 ^ _8186_/Y (O2A1O1Ixp5_ASAP7_75t_R)
+   0.039    2.051 v _8190_/Y (AOI21x1_ASAP7_75t_R)
+   0.042    2.093 v _8198_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.023    2.116 ^ _8203_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.045    2.162 v _8218_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.059    2.221 ^ _8228_/Y (OAI211xp5_ASAP7_75t_R)
+   0.030    2.251 v _8243_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.032    2.283 v _8244_/Y (BUFx3_ASAP7_75t_R)
+   0.028    2.310 v _8555_/Y (OR2x2_ASAP7_75t_R)
+   0.030    2.340 ^ _8623_/Y (NAND2x1_ASAP7_75t_R)
+   0.025    2.365 v _8639_/Y (OAI33xp33_ASAP7_75t_R)
+   0.023    2.389 v _8640_/Y (BUFx2_ASAP7_75t_R)
+   0.000    2.389 v out_b[3] (out)
+            2.389   data arrival time
+
+   2.500    2.500   clock ext_clk (rise edge)
+   0.000    2.500   clock network delay (ideal)
+   0.000    2.500   clock reconvergence pessimism
+  -0.125    2.375   output external delay
+            2.375   data required time
+-----------------------------------------------------------
+            2.375   data required time
+           -2.389   data arrival time
+-----------------------------------------------------------
+           -0.014   slack (VIOLATED)
+
+
+Startpoint: _8804_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _8804_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _8804_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.045    0.045 ^ _8804_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.013    0.058 v _4588_/Y (OAI21xp5_ASAP7_75t_R)
+   0.000    0.058 v _8804_/D (DFFHQNx1_ASAP7_75t_R)
+            0.058   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.050    0.050   clock uncertainty
+   0.000    0.050   clock reconvergence pessimism
+            0.050 ^ _8804_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.009    0.059   library hold time
+            0.059   data required time
+-----------------------------------------------------------
+            0.059   data required time
+           -0.058   data arrival time
+-----------------------------------------------------------
+           -0.001   slack (VIOLATED)
+
+
+Startpoint: _8827_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: out_a[15] (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _8827_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.044    0.044 v _8827_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.008    0.051 ^ _4382_/Y (INVx1_ASAP7_75t_R)
+   0.000    0.051 ^ out_a[15] (out)
+            0.051   data arrival time
+
+   0.000    0.000   clock ext_clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000   clock reconvergence pessimism
+  -0.125   -0.125   output external delay
+           -0.125   data required time
+-----------------------------------------------------------
+           -0.125   data required time
+           -0.051   data arrival time
+-----------------------------------------------------------
+            0.176   slack (MET)
+
+
+INFO: SAIF_FILE not provided; power is vectorless/default.
+STA done.
+TIME sta               stage=00:00:03  total=00:00:14
+
+DONE. Top: VX_cmu_pe  |  RUN_SYNTH=1  RUN_MAP=1  RUN_STA=1
+TOTAL ELAPSED: 00:00:14
+synth_summary.csv  area=378.963 um^2  Fmax=397.836 MHz  WNS=-0.0136 ns  cells=4447
+make[1]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys'
+make: Leaving directory '/home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/dut'

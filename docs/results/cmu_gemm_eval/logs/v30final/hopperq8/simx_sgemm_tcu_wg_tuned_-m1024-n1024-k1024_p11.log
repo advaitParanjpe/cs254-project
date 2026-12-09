@@ -1,0 +1,54 @@
+make: Entering directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/tests/regression/sgemm_tcu_wg_tuned'
+CONFIGS="-DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_ICACHES=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_TCU_FEDP2K -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DWGMMA_NRC=32 -DWGMMA_SS -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_L2_ENABLE -DVX_CFG_L2_SIZE=524288 -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DITYPE=fp16 -DOTYPE=fp32 -DPERF_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE"     make -C /home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/simx DESTDIR=/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime
+make[1]: Entering directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/simx'
+DESTDIR=/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime make -C /home/su5ti/cs254a/cmu-a/build_hopperq8/sim/simx /home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/libsimx.so
+make[2]: Entering directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sim/simx'
+make[2]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sim/simx'
+make[1]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/simx'
+make: Leaving directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/tests/regression/sgemm_tcu_wg_tuned'
+make: Entering directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/tests/regression/sgemm_tcu_wg_tuned'
+CONFIGS="-DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_ICACHES=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_TCU_FEDP2K -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DWGMMA_NRC=32 -DWGMMA_SS -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_L2_ENABLE -DVX_CFG_L2_SIZE=524288 -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DITYPE=fp16 -DOTYPE=fp32 -DPERF_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE"     make -C /home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/stub DESTDIR=/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime
+make[1]: Entering directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/stub'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/stub'
+CONFIGS="-DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_ICACHES=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_TCU_FEDP2K -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DWGMMA_NRC=32 -DWGMMA_SS -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_L2_ENABLE -DVX_CFG_L2_SIZE=524288 -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DITYPE=fp16 -DOTYPE=fp32 -DPERF_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE"     make -C /home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/simx DESTDIR=/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime
+make[1]: Entering directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/simx'
+DESTDIR=/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime make -C /home/su5ti/cs254a/cmu-a/build_hopperq8/sim/simx /home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/libsimx.so
+make[2]: Entering directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sim/simx'
+make[2]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sim/simx'
+make[1]: Leaving directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime/simx'
+LD_LIBRARY_PATH=/home/su5ti/cs254a/cmu-a/build_hopperq8/sw/runtime: VORTEX_DRIVER=simx ./sgemm_tcu_wg_tuned -m1024 -n1024 -k1024
+open device connection
+input type: fp16, output type: fp32
+WGMMA tile: M=8, N=32, K=8
+CTA tile: M=32, N=64, K stage=64 (warps=8 as 4x2)
+grid: 16x32
+block: 64x1
+matrix A: 1024x1024
+matrix B: 1024x1024
+smem: 24576 bytes
+allocate device memory
+A_addr=0x10000
+B_addr=0x210000
+C_addr=0x410000
+upload source data
+load kernel module
+start device
+download result
+wait for completion
+[VXDRV] Warning: CP has not retired a command in 10s.
+[VXDRV]   Q_SEQNUM=46 target=47 CP_CTRL=0x00000001 CP_STATUS=0x00000001 Q_ERROR=0x00000000
+[VXDRV]   RING_BASE=0x000063784dd223c0 HEAD_ADDR=0x000063784dc9d340 CMPL_ADDR=0x000063784dc99e40
+[VXDRV]   RING_SIZE_LOG2=16 Q_CONTROL=0x00000001 Q_TAIL=0x0000000000000bc0
+[VXDRV]   The ring was accepted but nothing is executing. Set VORTEX_CP_POLL_TIMEOUT_S=<sec> to abort instead of spinning.
+Elapsed time: 284910 ms
+verify result
+reference drift: max=12 ULP, bound=204 ULP (K=1024)
+PERF: core0: tcu: tbuf_stalls=2064607, tbuf_cache_hits=4242875, lmem_reads=2621440, gpr_reads=5701144 (tcu=4456448), gpr_writes=4902816 (tcu=4194304), kernel_instrs=989088
+PERF: core1: tcu: tbuf_stalls=2088375, tbuf_cache_hits=4251184, lmem_reads=2621440, gpr_reads=5701144 (tcu=4456448), gpr_writes=4902816 (tcu=4194304), kernel_instrs=989088
+PERF: core2: tcu: tbuf_stalls=2096030, tbuf_cache_hits=4250863, lmem_reads=2621440, gpr_reads=5701144 (tcu=4456448), gpr_writes=4902816 (tcu=4194304), kernel_instrs=989088
+PERF: core3: tcu: tbuf_stalls=2084537, tbuf_cache_hits=4248525, lmem_reads=2621440, gpr_reads=5701144 (tcu=4456448), gpr_writes=4902816 (tcu=4194304), kernel_instrs=989088
+PERF: tcu: total_tbuf_stalls=8333549, total_tbuf_cache_hits=16993447, total_lmem_reads=10485760, total_gpr_reads=22804576 (tcu=17825792), total_gpr_writes=19611264 (tcu=16777216), total_kernel_instrs=3956352
+PERF: instrs=20209280, cycles=8502836, IPC=2.377
+PASSED!
+make: Leaving directory '/home/su5ti/cs254a/cmu-a/build_hopperq8/tests/regression/sgemm_tcu_wg_tuned'

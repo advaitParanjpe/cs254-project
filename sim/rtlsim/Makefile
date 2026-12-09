@@ -150,6 +150,9 @@ VL_FLAGS += $(CONFIGS) $(filter -DVX_CFG_TCU_TYPE_% -DVX_CFG_FPU_TYPE_%,$(XCONFI
 VL_FLAGS += $(RTL_INCLUDE)
 VL_FLAGS += $(RTL_PKGS)
 VL_FLAGS += $(RTL_PRE_SRCS)
+# Extra RTL sources from the environment, e.g. bind-based port tracers for
+# gate-level power (they pass through the nested makes of a regression run).
+VL_FLAGS += $(RTL_EXTRA_SRCS)
 VL_FLAGS += --cc $(TOP) --top-module $(TOP)
 
 # Extract RTL directories from include directories

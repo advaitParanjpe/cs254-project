@@ -1,0 +1,25 @@
+[23:52:37] start simx sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=1
+[23:55:50] end   simx sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=1 exit=0
+[23:55:50] start simx sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=7
+[23:55:58] end   simx sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=7 exit=0
+[23:55:58] start simx sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=11
+[23:56:08] end   simx sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=11 exit=0
+[23:56:08] start simx sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=16
+[23:56:17] end   simx sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=16 exit=0
+[23:56:17] start simx sgemm_tcu_wg_tuned -m512 -n512 -k512 perf=1
+[23:57:08] end   simx sgemm_tcu_wg_tuned -m512 -n512 -k512 perf=1 exit=0
+[23:57:08] start simx sgemm_tcu_wg_tuned -m512 -n512 -k512 perf=7
+[23:58:04] end   simx sgemm_tcu_wg_tuned -m512 -n512 -k512 perf=7 exit=0
+[23:58:04] start simx sgemm_tcu_wg_tuned -m512 -n512 -k512 perf=11
+[23:59:03] end   simx sgemm_tcu_wg_tuned -m512 -n512 -k512 perf=11 exit=0
+[23:59:03] start simx sgemm_tcu_wg_tuned -m512 -n512 -k512 perf=16
+[23:59:56] end   simx sgemm_tcu_wg_tuned -m512 -n512 -k512 perf=16 exit=0
+[23:59:56] start simx sgemm_tcu_wg_tuned -m1024 -n1024 -k1024 perf=1
+[00:06:41] end   simx sgemm_tcu_wg_tuned -m1024 -n1024 -k1024 perf=1 exit=0
+[00:06:41] start simx sgemm_tcu_wg_tuned -m1024 -n1024 -k1024 perf=7
+[00:13:26] end   simx sgemm_tcu_wg_tuned -m1024 -n1024 -k1024 perf=7 exit=0
+[00:13:26] start simx sgemm_tcu_wg_tuned -m1024 -n1024 -k1024 perf=11
+[00:18:58] end   simx sgemm_tcu_wg_tuned -m1024 -n1024 -k1024 perf=11 exit=0
+[00:18:58] start simx sgemm_tcu_wg_tuned -m1024 -n1024 -k1024 perf=16
+[00:24:44] end   simx sgemm_tcu_wg_tuned -m1024 -n1024 -k1024 perf=16 exit=0
+[00:24:44] hopper done

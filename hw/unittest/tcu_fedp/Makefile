@@ -5,6 +5,7 @@ NUM_REGS ?= 2
 # Map the TFR FEDP multipliers onto DSP48 (USE_DSP=1) vs LUT/Wallace (0). Only
 # the native TFR datapath has this parameter; ignored for the other TCU types.
 USE_DSP  ?= 0
+LANE_MASK ?= 1
 
 PROJECT := tcu_fedp
 
@@ -83,7 +84,8 @@ endif
 ifneq (,$(filter -DVX_CFG_TCU_TYPE_TFR, $(XCONFIGS)))
 RTL_INCLUDE += -I$(RTL_DIR)/tcu/tfr
 TOP := VX_tcu_fedp_tfr
-PARAMS += -GLANE_MASK=1
+PARAMS += -GLANE_MASK=$(LANE_MASK)
+CXXFLAGS += -DTEST_LANE_MASK=$(LANE_MASK)
 PARAMS += -GUSE_DSP=$(USE_DSP)
 CXXFLAGS += -DVX_CFG_TCU_TYPE_TFR
 endif

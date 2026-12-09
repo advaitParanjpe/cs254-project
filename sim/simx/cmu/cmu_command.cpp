@@ -17,17 +17,32 @@ void CmuCommandModel::reset() {
   response_valid_ = false;
   response_ = {};
   command_ = {};
+  queue_.clear();
+  response_core_ = 0;
 }
 
 CmuCommandModel::Outputs CmuCommandModel::outputs() const {
+  return outputs(Inputs{});
+}
+
+CmuCommandModel::Outputs CmuCommandModel::outputs(const Inputs& in) const {
   Outputs out;
-  out.request_ready = !response_valid_;
+  const auto& r = in.request;
+  bool doorbell = r.write && r.address == VX_CMU_REG_DOORBELL
+      && r.byte_enable == 0xf && r.core < clients_.size()
+      && r.data >= VX_CMU_OP_LOAD && r.data <= VX_CMU_OP_FENCE;
+  out.request_ready = !response_valid_ && !(doorbell && queue_.size() == VX_CFG_CMU_CMD_QUEUE_DEPTH);
+  if (!r.write && r.address == VX_CMU_REG_WAIT_COUNT && r.core < clients_.size()) {
+    const auto& client = clients_[r.core];
+    out.request_ready &= int32_t(client.done_count - client.wait_count) >= 0
+        || client.sticky_error || in.protocol_error;
+  }
   out.response_valid = response_valid_;
   out.response = response_;
   out.command_valid = state_ == State::Pending;
   out.command = command_;
   out.completion_ready = state_ == State::Running;
-  out.busy = state_ != State::Idle;
+  out.busy = state_ != State::Idle || !queue_.empty();
   return out;
 }
 
@@ -37,10 +52,13 @@ void CmuCommandModel::complete(uint32_t core, uint32_t tag, uint32_t error) {
   client.done_tag = tag;
   client.done_error = error;
   client.done_valid = true;
+  if (error && !client.sticky_error) {
+    client.sticky_error = error;
+  }
 }
 
 CmuMmioResponse CmuCommandModel::access(const CmuMmioRequest& request,
-                                       bool was_busy) {
+                                       bool was_busy, const Inputs& inputs) {
   CmuMmioResponse response{request.id, 0, VX_CMU_OK};
   if (request.core >= clients_.size() || (request.address & 3)
       || (request.write && request.byte_enable != 0xf)) {
@@ -67,21 +85,27 @@ CmuMmioResponse CmuCommandModel::access(const CmuMmioRequest& request,
     case VX_CMU_REG_DONE_COUNT: response.data = client.done_count; break;
     case VX_CMU_REG_DONE_TAG: response.data = client.done_tag; break;
     case VX_CMU_REG_DONE_ERROR: response.data = client.done_error; break;
-    default: response.error = VX_CMU_ERR_ACCESS; break;
+    case VX_CMU_REG_SUBMIT_COUNT: response.data = client.submit_count; break;
+    case VX_CMU_REG_SLOT_STATUS: response.data = inputs.slot_status; break;
+    case VX_CMU_REG_WAIT_COUNT:
+    case VX_CMU_REG_ERROR:
+      response.data = inputs.protocol_error ? VX_CMU_ERR_PROTOCOL : client.sticky_error;
+      break;
+    default: response.data = 0; break;
     }
     return response;
   }
-  if (request.address != VX_CMU_REG_DOORBELL) {
+  if (request.address == VX_CMU_REG_WAIT_COUNT) {
+    client.wait_count = request.data;
+  } else if (request.address == VX_CMU_REG_ERROR && request.data == 0) {
+    client.sticky_error = 0;
+  } else if (request.address != VX_CMU_REG_DOORBELL) {
     response.error = VX_CMU_ERR_ACCESS;
   } else if (request.data < VX_CMU_OP_LOAD || request.data > VX_CMU_OP_FENCE) {
     response.error = VX_CMU_ERR_OPCODE;
-  } else if (was_busy) {
-    response.error = VX_CMU_ERR_BUSY;
-  } else if (request.data == VX_CMU_OP_FENCE) {
-    complete(request.core, client.staging[0], VX_CMU_OK);
   } else {
-    command_ = {request.core, request.data, client.staging};
-    state_ = State::Pending;
+    queue_.push_back({request.core, request.data, client.staging});
+    ++client.submit_count;
   }
   return response;
 }
@@ -91,13 +115,24 @@ void CmuCommandModel::tick(const Inputs& inputs) {
     reset();
     return;
   }
-  const auto before = outputs();
+  const auto before = outputs(inputs);
+  const bool pop = state_ == State::Idle && !queue_.empty();
+  CmuCommand head = pop ? queue_.front() : CmuCommand{};
+  const auto old_response = response_;
+  const auto old_core = response_core_;
+  const uint32_t old_sticky = old_core < clients_.size() ? clients_[old_core].sticky_error : 0;
   // Reads on a completion edge observe the pre-edge completion registers.
   if (inputs.request_valid && before.request_ready) {
-    response_ = access(inputs.request, before.busy);
+    response_ = access(inputs.request, before.busy, inputs);
+    response_core_ = inputs.request.core;
     response_valid_ = true;
   } else if (inputs.response_ready && before.response_valid) {
     response_valid_ = false;
+  }
+  if (pop) {
+    command_ = head;
+    queue_.pop_front();
+    state_ = State::Pending;
   }
   if (before.command_valid && inputs.command_ready) {
     state_ = State::Running;
@@ -105,6 +140,9 @@ void CmuCommandModel::tick(const Inputs& inputs) {
   if (before.completion_ready && inputs.completion_valid) {
     complete(before.command.core, before.command.words[0], inputs.completion_error);
     state_ = State::Idle;
+  }
+  if (before.response_valid && old_response.error && old_core < clients_.size() && !old_sticky) {
+    clients_[old_core].sticky_error = old_response.error;
   }
 }
 

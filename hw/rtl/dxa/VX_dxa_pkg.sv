@@ -22,11 +22,11 @@ package VX_dxa_pkg;
 
     // DXA local-memory path: dimensioned to cover all banks in one request.
     localparam DXA_LMEM_WORD_SIZE = `VX_CFG_LMEM_NUM_BANKS * (`VX_CFG_XLEN / 8);
-    localparam DXA_LMEM_ADDR_W = LMEM_DMA_ADDR_WIDTH;
 
     // LMEM byte-address width: an LMEM-relative byte offset, same as
     // VX_local_mem's ADDR_WIDTH = `CLOG2(SIZE) = `VX_CFG_LMEM_LOG_SIZE.
-    localparam DXA_SMEM_ADDR_W = `VX_CFG_LMEM_LOG_SIZE;
+    localparam DXA_SMEM_ADDR_W = `VX_CFG_EXT_CMU_ENABLED ? 17 : `VX_CFG_LMEM_LOG_SIZE;
+    localparam DXA_LMEM_ADDR_W = DXA_SMEM_ADDR_W - `CLOG2(DXA_LMEM_WORD_SIZE);
 
     localparam DXA_DESC_SLOT_BITS = `CLOG2(`VX_DCR_DXA_DESC_COUNT);
     localparam DXA_DESC_SLOT_W    = `UP(DXA_DESC_SLOT_BITS);

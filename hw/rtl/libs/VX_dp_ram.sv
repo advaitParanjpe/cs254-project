@@ -94,6 +94,13 @@ module VX_dp_ram #(
     input wire [ADDRW-1:0]   raddr,
     output wire [DATAW-1:0]  rdata
 );
+`ifdef POWER_TRACE
+    VX_power_ram_monitor #(
+        .DATAW(DATAW), .SIZE(SIZE), .WRENW(WRENW), .OUT_REG(OUT_REG),
+        .RADDR_REG(RADDR_REG), .LUTRAM(LUTRAM), .DUAL_PORT(1)
+    ) power_monitor (.clk(clk), .reset(reset), .read(read), .write(write), .wren(wren));
+`endif
+
     localparam WSELW = DATAW / WRENW;
     `UNUSED_PARAM (LUTRAM)
     `UNUSED_PARAM (RADDR_REG)

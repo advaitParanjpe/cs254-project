@@ -32,6 +32,9 @@ instr_trace_t* DxaUnit::process(instr_trace_t* trace) {
   auto& rs2 = trace->src_data[1];
 
   uint64_t smem_addr = static_cast<uint64_t>(rs1.at(0).u);
+  if (smem_addr >= VX_MEM_LMEM_BASE_ADDR) {
+    smem_addr -= VX_MEM_LMEM_BASE_ADDR;
+  }
   uint32_t meta      = rs1.at(1).u;
   uint32_t coords[5] = {
     static_cast<uint32_t>(rs1.at(2).u),

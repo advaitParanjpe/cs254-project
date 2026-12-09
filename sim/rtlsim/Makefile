@@ -92,6 +92,8 @@ ifneq (,$(filter -DVX_CFG_EXT_TCU_ENABLE, $(XCONFIGS)))
 	endif
 endif
 
+include $(RTL_DIR)/cmu/sources.mk
+
 # Add DXA extension sources
 ifneq (,$(filter -DVX_CFG_EXT_DXA_ENABLE, $(XCONFIGS)))
 	RTL_PKGS += $(RTL_DIR)/dxa/VX_dxa_pkg.sv

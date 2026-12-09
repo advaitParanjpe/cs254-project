@@ -10,7 +10,7 @@
 # them is meaningful rather than an artefact of two DUT lists.
 
 DUTS := cache core tcu gfx tex raster om rtu dxa vm tensor top vortex \
-        cmu cmu_pe cmu_cmd tcu_hopper tcu_hopper_bhf
+        cmu cmu_pe cmu_cmd cmu_engine cmu_core tcu_hopper tcu_hopper_bhf tcu_physical
 
 UNITTEST_DIR ?= $(VORTEX_HOME)/hw/unittest
 AFU_RTL_DIR  ?= $(VORTEX_HOME)/hw/rtl/afu
@@ -93,7 +93,7 @@ vortex_TOP := Vortex
 vortex_INC :=
 vortex_CFG :=
 
-# CS254A Project 8 (Person A): the cluster matrix unit and the per-core tensor
+# CMU physical-cost evaluation: the cluster matrix unit and the per-core tensor
 # unit it is compared against at equal MACs (docs/proposals/cmu_design.md 5).
 #
 # cmu: ingress, sequencer, datapath (operand and accumulator SRAMs, array,
@@ -103,7 +103,7 @@ vortex_CFG :=
 # TCU_TYPE=BHF only brings in the HardFloat sources the rtl/cmu files include
 # (the flow preprocesses the whole directory); no TCU
 # logic is in these tops.
-CMU_HF_CFG := -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_TCU_TYPE=BHF -DVX_CFG_EXT_F_DISABLE
+CMU_HF_CFG := -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_TCU_TYPE=BHF -DVX_CFG_EXT_F_DISABLE
 
 cmu_TOP := VX_cmu_boundary_top
 cmu_INC := -I$(UNITTEST_DIR)/cmu_boundary -I$(VORTEX_HOME)/hw/rtl/cmu
@@ -134,3 +134,15 @@ tcu_hopper_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=TFR
 tcu_hopper_bhf_TOP := VX_tcu_unit_top
 tcu_hopper_bhf_INC := -I$(UNITTEST_DIR)/tcu_unit
 tcu_hopper_bhf_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=BHF
+
+cmu_engine_TOP := VX_cmu_engine
+cmu_engine_INC := -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_engine_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8
+
+cmu_core_TOP := VX_cmu_core_top
+cmu_core_INC = -I$(VORTEX_HOME)/hw/syn/wrappers -I$(VORTEX_HOME)/hw/rtl/cmu
+cmu_core_CFG := $(cmu_engine_CFG)
+
+tcu_physical_TOP := VX_tcu_physical_top
+tcu_physical_INC = -I$(VORTEX_HOME)/hw/syn/wrappers
+tcu_physical_CFG := $(filter-out -DVX_CFG_EXT_F_DISABLE,$(TCU_HOPPER_CFG)) -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_TYPE=TFR -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_DCACHE_WRITEBACK=1

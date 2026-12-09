@@ -137,8 +137,13 @@ cores never race on argument registers.
 | `COMPUTE` | A slot, B slot, accumulator region, tile dims, accumulate flag (0: the first K pass overwrites the region, as `virgo_compute(..., accum)` does); waits for both slots' landed bits |
 | `STORE_C` | accumulator region, global address, row stride |
 
-`DONE_COUNT` gives `virgo_fence(n)` semantics: wait until it reaches the
-number of commands issued minus `n`. `0xF000` sits above the console buffer
+`DONE_COUNT` tracks command retirement: wait until it reaches the number of
+commands issued minus `n`, with wraparound-safe comparisons. For STORE_C this
+alone does not guarantee output visibility. The software store-wait/fence
+must also provide the ordering and cache synchronization in the
+[completion contract](cmu_sequencer.md#store-retirement-and-software-visibility).
+That visibility operation and this MMIO adapter are not yet implemented.
+`0xF000` sits above the console buffer
 and exit code (which end near `0x8350`) and below `VX_MEM_USER_BASE_ADDR`.
 
 ### 3.2 Kernel flow (leader warp per socket)
@@ -150,7 +155,7 @@ for each K tile k:
     COMPUTE(slot s, accumulate = k > 0) ; unit waits until slot s has landed
     poll DONE_COUNT until COMPUTE(k-1) retired   ; slot 1-s free for k+2
     s = 1 - s
-STORE_C ; poll DONE_COUNT
+STORE_C ; wait for retirement and synchronize output visibility
 ```
 
 Ordering between the command stores (LSU path) and DXA issue (SFU path) is not
@@ -268,9 +273,11 @@ The C writer issues one 64 B line write per accumulator row through one
 memory port on the socket's arbiter (Person B's integration), rows in order and
 chunks in order within a row, up to one per cycle as the port accepts them.
 Vortex caches do not answer writes, so `done` pulses in the cycle the last
-write is **accepted** by the port: the point at which a core store is done
-too, ordered before any later request through the same arbiter. (The week-6
-draft said "acknowledged"; there is no acknowledgement to wait for.) Port:
+write is **accepted** by the port. The accumulator can then be reused, but
+downstream writes may still be buffered. Software consumption requires the
+[store visibility operation](cmu_sequencer.md#store-retirement-and-software-visibility);
+neither port acceptance nor a retirement counter promises global visibility.
+There is no per-write acknowledgement to wait for. Port:
 `VX_mem_bus_if` master, 64-byte lines, `rw = 1`, full byte enable, attribute
 and tag zero. The sequencer starts a store only after `done` from every block
 op that writes those rows.
@@ -302,7 +309,9 @@ for the C writer.
 - `cmu_cwriter`: random store ops (M, chunks, strides, addresses) with
   random accumulator-port and memory stalls; RTL = model every cycle; every
   line write's address, order and data against the store-op definition; done
-  in the cycle the last write is accepted. A full 128 × 64 tile (512 lines)
+  in the cycle the last write is accepted, including a stalled final beat.
+  Accepted writes may remain in the test sink after retirement and accumulator
+  reuse; reset does not retract them. A full 128 × 64 tile (512 lines)
   takes 514 cycles. A malformed op completes without writing and sets
   `protocol_error`.
 - `cmu_boundary` (joint with Person B): `VX_cmu_operand_ingress` and
@@ -345,6 +354,15 @@ one cycle and closes at 387 MHz; the baseline tensor units close at
 `-DMEM_CLOCK_RATIO=0.375` in every design's `CONFIGS`
 (`MEM_CLOCK_RATIO=0.375 final_baselines.sh`). §8.1–8.4 used SimX's default
 of 1, which ticks HBM2 once per core cycle.
+
+**Final clock: 400 MHz (decided 2026-12-08).** The final comparison uses
+Virgo's 400 MHz. The unit closes there when ABC runs `&dch` on the
+combinational logic (`ABC_COMB_DCH=1` in `hw/syn/yosys/run_synth.sh`), with
+no RTL change ([cmu_physical.md](cmu_physical.md)). The numbers in §8 were
+measured at 375 MHz with `MEM_CLOCK_RATIO=0.375` and are to be refreshed at
+400 MHz with `MEM_CLOCK_RATIO=0.4`. Cycle counts change only through the
+memory clock ratio; active energy in joules is per operation and changes
+little with the clock.
 
 | design | cores | tensor hardware | MACs | shared memory | Vortex settings |
 |---|---|---|---|---|---|
@@ -517,8 +535,9 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
   core, so the faithful version means a new socket-level shared memory.
   Recommendation: keep the operand SRAM for the main results and report it
   as a v3.0 adaptation. To agree with Person B in week 6.
-- Completion by polling `DONE_COUNT` (as proposed and as Virgo does) rather than
-  Vortex's async-barrier pattern.
+- Command progress uses retirement-count polling. Software consumption after
+  STORE additionally requires the agreed visibility operation; implement and
+  verify its socket ordering/drain and consumer cache synchronization.
 - Protecting an operand slot from being overwritten while `COMPUTE` reads it:
   kernel polling (above) or back-pressure on DXA writes into a busy slot.
 - rtlsim size cap (128³ proposed) with larger sweeps in SimX only.
@@ -542,8 +561,10 @@ with a 128 KB operand SRAM (224 KB total SRAM) is not in the plan.
   FlashAttention-3 forward pass (sequence 1024, head dimension 64, one head,
   batch 1) on its FP32 configuration, against the Ampere-style design only.
   Here the cores cannot write the operand SRAM (§4.2 row 4), so GEMM-2's P
-  tile would go core → global memory → DXA. Owner: Person B; approach to be
-  decided.
+  tile would go core → global memory → DXA. Person B implements this
+  ownership path in the [fused MLP workload](cmu_fused.md), using two GEMMs
+  with SIMT ReLU and FP16 conversion between them. Attention remains outside
+  this workload.
 
 ---
 
@@ -556,19 +577,24 @@ numbers for the unit, from its RTL with a DXA model, until the SimX
 integration exists. §8.6 is area and timing, §8.7 energy. §8.1–8.4 use SimX's default
 memory timing (HBM2 ticked once per core cycle); the final baselines below
 and §8.5 use the comparison's: a 375 MHz core against 1 GHz HBM2 (§4).
+Person B's integrated unit, measured in SimX, is in
+[cmu_decode_scaling.md](cmu_decode_scaling.md); their configuration-matched
+area, timing and power at 400 MHz are in [cmu_physical.md](cmu_physical.md).
+Scripts for §8 are in `ci/cmu_gemm_eval/` (see its README); logs and compact
+results are in `docs/results/cmu_gemm_eval/`.
 
 **Final baselines for the comparison** (frozen hardware of §4: dispatch
 queue 8 in every core; Hopper-style adds the 2-row B prefetch), 375 MHz core
 and 1 GHz HBM2. Cycles (MAC utilization),
-`MEM_CLOCK_RATIO=0.375 p8-runs/final_baselines.sh`, logs in
-`p8-runs/logs/v30hbm`:
+`MEM_CLOCK_RATIO=0.375 ci/cmu_gemm_eval/final_baselines.sh`, logs in
+`docs/results/cmu_gemm_eval/logs/v30hbm`:
 
 | design | 256³ | 512³ | 1K³ | paper |
 |---|---|---|---|---|
 | Volta-style, stock `sgemm2_tcu` | 1,246,826 (5.3%) | 9,939,928 (5.3%) | 83,071,266 (5.1%) | 25.6 / 30.3 / 30.3% |
 | Hopper-style, `sgemm_tcu_wg_tuned` | 168,835 (38.8%) | 1,080,644 (48.5%) | 7,373,164 (56.9%) | 60.5 / 72.8 / 77.0% |
 
-With SimX's default memory timing (`p8-runs/logs/v30final`) they were
+With SimX's default memory timing (`docs/results/cmu_gemm_eval/logs/v30final`) they were
 1,259,942 / 10,036,388 / 85,067,610 cycles (5.2 / 5.2 / 4.9%) and
 183,222 / 1,131,106 / 8,502,836 (35.8 / 46.4 / 49.3%). Instruction and
 register counts do not change.
@@ -607,7 +633,7 @@ warps, 32 × 32 output tile; with `ISSUE_WIDTH = 1` each warp is its own WGMMA
 group), K = 64 per DXA stage, double-buffered, eight WGMMAs per warp between
 barriers. The host pre-packs A and B into contiguous block-major stage tiles
 (§4.2 row 8), and descriptors advance by constants. Run with
-`p8-runs/tuned.sh <size> [perf class] [-D flags]`.
+`ci/cmu_gemm_eval/tuned.sh <size> [perf class] [-D flags]`.
 
 | version | 256³ | 512³ |
 |---|---|---|
@@ -731,10 +757,10 @@ clean with the prefetch off and at depths 1 and 2.
 
 An earlier RTL version promoted a prefetched row only after its data
 arrived, so it fetched one row at a time and ran 11.5% slower than SimX; the
-SimX/RTL traces (`p8-runs/dbg_parity.sh`) showed SimX overlapping two reads
+SimX/RTL traces (`ci/cmu_gemm_eval/dbg_parity.sh`) showed SimX overlapping two reads
 instead, which the ring now does in both. SimX vs. rtlsim on one core
 (Hopper-style per-core settings, queue 8, 32 × 64 tile, 64 × 128 × 128,
-`p8-runs/tuned_parity.sh`), all runs correct:
+`ci/cmu_gemm_eval/tuned_parity.sh`), all runs correct:
 
 | | SimX cycles | rtlsim cycles | gap |
 |---|---|---|---|
@@ -867,9 +893,9 @@ Findings:
    each B element 32 times and each A element 16 times, about 6 MiB at 256³
    before tile-buffer refetches; the paper's 16×16 tile reads 4 MiB.
 
-Raw logs and `summary.csv` are produced by the scripts in `../p8-runs`, next
-to this worktree (`baseline_v2.sh`, `simx_sweep.sh`, `simx_sweep_ss.sh`,
-`parity.sh`, `summarize.py`).
+Raw logs and `summary.csv` came from exploratory scripts (`baseline_v2.sh`,
+`simx_sweep.sh`, `simx_sweep_ss.sh`, `parity.sh`) that are not in the repo;
+`ci/cmu_gemm_eval/summarize.py` builds the summaries.
 
 ### 8.5 Preliminary unit numbers (RTL unit, DXA model)
 
@@ -877,7 +903,8 @@ Not yet the equal-MAC result. Until the unit is in SimX (Person B), its
 numbers come from `cmu_gemm` (§3.5): the unit's RTL (ingress, sequencer,
 datapath, C writer) runs a whole GEMM, A and B row-major, with DXA modelled
 and the cores left out. Every run's C equals the reference.
-`p8-runs/cmu_gemm_sweep.sh`, logs and `summary.csv` in `p8-runs/logs/cmu_gemm`.
+`ci/cmu_gemm_eval/cmu_gemm_sweep.sh`, logs and `summary.csv` in
+`docs/results/cmu_gemm_eval/logs/cmu_gemm`.
 
 The model:
 
@@ -958,8 +985,15 @@ Not modelled, and all in the unit's favour (the SimX runs will include them):
 The flow is Vortex's Yosys/OpenSTA flow (`hw/syn/yosys`): ASAP7 RVT cells, TT
 corner, flattened and mapped by ABC without retiming, then OpenSTA. Each
 target has an entry in `hw/syn/yosys/dut/catalog.mk`. Runs use
-`p8-runs/area.sh <MHz> <target>...` with logs in `p8-runs/logs/area`;
-`p8-runs/area_tree.py` breaks a run's area down by module.
+`ci/cmu_gemm_eval/area.sh <MHz> <target>...` with logs in
+`docs/results/cmu_gemm_eval/area`; `ci/cmu_gemm_eval/area_tree.py` breaks a
+run's area down by module.
+
+This is the large-GEMM configuration of §4 at 375 MHz, with the HardFloat
+baseline that matches Virgo's arithmetic. Person B's
+[cmu_physical.md](cmu_physical.md) evaluates the integrated unit against the
+TFR baseline in its own configuration at 400 MHz; the two sets of tables use
+different configurations and should not be combined.
 
 The targets:
 
@@ -992,7 +1026,7 @@ core).
 
 **Tensor-unit wrapper and HardFloat latency.** The tensor-unit numbers
 committed in b0a4d8d0a (9,822 and 31,946 µm² at 909 and 860 MHz, logs in
-`p8-runs/logs/area/old_wrapper`) were too small. The synthesis wrapper
+`docs/results/cmu_gemm_eval/area/old_wrapper`) were too small. The synthesis wrapper
 `hw/unittest/tcu_unit/VX_tcu_unit_top.sv`:
 
 - tied `cta_id` and the WGMMA uop fields (`cd_nregs`, `a_from_smem`,
@@ -1021,19 +1055,22 @@ simulation (§8.7) without a mismatch.
 **TFR lane mask.** The synthesized TFR unit still did not replay: its
 results differed from the RTL's. Under `VX_CFG_TCU_FEDP2K`
 each TFR dot product has 2·N = 8 fp16 lanes, and the multipliers read the
-valid mask at 4 bits per lane, up to bit 31. The mask is
+valid mask at 4 bits per lane, up to bit 31. The mask was
 `TCU_MAX_INPUTS` = 16 bits, sized for N = TC_K. Verilator reads the missing
 bits as 1, so RTL simulation was correct; Yosys reads them as 0 and removed
-lanes 4–7 of every dot product. The TFR modules
-(`hw/rtl/tcu/tfr/VX_tcu_tfr_{shared_mul,mul_*,lane_mask}.sv`) now take a
-4·TCK-bit mask, and `VX_tcu_fedp_tfr` fills the bits past `TCU_MAX_INPUTS`
-with 1s, which is what the core drives with the sparse mode off. One dot
-product synthesized on its own matches RTL on 20,000 random fp16 inputs and
-grows from 915 to 1,605 µm². The old RTL matches the new netlist too, so
-RTL behaviour, the traces of §8.7 and every cycle count are unchanged. The
-TFR unit goes from 11,340 to 17,365 µm² (logs of the pruned run in
-`p8-runs/logs/area/lane_mask_pruned`). The HardFloat dot product does not
-use this mask.
+lanes 4–7 of every dot product. Person B's fix is the one in the tree:
+`TCU_MAX_INPUTS` is sized by `TCU_WG_FEDP_K`, the sparse block takes
+`N = FEDP_K`, and `VX_tcu_fedp_tfr` drives an all-ones mask when
+`LANE_MASK == 0`. `ci/test_tcu_lane_mask.py` synthesizes the lane mask with
+and without `VX_CFG_TCU_FEDP2K` and checks that every lane stays enabled.
+The TFR numbers here were synthesized with an earlier fix that padded the
+mask with 1s past bit 15. With it, one dot product synthesized on its own
+matched RTL on 20,000 random fp16 inputs and grew from 915 to 1,605 µm², and
+the TFR unit went from 11,340 to 17,365 µm² (logs of the pruned run in
+`docs/results/cmu_gemm_eval/area/lane_mask_pruned`). RTL behaviour, the
+traces of §8.7 and every cycle count are unchanged. The 400 MHz refresh
+re-synthesizes with the adopted fix. The HardFloat dot product does not use
+this mask.
 
 Both units' critical path is the same, 1.48–1.49 ns: its registers' input
 cones take in the WGMMA descriptor (`rs2_data`), the step counts, `cta_id`
@@ -1081,8 +1118,10 @@ Findings:
 ### 8.7 Energy (ASAP7 logic, CACTI 7 memories)
 
 Energy of one 256³ fp16 GEMM with fp32 accumulation, per socket (256 MACs),
-at the common 375 MHz. Scripts are in `p8-runs/power/`; `energy.py` adds
-everything up. Traces are in `/home/su5ti/cs254a/power_traces/`.
+at the common 375 MHz. Scripts are in `ci/cmu_gemm_eval/power/`; `energy.py`
+adds everything up. The traces (several GB) are not in the repo; the
+scripts regenerate them, and the replay summaries, power reports and the
+energy table are in `docs/results/cmu_gemm_eval/power/`.
 
 **Logic: gate-level replay.** Each design's RTL simulation writes a port
 trace of its tensor hardware. The trace is replayed into the mapped 375 MHz

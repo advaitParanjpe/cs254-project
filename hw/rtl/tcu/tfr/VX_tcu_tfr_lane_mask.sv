@@ -17,7 +17,7 @@ module VX_tcu_tfr_lane_mask import VX_tcu_pkg::*; #(
     parameter N   = 2,
     parameter TCK = 2 * N
 ) (
-    input wire [4*TCK-1:0]          vld_mask,  // 4 bits per 16-bit lane
+    input wire [TCU_MAX_INPUTS-1:0] vld_mask,
     input wire [4:0]                fmt_s,
     output logic [TCK-1:0]          lane_mask
 );

@@ -39,7 +39,7 @@ CacheCluster::CacheCluster(const SimContext& ctx,
 	std::vector<MemArbiter::Ptr> input_arbs(cache_config.num_inputs);
 	for (uint32_t i = 0; i < cache_config.num_inputs; ++i) {
 		snprintf(sname, 100, "%s-input-arb%d", name, i);
-		input_arbs.at(i) = MemArbiter::Create(sname, ArbiterType::RoundRobin, num_inputs, num_units);
+		input_arbs.at(i) = MemArbiter::Create(sname, ArbiterType::RoundRobin, num_inputs, num_units, 1, 1);
 		for (uint32_t j = 0; j < num_inputs; ++j) {
 			this->core_req_in.at(j).at(i).bind(&input_arbs.at(i)->ReqIn.at(j));
 			input_arbs.at(i)->RspOut.at(j).bind(&this->core_rsp_out.at(j).at(i));
@@ -50,7 +50,8 @@ CacheCluster::CacheCluster(const SimContext& ctx,
 	std::vector<MemArbiter::Ptr> mem_arbs(cache_config.mem_ports);
 	for (uint32_t i = 0; i < cache_config.mem_ports; ++i) {
 		snprintf(sname, 100, "%s-mem-arb%d", name, i);
-		mem_arbs.at(i) = MemArbiter::Create(sname, ArbiterType::RoundRobin, num_units, 1);
+		// VX_cache_cluster registers both sides of every multi-cache memory arbiter.
+		mem_arbs.at(i) = MemArbiter::Create(sname, ArbiterType::RoundRobin, num_units, 1, 1, 1);
 		mem_arbs.at(i)->ReqOut.at(0).bind(&this->mem_req_out.at(i));
 		this->mem_rsp_in.at(i).bind(&mem_arbs.at(i)->RspIn.at(0));
 	}

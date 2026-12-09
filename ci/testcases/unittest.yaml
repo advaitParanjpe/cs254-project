@@ -5,6 +5,18 @@ defaults:
   xlen: [32, 64]
   tier: smoke
 tests:
+  - id: sw-memory-order
+    via: script
+    run: "make -C tests/unittest/memory_order run"
+    touches: [sim/simx/mem/memory.cpp, sim/common/dram_sim.cpp, sim/rtlsim/processor.cpp, tests/unittest/memory_order]
+  - id: sw-tx-arbiter
+    via: script
+    run: "make -C tests/unittest/tx_arbiter run"
+    touches: [sim/simx/types.h, tests/unittest/tx_arbiter]
+  - id: hw-issue-arbiter
+    via: script
+    run: "make -C hw/unittest/issue_arbiter run"
+    touches: [hw/rtl/core/VX_scoreboard.sv, hw/rtl/libs, sim/simx/core.cpp, sim/simx/issue_arbiter.h, hw/unittest/issue_arbiter]
   - id: hw-cmu-operand-ingress
     via: script
     run: "bash ci/test_cmu_operand_ingress.sh"
@@ -38,7 +50,7 @@ tests:
     touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_datapath]
   # CMU C writer (Person A): accumulator rows to 64-byte line writes, RTL vs
   # model every cycle under random read-port and memory stalls; addresses,
-  # order and data vs the store-op definition; full-tile throughput.
+  # order and data vs the store-op definition; posted retirement, reset and throughput.
   - id: hw-cmu-cwriter
     via: script
     run: "make -C hw/unittest/cmu_cwriter run"
@@ -46,7 +58,7 @@ tests:
   # CMU boundary (joint A/B): Person B's operand ingress and sequencer driving
   # Person A's datapath and C writer, DXA rows to C lines in memory. No
   # protocol errors, completions in order, datapath and C writer = their
-  # models every cycle, memory and accumulator = a reference.
+  # models every cycle, memory and accumulator = a reference after deferred writes drain.
   - id: hw-cmu-boundary
     via: script
     run: "make -C hw/unittest/cmu_boundary run"

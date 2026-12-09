@@ -18,7 +18,9 @@ VX_CFG_L3_ENABLE = false
 
 
 [cmu]
+VX_CFG_EXT_CMU_ENABLE = false
 VX_CFG_CMU_NUM_CLIENTS = "expr: $VX_CFG_NUM_CORES"
+VX_CFG_CMU_CMD_QUEUE_DEPTH = 4
 VX_CFG_CMU_SEQ_QUEUE_DEPTH = 4      # sequencer command queue (Person B)
 # Datapath (Person A; draft for joint review, docs/proposals/cmu_design.md 3.4).
 # Defaults follow Virgo's WithRadianceGemmini wherever it sets a value.
@@ -52,7 +54,7 @@ VX_CFG_EXT_ZACAS_ENABLE = false
 VX_CFG_EXT_ZICOND_ENABLE = true
 VX_CFG_EXT_TCU_ENABLE = false
 VX_CFG_EXT_DMA_ENABLE = false
-VX_CFG_EXT_DXA_ENABLE = false
+VX_CFG_EXT_DXA_ENABLE = "expr: $VX_CFG_EXT_CMU_ENABLE"
 VX_CFG_EXT_TEX_ENABLE = false
 VX_CFG_EXT_RASTER_ENABLE = false
 VX_CFG_EXT_OM_ENABLE = false

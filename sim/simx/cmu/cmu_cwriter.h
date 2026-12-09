@@ -1,6 +1,7 @@
 // CMU C writer model: accumulator rows to global memory, one 64-byte line
 // write per row chunk. Mirrors hw/rtl/cmu/VX_cmu_cwriter.sv register for
-// register; see that file for the interface and the meaning of done.
+// register. Done means all writes were accepted, not that consumers see them;
+// software visibility requires socket and cache synchronization.
 
 #pragma once
 

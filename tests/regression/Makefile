@@ -12,13 +12,15 @@ TESTS := \
     sgemm_tcu sgemm_tcu_mx sgemm_tcu_sp_mx sgemm_tcu_wg sgemm_tcu_wg_mx sgemm_tcu_sp sgemm_tcu_wg_sp  \
     sgemm2_dxa sgemm2_tcu sgemm_tcu_wg_dxa sgemm_tcu_wg_sp_dxa        \
     sgemm2_dxa_mcast sgemm_tcu_wg_dxa_mcast                           \
-    dxa_copy dxa_copy_mcast dxa_kmajor_check                          \
+    cmu_gemm cmu_fused tcu_fused wgmma_fused dxa_copy dxa_copy_mcast dxa_kmajor_check       \
     async_barrier async_gbarrier gbar_phase bar_slot_phase packld wgather wsync quad_lod \
     occupancy multikernel reopen module_reload single_cta            \
     vm_test vm_fault vm_stress
 
 # --- common exclude list ---------------------------------------------
-EXCLUDE :=
+EXCLUDE := $(if $(findstring -DVX_CFG_EXT_CMU_ENABLE,$(CONFIGS)),,cmu_gemm cmu_fused)
+
+EXCLUDE += $(if $(findstring -DVX_CFG_TCU_FEDP2K,$(CONFIGS)),,wgmma_fused)
 
 # --- per-backend exclude lists ---------------------------------------
 EXCLUDE_simx   :=

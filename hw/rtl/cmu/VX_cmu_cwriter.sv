@@ -10,8 +10,8 @@
 //
 // Vortex caches do not answer writes, so a write is done when the port
 // accepts it: done_valid/done_tag pulse in the cycle the last write is
-// accepted. This is the point at which a core store is done too; the write is
-// ordered before any later request through the same socket arbiter.
+// accepted. Accumulator rows may then be reused, but writes may remain buffered
+// downstream. Software visibility requires socket and cache synchronization.
 //
 // The sequencer validates store ops; a malformed one (m or n_chunks out of
 // range, dst_addr or dst_stride not 64-byte aligned) sets the sticky

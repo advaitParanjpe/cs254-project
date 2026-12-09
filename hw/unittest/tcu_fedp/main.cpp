@@ -167,6 +167,7 @@ struct TestConfig {
   uint64_t max_cycles = 1000;
   bool enable_tracing = true;
   bool fused = true;
+  bool mask_directed = false;
   uint64_t trace_start = 0;
   uint64_t trace_end = -1ull;
   unsigned int random_seed = 12345;
@@ -862,8 +863,56 @@ public:
     return true;
   }
 
+  bool test_mask_directed() {
+#ifdef VX_CFG_TCU_TYPE_TFR
+    if (NUM_REGS > 4 || TEST_LANE_MASK != 0)
+      throw std::invalid_argument("--mask-directed requires NUM_REGS<=4 and LANE_MASK=0");
+    constexpr int lanes = 2 * NUM_REGS;
+    const uint16_t powers[] = {0x3c00, 0x4000, 0x4400, 0x4800};
+    bool passed = true;
+    for (int test = 0; test < lanes + 2; ++test) {
+      uint32_t words[NUM_REGS] = {};
+      uint32_t mask = 0;
+      float expected = 0;
+      for (int lane = 0; lane < lanes; ++lane) {
+        bool selected = test == lane || test == lanes || (test == lanes + 1 && lane >= lanes / 2);
+        if (!selected) continue;
+        const int exponent = test == lanes ? 0 : lane % 4;
+        words[lane / 2] |= uint32_t(powers[exponent]) << (16 * (lane % 2));
+        expected += float(1 << exponent);
+        mask |= uint32_t(0xf) << (4 * lane);
+      }
+      for (int word = 0; word < NUM_REGS; ++word) {
+        WRITE_WDATA(dut_->a_row, word, words[word]);
+        WRITE_WDATA(dut_->b_col, word, 0x3c003c00u);
+      }
+      dut_->fmt_s = 2;
+      dut_->c_val = 0;
+      dut_->enable = 1;
+      dut_->vld_mask = TEST_LANE_MASK ? mask : 0;
+      // Hold operands and masks until the pipeline contains only this case.
+      for (int cycle = 0; cycle < LATENCY + 2; ++cycle) {
+        tick();
+      }
+      dut_->enable = 0;
+      tick();
+      if (dut_->d_val != bit_cast<uint32_t>(expected)) {
+        std::cerr << "Directed mask case " << test << " failed: expected "
+                  << expected << ", got " << bit_cast<float>(uint32_t(dut_->d_val)) << std::endl;
+        passed = false;
+      }
+    }
+    if (!passed) return false;
+    std::cout << lanes + 2 << " exact mask cases PASSED!" << std::endl;
+    return true;
+#else
+    throw std::invalid_argument("--mask-directed requires TFR");
+#endif
+  }
+
   bool run_tests() {
     this->reset();
+    if (config_.mask_directed) return test_mask_directed();
 
     if (config_.fmt_s >= 16) {
       if (!test_integers()) {
@@ -893,6 +942,8 @@ TestConfig parse_args(int argc, char **argv) {
     std::string arg = argv[i];
     if (arg == "--no-trace") {
       config_.enable_tracing = false;
+    } else if (arg == "--mask-directed") {
+      config_.mask_directed = true;
     } else if (arg == "--no-fused") {
       config_.fused = false;
     } else if (arg.substr(0, 11) == "--features=") {
@@ -934,6 +985,7 @@ TestConfig parse_args(int argc, char **argv) {
       std::cout << "Options:" << std::endl;
       std::cout << "  --no-fused       Enable discrete Mul and Add pipeline" << std::endl;
       std::cout << "  --no-trace       Disable VCD tracing" << std::endl;
+      std::cout << "  --mask-directed  Exact per-lane tests (TFR, LANE_MASK=0, NUM_REGS<=4)" << std::endl;
       std::cout << "  --features=LIST  Semicolon-separated list of features to test (default: infinities;nans;subnormals;normals;zeros)" << std::endl;
       std::cout << "  --fmt=<id>       Set source format code" << std::endl;
       std::cout << "  --ext=BITS       Exponent bits for custom format" << std::endl;

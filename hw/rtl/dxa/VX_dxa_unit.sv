@@ -49,12 +49,11 @@ module VX_dxa_unit import VX_gpu_pkg::*, VX_dxa_pkg::*; #(
     // VX_dxa_smem_wr's replay path. No issuer-side intra_offset, no
     // per-receiver translation in VX_mem_unit.
 
-    // Strip the global LMEM base prefix to land in LMEM's own byte-address
-    // space. Equivalently: `lane0_rs1[LMEM_BYTE_W-1:0]`, since `lane0_rs1`
-    // is a kernel-supplied LMEM pointer whose high bits ARE VX_MEM_LMEM_BASE
-    // when the kernel uses `__local_mem()` derivatives.
+    // Local-memory pointers need normalization; CMU destinations are already
+    // offsets and must retain their destination-select bit.
     wire [`VX_CFG_XLEN-1:0] lmem_rel_byte_addr =
-        lane0_rs1 - `VX_CFG_XLEN'(`VX_MEM_LMEM_BASE_ADDR);
+        lane0_rs1 >= `VX_CFG_XLEN'(`VX_MEM_LMEM_BASE_ADDR)
+            ? lane0_rs1 - `VX_CFG_XLEN'(`VX_MEM_LMEM_BASE_ADDR) : lane0_rs1;
 
     // Build dxa_req payload
     dxa_req_data_t dxa_req_data_in;

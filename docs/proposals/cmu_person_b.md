@@ -152,8 +152,11 @@ their staging writes. Fairness among cores is the future arbiter's responsibilit
 FENCE while idle records immediate completion without a backend command; while
 busy it returns ERR_BUSY for retry. It orders only commands this front end has
 accepted. It is not a RISC-V memory fence, a CTA barrier, a guarantee that future
-commands from other cores have arrived, or a DMA/coherence fence. A backend must
-assert completion only after the operation's required memory effects are visible.
+commands from other cores have arrived, or a DMA/coherence fence. Backend
+completion means command retirement; a STORE may still have buffered writes.
+The [store retirement and visibility contract](cmu_sequencer.md#store-retirement-and-software-visibility)
+requires a separate software synchronization operation before consuming C.
+That operation is not implemented by ABI 1.
 
 ### Timing
 
@@ -200,7 +203,8 @@ Sequencing and the DXA-to-SRAM boundary now have standalone and connected tests.
 See [the current handoff](cmu_sequencer.md#handoff-and-next-integration).
 
 1. Define queued MMIO ABI 2 and connect ordered completion records to the new
-   sequencer; agree the address aperture and trusted core routing.
+   sequencer; agree the address aperture and trusted core routing. Implement
+   the store visibility operation separately from retirement-count polling.
 2. Add the CMU DXA destination, bank/slot metadata and fill lifecycle at the
    socket, including backpressure and last-write visibility.
 3. Integrate A's SRAMs, array and C writer; wrap C++ models using SimChannel ports.

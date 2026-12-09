@@ -63,6 +63,11 @@ ifneq ($(filter -DVX_CFG_VM_ENABLE, $(XCONFIGS)),)
 	SRCS += $(SRC_DIR)/mem/ptw.cpp
 endif
 
+ifneq ($(filter -DVX_CFG_EXT_CMU_ENABLE, $(XCONFIGS)),)
+	CXXFLAGS += -I$(SRC_DIR)/cmu
+	SRCS += $(wildcard $(SRC_DIR)/cmu/*.cpp)
+endif
+
 # Add DXA extension sources
 ifneq ($(filter -DVX_CFG_EXT_DXA_ENABLE, $(XCONFIGS)),)
 	SRCS += $(SRC_DIR)/dxa/dxa_core.cpp

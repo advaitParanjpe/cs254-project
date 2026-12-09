@@ -1,0 +1,194 @@
+category: cmu
+defaults:
+  xlen: [32]
+  tier: smoke
+  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8
+  touches: [hw/rtl/cmu, sim/simx/cmu, hw/rtl/VX_socket.sv, sim/simx/socket.cpp, hw/rtl/dxa, sim/simx/dxa, sim/simx/mem/cache.cpp, sim/simx/mem/cache.h, sim/simx/mem/cache_cluster.cpp, sw/kernel/include/vx_cmu.h, tests/regression/cmu_gemm, tests/regression/cmu_fused, tests/regression/tcu_fused, tests/regression/wgmma_fused, VX_types.toml, VX_config.toml]
+tests:
+- id: parity-gemm
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m16 -k64
+- id: parity-gemv
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m1 -k64
+- id: parity-partial-accumulate
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m17 -k128
+- id: parity-slot-reuse
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m128 -k256
+- id: afu-gemm
+  via: blackbox
+  drivers: [xrt]
+  app: cmu_gemm
+  shape: {threads: 8}
+  args: -m16 -k64
+- id: parity-handoff-2core
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {cores: 2, warps: 4, threads: 8}
+  configs+: -DVX_CFG_SOCKET_SIZE=2 -DVX_CFG_NUM_DCACHES=2 -DVX_CFG_DCACHE_WRITEBACK=1
+  args: -m17 -k128 -p2
+- id: parity-handoff-4core
+  check: model_parity
+  via: blackbox
+  app: cmu_gemm
+  shape: {cores: 4, warps: 4, threads: 8}
+  configs+: -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_DCACHE_WRITEBACK=1
+  args: -m17 -k128 -p4
+- id: afu-handoff-2core
+  via: blackbox
+  drivers: [xrt]
+  app: cmu_gemm
+  shape: {cores: 2, warps: 4, threads: 8}
+  configs+: -DVX_CFG_SOCKET_SIZE=2 -DVX_CFG_NUM_DCACHES=2 -DVX_CFG_DCACHE_WRITEBACK=1
+  args: -m17 -k128 -p2
+- id: parity-fused-gemv
+  check: model_parity
+  via: blackbox
+  app: cmu_fused
+  shape: {threads: 8}
+  args: -m1 -k64
+- id: parity-fused-partial
+  check: model_parity
+  via: blackbox
+  app: cmu_fused
+  shape: {threads: 8}
+  configs+: -DVX_CFG_DCACHE_WRITEBACK=1
+  args: -m17 -k192
+- id: afu-fused
+  via: blackbox
+  drivers: [xrt]
+  app: cmu_fused
+  shape: {threads: 8}
+  configs+: -DVX_CFG_DCACHE_WRITEBACK=1
+  args: -m17 -k192
+- id: fused-rounding-boundary
+  via: blackbox
+  drivers: [simx]
+  app: cmu_fused
+  shape: {threads: 8}
+  configs+: -DVX_CFG_DCACHE_WRITEBACK=1
+  args: -m128 -k4096
+
+- id: parity-tcu-fused-gemv
+  check: model_parity
+  via: blackbox
+  app: tcu_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8
+  shape: {threads: 8}
+  args: -m1 -k64
+- id: parity-tcu-fused-partial
+  check: model_parity
+  via: blackbox
+  app: tcu_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1
+  shape: {threads: 8}
+  args: -m17 -k192
+- id: afu-tcu-fused
+  via: blackbox
+  drivers: [xrt]
+  app: tcu_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1
+  shape: {threads: 8}
+  args: -m17 -k192
+- id: tcu-fused-rounding-boundary
+  via: blackbox
+  drivers: [simx]
+  app: tcu_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1
+  shape: {threads: 8}
+  args: -m128 -k4096
+
+- id: parity-wgmma-fused-gemv
+  check: model_parity
+  via: blackbox
+  app: wgmma_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4
+  shape: {cores: 4, warps: 8, threads: 8}
+  args: -m1 -k64
+
+- id: parity-wgmma-fused-partial
+  check: model_parity
+  via: blackbox
+  app: wgmma_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4
+  shape: {cores: 4, warps: 8, threads: 8}
+  args: -m33 -k192
+
+- id: afu-wgmma-fused
+  drivers: [xrt]
+  via: blackbox
+  app: wgmma_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4
+  shape: {cores: 4, warps: 8, threads: 8}
+  args: -m33 -k192
+
+- id: wgmma-fused-rounding-boundary
+  drivers: [simx]
+  via: blackbox
+  app: wgmma_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4
+  shape: {cores: 4, warps: 8, threads: 8}
+  args: -m128 -k4096
+
+- id: parity-cmu-fused-equal-mac
+  check: model_parity
+  via: blackbox
+  app: cmu_fused
+  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_DXA_CORES=1
+  shape: {cores: 4, warps: 8, threads: 8}
+  args: -m33 -k192
+
+- id: parity-scaling-cmu-2core
+  check: model_parity
+  via: blackbox
+  app: cmu_fused
+  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=2 -DVX_CFG_NUM_DCACHES=2 -DVX_CFG_NUM_DXA_CORES=1
+  shape: {cores: 2, warps: 8, threads: 8}
+  args: -m128 -k256
+
+- id: parity-scaling-wgmma-2core
+  check: model_parity
+  via: blackbox
+  app: wgmma_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=2 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_NUM_DCACHES=2
+  shape: {cores: 2, warps: 8, threads: 8}
+  args: -m128 -k256
+
+- id: afu-scaling-wgmma-2core
+  drivers: [xrt]
+  via: blackbox
+  app: wgmma_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=2 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_NUM_DCACHES=2
+  shape: {cores: 2, warps: 8, threads: 8}
+  args: -m33 -k192
+
+- id: parity-scaling-cmu-4core
+  check: model_parity
+  via: blackbox
+  app: cmu_fused
+  configs: -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_DXA_CORES=1
+  shape: {cores: 4, warps: 8, threads: 8}
+  args: -m128 -k256
+
+- id: parity-scaling-wgmma-4core
+  check: model_parity
+  via: blackbox
+  app: wgmma_fused
+  configs: -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_WGMMA_ENABLE -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_NUM_DCACHES=4
+  shape: {cores: 4, warps: 8, threads: 8}
+  args: -m128 -k256

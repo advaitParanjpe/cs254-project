@@ -34,7 +34,7 @@ module VX_tcu_tfr_shared_mul import VX_tcu_pkg::*;  #(
     input wire              valid_in,
     input wire [31:0]       req_id,
 
-    input wire [4*TCK-1:0]          vld_mask,  // 4 bits per 16-bit lane
+    input wire [TCU_MAX_INPUTS-1:0] vld_mask,
 
     input wire [4:0]        fmt_s,
 

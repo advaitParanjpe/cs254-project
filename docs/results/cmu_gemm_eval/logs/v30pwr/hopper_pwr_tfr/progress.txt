@@ -1,0 +1,8 @@
+[00:48:02] start rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0
+[01:13:40] end   rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0 exit=2
+[01:14:08] start rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0
+[01:35:41] end   rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0 exit=0
+[09:58:52] start rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0
+[10:15:36] end   rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0 exit=0
+[13:35:43] start rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0
+[14:01:39] end   rtlsim sgemm_tcu_wg_tuned -m256 -n256 -k256 perf=0 exit=0

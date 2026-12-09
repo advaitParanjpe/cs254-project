@@ -1,0 +1,7 @@
+name,what,bytes,block_bytes,read_pJ,write_pJ,leakage_mW,access_ns,area_mm2
+smem32k_bank,"shared memory bank, 32 KB per core (Hopper-style): 1024 x 32 b",4096,4,1.03438,0.8322499999999999,1.48653,0.106473,0.0038276083347
+smem16k_bank,"shared memory bank, 16 KB per core (CMU design): 512 x 32 b",2048,4,0.564295,0.607232,0.802059,0.0944664,0.00198001808445
+gpr_bank,"register file bank: 64 x 256 b, 1R1W (8 per core)",2048,32,3.17674,4.30586,1.00342,0.1091,0.009504191302600001
+cmu_spad_bank,"CMU operand SRAM bank: 512 x 256 b, 1R1W (4)",16384,32,5.35365,14.869800000000001,7.25653,0.249057,0.031379719343999996
+cmu_acc,"CMU accumulator SRAM: 512 x 512 b, 1R1W",32768,64,15.111899999999999,34.1442,13.0641,0.299492,0.06946221109799999
+l2_bank,"L2 bank: 128 KB, 8-way, 64 B lines (512 KB in 4 banks)",131072,64,88.188,91.42179999999999,42.0483,0.868133,0.28249116514

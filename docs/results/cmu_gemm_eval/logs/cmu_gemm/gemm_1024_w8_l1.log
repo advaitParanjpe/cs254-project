@@ -1,0 +1,6 @@
+PASS: CMU GEMM, C equals the reference
+  1024x1024x1024, DXA 8 reads in flight, 1-cycle reads: 4382081 cycles, MAC utilization 95.7% (256 MACs), array busy 95.7%
+    first block op at cycle 771; mean gap between COMPUTEs 59.0 cycles within a tile, 576.0 across tiles (incl. STORE); last STORE done 574 cycles after the last COMPUTE's block ops
+    DXA 11.5 B/cycle average, held by the ingress 63.9% of cycles
+CSV,1024,1024,1024,8,1,4382081,95.7149,95.7149,771,59.0000,576.0000,11.4858
+2831.69 s

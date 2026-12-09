@@ -986,7 +986,7 @@ The flow is Vortex's Yosys/OpenSTA flow (`hw/syn/yosys`): ASAP7 RVT cells, TT
 corner, flattened and mapped by ABC without retiming, then OpenSTA. Each
 target has an entry in `hw/syn/yosys/dut/catalog.mk`. Runs use
 `ci/cmu_gemm_eval/area.sh <MHz> <target>...` with logs in
-`docs/results/cmu_gemm_eval/area`; `ci/cmu_gemm_eval/area_tree.py` breaks a
+`docs/results/cmu_gemm_eval/logs/area`; `ci/cmu_gemm_eval/area_tree.py` breaks a
 run's area down by module.
 
 This is the large-GEMM configuration of §4 at 375 MHz, with the HardFloat
@@ -1026,7 +1026,7 @@ core).
 
 **Tensor-unit wrapper and HardFloat latency.** The tensor-unit numbers
 committed in b0a4d8d0a (9,822 and 31,946 µm² at 909 and 860 MHz, logs in
-`docs/results/cmu_gemm_eval/area/old_wrapper`) were too small. The synthesis wrapper
+`docs/results/cmu_gemm_eval/logs/area/old_wrapper`) were too small. The synthesis wrapper
 `hw/unittest/tcu_unit/VX_tcu_unit_top.sv`:
 
 - tied `cta_id` and the WGMMA uop fields (`cd_nregs`, `a_from_smem`,
@@ -1067,7 +1067,7 @@ The TFR numbers here were synthesized with an earlier fix that padded the
 mask with 1s past bit 15. With it, one dot product synthesized on its own
 matched RTL on 20,000 random fp16 inputs and grew from 915 to 1,605 µm², and
 the TFR unit went from 11,340 to 17,365 µm² (logs of the pruned run in
-`docs/results/cmu_gemm_eval/area/lane_mask_pruned`). RTL behaviour, the
+`docs/results/cmu_gemm_eval/logs/area/lane_mask_pruned`). RTL behaviour, the
 traces of §8.7 and every cycle count are unchanged. The 400 MHz refresh
 re-synthesizes with the adopted fix. The HardFloat dot product does not use
 this mask.
@@ -1120,8 +1120,10 @@ Findings:
 Energy of one 256³ fp16 GEMM with fp32 accumulation, per socket (256 MACs),
 at the common 375 MHz. Scripts are in `ci/cmu_gemm_eval/power/`; `energy.py`
 adds everything up. The traces (several GB) are not in the repo; the
-scripts regenerate them, and the replay summaries, power reports and the
-energy table are in `docs/results/cmu_gemm_eval/power/`.
+scripts regenerate them. The replay summaries and power reports are in
+`docs/results/cmu_gemm_eval/syn/`, the table in
+`docs/results/cmu_gemm_eval/energy_256.csv`, and `energy.py` reproduces the
+table from those files alone (see `ci/cmu_gemm_eval/README.md`).
 
 **Logic: gate-level replay.** Each design's RTL simulation writes a port
 trace of its tensor hardware. The trace is replayed into the mapped 375 MHz

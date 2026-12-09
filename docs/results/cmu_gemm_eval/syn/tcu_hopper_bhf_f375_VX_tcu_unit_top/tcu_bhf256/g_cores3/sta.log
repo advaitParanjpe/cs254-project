@@ -1,0 +1,207 @@
+OpenSTA 3.1.0 2f6ccdaeee Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+read_liberty /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19966, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19999, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20032, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20065, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20098, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20131, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20164, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21560, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21593, timing group from output port.
+Warning 1212: /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21626, timing group from output port.
+read_verilog /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_bhf_f375_VX_tcu_unit_top/tcu_replay/net.v
+link_design VX_tcu_unit_top
+read_sdc /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_bhf_f375_VX_tcu_unit_top/out/VX_tcu_unit_top.resolved.sdc
+INFO: Using clock port: clk
+INFO: Found reset ports: _e071fbdc37570000_p_Port
+ time 1ns
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1pW
+ distance 1um
+Clock                   Period          Waveform
+----------------------------------------------------
+clk                       2.67        0.00      1.33
+ext_clk                   2.67        0.00      1.33
+wns max 0.0000
+tns max 0.0000
+worst slack max 1.1074
+Startpoint: _678594_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _677619_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _678594_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.051    0.051 v _678594_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.028    0.079 ^ _342171_/Y (INVx1_ASAP7_75t_R)
+   0.048    0.127 ^ _342172_/Y (AND5x2_ASAP7_75t_R)
+   0.026    0.153 ^ _342173_/Y (BUFx3_ASAP7_75t_R)
+   0.019    0.173 v _342290_/Y (NOR2xp33_ASAP7_75t_R)
+   0.055    0.228 ^ _342294_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.052    0.280 v _342295_/Y (XNOR2x2_ASAP7_75t_R)
+   0.031    0.311 ^ _342339_/Y (OAI31xp67_ASAP7_75t_R)
+   0.024    0.335 v _342371_/Y (AOI21xp5_ASAP7_75t_R)
+   0.053    0.389 v _342372_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.031    0.420 v _342561_/Y (XOR2xp5_ASAP7_75t_R)
+   0.035    0.454 ^ _342574_/Y (NOR5xp2_ASAP7_75t_R)
+   0.048    0.502 v _342585_/Y (NAND4xp25_ASAP7_75t_R)
+   0.118    0.620 ^ _342607_/Y (NOR5xp2_ASAP7_75t_R)
+   0.056    0.675 v _342608_/Y (AOI21x1_ASAP7_75t_R)
+   0.045    0.721 v _342609_/Y (BUFx2_ASAP7_75t_R)
+   0.015    0.736 ^ _391583_/Y (NOR3x1_ASAP7_75t_R)
+   0.015    0.751 v _391584_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.045    0.796 v _391585_/Y (OA211x2_ASAP7_75t_R)
+   0.043    0.840 v _391615_/Y (OR5x1_ASAP7_75t_R)
+   0.043    0.883 ^ _391671_/Y (NOR5xp2_ASAP7_75t_R)
+   0.048    0.931 v _391691_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.030    0.961 ^ _476641_/Y (NAND4xp75_ASAP7_75t_R)
+   0.047    1.008 v _476889_/Y (AOI211xp5_ASAP7_75t_R)
+   0.043    1.051 v _476890_/Y (OR2x2_ASAP7_75t_R)
+   0.025    1.076 v _476891_/Y (BUFx4f_ASAP7_75t_R)
+   0.023    1.099 v _476924_/Y (BUFx4f_ASAP7_75t_R)
+   0.014    1.113 ^ _476955_/Y (OAI211xp5_ASAP7_75t_R)
+   0.022    1.135 v _476956_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.031    1.166 ^ _476957_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.016    1.182 v _476959_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.041    1.223 ^ _476991_/Y (NOR5xp2_ASAP7_75t_R)
+   0.072    1.295 v _477067_/Y (NAND5xp2_ASAP7_75t_R)
+   0.058    1.353 ^ _477068_/Y (NAND3xp33_ASAP7_75t_R)
+   0.041    1.393 ^ _477786_/Y (BUFx2_ASAP7_75t_R)
+   0.016    1.409 v _478033_/Y (NAND2xp33_ASAP7_75t_R)
+   0.022    1.430 ^ _478034_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.021    1.452 v _478040_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.016    1.468 ^ _478041_/Y (AOI21xp5_ASAP7_75t_R)
+   0.022    1.490 ^ _478042_/Y (BUFx2_ASAP7_75t_R)
+   0.000    1.490 ^ _677619_/D (DFFHQNx1_ASAP7_75t_R)
+            1.490   data arrival time
+
+   2.667    2.667   clock clk (rise edge)
+   0.000    2.667   clock network delay (ideal)
+  -0.053    2.613   clock uncertainty
+   0.000    2.613   clock reconvergence pessimism
+            2.613 ^ _677619_/CLK (DFFHQNx1_ASAP7_75t_R)
+  -0.016    2.598   library setup time
+            2.598   data required time
+-----------------------------------------------------------
+            2.598   data required time
+           -1.490   data arrival time
+-----------------------------------------------------------
+            1.107   slack (MET)
+
+
+Startpoint: _677632_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: tcu_lmem_req_addr[9] (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _677632_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.052    0.052 ^ _677632_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.051    0.103 ^ _342216_/Y (HB1xp67_ASAP7_75t_R)
+   0.060    0.163 ^ _342217_/Y (HB1xp67_ASAP7_75t_R)
+   0.061    0.225 ^ _342218_/Y (HB1xp67_ASAP7_75t_R)
+   0.058    0.282 ^ _477078_/Y (HB1xp67_ASAP7_75t_R)
+   0.056    0.338 ^ _477079_/Y (HB1xp67_ASAP7_75t_R)
+   0.022    0.360 v _477546_/Y (AOI21xp33_ASAP7_75t_R)
+   0.021    0.381 ^ _477548_/Y (OAI22xp33_ASAP7_75t_R)
+   0.036    0.417 v _477549_/Y (OAI311xp33_ASAP7_75t_R)
+   0.039    0.456 ^ _477584_/Y (INVxp33_ASAP7_75t_R)
+   0.020    0.476 v _477586_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.061    0.538 ^ _477587_/Y (AOI31xp33_ASAP7_75t_R)
+   0.056    0.593 ^ _477588_/Y (HB1xp67_ASAP7_75t_R)
+   0.053    0.646 ^ _477589_/Y (HB1xp67_ASAP7_75t_R)
+   0.027    0.673 v _601405_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.024    0.698 ^ _601614_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.018    0.716 v _601617_/Y (OAI21xp33_ASAP7_75t_R)
+   0.016    0.731 ^ _601624_/Y (AOI21xp33_ASAP7_75t_R)
+   0.015    0.747 v _601625_/Y (NAND2xp33_ASAP7_75t_R)
+   0.009    0.756 ^ _601626_/Y (OAI21xp5_ASAP7_75t_R)
+   0.000    0.756 ^ tcu_lmem_req_addr[9] (out)
+            0.756   data arrival time
+
+   2.667    2.667   clock ext_clk (rise edge)
+   0.000    2.667   clock network delay (ideal)
+   0.000    2.667   clock reconvergence pessimism
+  -0.133    2.533   output external delay
+            2.533   data required time
+-----------------------------------------------------------
+            2.533   data required time
+           -0.756   data arrival time
+-----------------------------------------------------------
+            1.777   slack (MET)
+
+
+Startpoint: _638714_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _638087_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _638714_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.043    0.043 ^ _638714_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.008    0.051 v _330010_/Y (INVx1_ASAP7_75t_R)
+   0.000    0.051 v _638087_/D (DFFHQNx1_ASAP7_75t_R)
+            0.051   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.053    0.053   clock uncertainty
+   0.000    0.053   clock reconvergence pessimism
+            0.053 ^ _638087_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.009    0.062   library hold time
+            0.062   data required time
+-----------------------------------------------------------
+            0.062   data required time
+           -0.051   data arrival time
+-----------------------------------------------------------
+           -0.011   slack (VIOLATED)
+
+
+Startpoint: _661851_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: commit_PC[0] (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ _661851_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.042    0.042 v _661851_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.009    0.051 ^ _329345_/Y (INVx1_ASAP7_75t_R)
+   0.000    0.051 ^ commit_PC[0] (out)
+            0.051   data arrival time
+
+   0.000    0.000   clock ext_clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000   clock reconvergence pessimism
+  -0.133   -0.133   output external delay
+           -0.133   data required time
+-----------------------------------------------------------
+           -0.133   data required time
+           -0.051   data arrival time
+-----------------------------------------------------------
+            0.184   slack (MET)
+
+
+read_saif -scope VX_tcu_unit_top /home/su5ti/cs254a/cmu-a/build_unit/hw/syn/yosys/tcu_hopper_bhf_f375_VX_tcu_unit_top/tcu_bhf256/g_cores3/gate.saif
+Annotated 1197700 pin activities.
+STA done.

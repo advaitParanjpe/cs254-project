@@ -1,0 +1,159 @@
+Startpoint: datapath.array.g_row[9].g_col[0].pe/_09971_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: datapath.array.g_row[10].g_col[0].pe/_09957_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ datapath.array.g_row[9].g_col[0].pe/_09971_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.063    0.063 ^ datapath.array.g_row[9].g_col[0].pe/_09971_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.028    0.092 ^ datapath.array.g_row[9].g_col[0].pe/_05227_/Y (BUFx6f_ASAP7_75t_R)
+   0.019    0.110 v datapath.array.g_row[9].g_col[0].pe/_05268_/Y (NOR2xp33_ASAP7_75t_R)
+   0.039    0.149 ^ datapath.array.g_row[9].g_col[0].pe/_05281_/Y (AOI21xp33_ASAP7_75t_R)
+   0.040    0.189 v datapath.array.g_row[9].g_col[0].pe/_05285_/Y (NAND4xp25_ASAP7_75t_R)
+   0.040    0.230 ^ datapath.array.g_row[9].g_col[0].pe/_05286_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.042    0.272 v datapath.array.g_row[9].g_col[0].pe/_05287_/Y (OAI21xp5_ASAP7_75t_R)
+   0.052    0.324 ^ datapath.array.g_row[9].g_col[0].pe/_05295_/Y (NOR4xp75_ASAP7_75t_R)
+   0.048    0.373 ^ datapath.array.g_row[9].g_col[0].pe/_05499_/Y (OA31x2_ASAP7_75t_R)
+   0.023    0.395 ^ datapath.array.g_row[9].g_col[0].pe/_05566_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.038    0.433 ^ datapath.array.g_row[9].g_col[0].pe/_05568_/Y (XOR2xp5_ASAP7_75t_R)
+   0.062    0.495 ^ datapath.array.g_row[9].g_col[0].pe/_05612_/Y (XOR2xp5_ASAP7_75t_R)
+   0.030    0.525 v datapath.array.g_row[9].g_col[0].pe/_05616_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.054    0.579 ^ datapath.array.g_row[9].g_col[0].pe/_05630_/Y (OAI31xp33_ASAP7_75t_R)
+   0.024    0.603 v datapath.array.g_row[9].g_col[0].pe/_05657_/Y (AOI21xp5_ASAP7_75t_R)
+   0.044    0.647 v datapath.array.g_row[9].g_col[0].pe/_05658_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.033    0.680 v datapath.array.g_row[9].g_col[0].pe/_05687_/Y (AND2x2_ASAP7_75t_R)
+   0.039    0.719 ^ datapath.array.g_row[9].g_col[0].pe/_05692_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.036    0.755 v datapath.array.g_row[9].g_col[0].pe/_05716_/Y (NAND4xp75_ASAP7_75t_R)
+   0.037    0.792 v datapath.array.g_row[9].g_col[0].pe/_05717_/Y (BUFx3_ASAP7_75t_R)
+   0.023    0.815 v datapath.array.g_row[9].g_col[0].pe/_05718_/Y (BUFx6f_ASAP7_75t_R)
+   0.024    0.839 ^ datapath.array.g_row[9].g_col[0].pe/_05731_/Y (OAI31xp33_ASAP7_75t_R)
+   0.025    0.864 v datapath.array.g_row[9].g_col[0].pe/_05732_/Y (OAI21xp5_ASAP7_75t_R)
+   0.029    0.893 ^ datapath.array.g_row[9].g_col[0].pe/_05774_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.029    0.922 ^ datapath.array.g_row[9].g_col[0].pe/_05777_/Y (OR2x2_ASAP7_75t_R)
+   0.016    0.938 v datapath.array.g_row[9].g_col[0].pe/_07074_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.044    0.982 ^ datapath.array.g_row[9].g_col[0].pe/_07075_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.040    1.023 ^ datapath.array.g_row[9].g_col[0].pe/_07082_/Y (XOR2xp5_ASAP7_75t_R)
+   0.045    1.068 v datapath.array.g_row[9].g_col[0].pe/_07104_/Y (XNOR2x2_ASAP7_75t_R)
+   0.035    1.103 ^ datapath.array.g_row[9].g_col[0].pe/_07142_/Y (XOR2x2_ASAP7_75t_R)
+   0.033    1.136 ^ datapath.array.g_row[9].g_col[0].pe/_07143_/Y (AND4x1_ASAP7_75t_R)
+   0.031    1.167 v datapath.array.g_row[9].g_col[0].pe/_07144_/Y (NAND4xp25_ASAP7_75t_R)
+   0.050    1.217 ^ datapath.array.g_row[9].g_col[0].pe/_07211_/Y (NOR3xp33_ASAP7_75t_R)
+   0.028    1.245 v datapath.array.g_row[9].g_col[0].pe/_07449_/Y (OAI31xp67_ASAP7_75t_R)
+   0.038    1.283 v datapath.array.g_row[9].g_col[0].pe/_07459_/Y (AO21x1_ASAP7_75t_R)
+   0.028    1.311 ^ datapath.array.g_row[9].g_col[0].pe/_07460_/Y (NAND2x1_ASAP7_75t_R)
+   0.037    1.348 ^ datapath.array.g_row[9].g_col[0].pe/_07461_/Y (BUFx2_ASAP7_75t_R)
+   0.026    1.374 ^ datapath.array.g_row[9].g_col[0].pe/_07519_/Y (BUFx4f_ASAP7_75t_R)
+   0.011    1.385 v datapath.array.g_row[9].g_col[0].pe/_07524_/Y (OAI21x1_ASAP7_75t_R)
+   0.066    1.451 ^ datapath.array.g_row[9].g_col[0].pe/_07537_/Y (NOR5xp2_ASAP7_75t_R)
+   0.069    1.520 ^ datapath.array.g_row[9].g_col[0].pe/_07556_/Y (AND4x2_ASAP7_75t_R)
+   0.019    1.538 v datapath.array.g_row[9].g_col[0].pe/_07557_/Y (NAND2xp5_ASAP7_75t_R)
+   0.066    1.605 ^ datapath.array.g_row[9].g_col[0].pe/_07786_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.045    1.650 ^ datapath.array.g_row[9].g_col[0].pe/_08009_/Y (OR2x2_ASAP7_75t_R)
+   0.029    1.678 v datapath.array.g_row[9].g_col[0].pe/_08014_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.025    1.704 ^ datapath.array.g_row[9].g_col[0].pe/_08035_/Y (OAI211xp5_ASAP7_75t_R)
+   0.058    1.761 v datapath.array.g_row[9].g_col[0].pe/_08039_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.061    1.822 ^ datapath.array.g_row[9].g_col[0].pe/_09171_/Y (NOR4xp25_ASAP7_75t_R)
+   0.035    1.857 v datapath.array.g_row[9].g_col[0].pe/_09172_/Y (OAI21xp5_ASAP7_75t_R)
+   0.051    1.908 ^ datapath.array.g_row[9].g_col[0].pe/_09254_/Y (AOI32xp33_ASAP7_75t_R)
+   0.031    1.940 v datapath.array.g_row[9].g_col[0].pe/_09255_/Y (NAND5xp2_ASAP7_75t_R)
+   0.038    1.978 v datapath.array.g_row[9].g_col[0].pe/_09256_/Y (BUFx2_ASAP7_75t_R)
+   0.027    2.005 ^ datapath.array.g_row[9].g_col[0].pe/_09257_/Y (NOR4xp25_ASAP7_75t_R)
+   0.029    2.033 v datapath.array.g_row[9].g_col[0].pe/_09302_/Y (OAI211xp5_ASAP7_75t_R)
+   0.048    2.081 ^ datapath.array.g_row[9].g_col[0].pe/_09303_/Y (XOR2x2_ASAP7_75t_R)
+   0.058    2.139 v datapath.array.g_row[9].g_col[0].pe/_09314_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.060    2.199 ^ datapath.array.g_row[9].g_col[0].pe/_09351_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.019    2.218 v datapath.array.g_row[9].g_col[0].pe/_09352_/Y (AOI21xp33_ASAP7_75t_R)
+   0.031    2.249 ^ datapath.array.g_row[9].g_col[0].pe/_09355_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.049    2.298 v datapath.array.g_row[9].g_col[0].pe/_09356_/Y (NAND4xp25_ASAP7_75t_R)
+   0.037    2.335 v datapath.array.g_row[9].g_col[0].pe/_09363_/Y (AND4x1_ASAP7_75t_R)
+   0.036    2.370 ^ datapath.array.g_row[9].g_col[0].pe/_09366_/Y (AOI21xp5_ASAP7_75t_R)
+   0.023    2.394 v datapath.array.g_row[9].g_col[0].pe/_09368_/Y (NAND3xp33_ASAP7_75t_R)
+   0.032    2.425 v datapath.array.g_row[9].g_col[0].pe/_09376_/Y (OA22x2_ASAP7_75t_R)
+   0.021    2.446 v datapath.array.g_row[9].g_col[0].pe/_09377_/Y (BUFx6f_ASAP7_75t_R)
+   0.021    2.467 v datapath.array.g_row[9].g_col[0].pe/_09717_/Y (BUFx6f_ASAP7_75t_R)
+   0.026    2.493 ^ datapath.array.g_row[9].g_col[0].pe/_09910_/Y (NOR5xp2_ASAP7_75t_R)
+   0.026    2.519 ^ datapath.array.g_row[9].g_col[0].pe/_09911_/Y (AO21x2_ASAP7_75t_R)
+   0.011    2.530 v datapath.array.g_row[10].g_col[0].pe/_05068_/Y (NAND2xp33_ASAP7_75t_R)
+   0.013    2.543 ^ datapath.array.g_row[10].g_col[0].pe/_05069_/Y (OAI21xp5_ASAP7_75t_R)
+   0.000    2.543 ^ datapath.array.g_row[10].g_col[0].pe/_09957_/D (DFFHQNx1_ASAP7_75t_R)
+            2.543   data arrival time
+
+   1.250    1.250   clock clk (rise edge)
+   0.000    1.250   clock network delay (ideal)
+  -0.025    1.225   clock uncertainty
+   0.000    1.225   clock reconvergence pessimism
+            1.225 ^ datapath.array.g_row[10].g_col[0].pe/_09957_/CLK (DFFHQNx1_ASAP7_75t_R)
+  -0.019    1.206   library setup time
+            1.206   data required time
+-----------------------------------------------------------
+            1.206   data required time
+           -2.543   data arrival time
+-----------------------------------------------------------
+           -1.336   slack (VIOLATED)
+
+
+Startpoint: dxa_addr[10] (input port clocked by ext_clk)
+Endpoint: obs_wr_valid (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock ext_clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.062    0.062 v input external delay
+   0.000    0.062 v dxa_addr[10] (in)
+   0.013    0.076 ^ _090928_/Y (INVxp33_ASAP7_75t_R)
+   0.047    0.123 ^ _090929_/Y (HB1xp67_ASAP7_75t_R)
+   0.042    0.165 v _091308_/Y (OAI21xp33_ASAP7_75t_R)
+   0.034    0.199 v _091326_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.034    0.233 v _091327_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.031    0.264 v _091357_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.034    0.297 v _091358_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.031    0.328 v _091377_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.034    0.362 v _091378_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.031    0.392 v _091391_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.033    0.425 v _091392_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.030    0.455 v _091394_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.028    0.483 ^ _091395_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.028    0.511 v _091396_/Y (MAJIxp5_ASAP7_75t_R)
+   0.040    0.551 ^ _091397_/Y (MAJIxp5_ASAP7_75t_R)
+   0.035    0.585 v _091400_/Y (AOI21xp33_ASAP7_75t_R)
+   0.042    0.628 v _091401_/Y (OR4x1_ASAP7_75t_R)
+   0.027    0.655 ^ _091403_/Y (OAI311xp33_ASAP7_75t_R)
+   0.038    0.693 v _091404_/Y (NAND3xp33_ASAP7_75t_R)
+   0.039    0.732 v _091405_/Y (OR3x1_ASAP7_75t_R)
+   0.030    0.762 ^ _091406_/Y (INVxp33_ASAP7_75t_R)
+   0.052    0.815 ^ _091407_/Y (AND5x1_ASAP7_75t_R)
+   0.026    0.841 v _091408_/Y (NAND4xp25_ASAP7_75t_R)
+   0.042    0.882 v _091409_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.031    0.913 v _091410_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.023    0.937 ^ _091414_/Y (NOR2xp33_ASAP7_75t_R)
+   0.022    0.958 v _091420_/Y (NAND3xp33_ASAP7_75t_R)
+   0.032    0.990 ^ _091433_/Y (NOR4xp25_ASAP7_75t_R)
+   0.036    1.026 v _091460_/Y (NAND5xp2_ASAP7_75t_R)
+   0.039    1.066 ^ _091549_/Y (NOR3xp33_ASAP7_75t_R)
+   0.018    1.084 v _091550_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.035    1.119 ^ _091553_/Y (NOR4xp25_ASAP7_75t_R)
+   0.034    1.153 ^ _091665_/Y (AND4x1_ASAP7_75t_R)
+   0.018    1.171 ^ _091666_/Y (HB1xp67_ASAP7_75t_R)
+   0.000    1.171 ^ obs_wr_valid (out)
+            1.171   data arrival time
+
+   1.250    1.250   clock ext_clk (rise edge)
+   0.000    1.250   clock network delay (ideal)
+   0.000    1.250   clock reconvergence pessimism
+  -0.062    1.188   output external delay
+            1.188   data required time
+-----------------------------------------------------------
+            1.188   data required time
+           -1.171   data arrival time
+-----------------------------------------------------------
+            0.017   slack (MET)
+
+

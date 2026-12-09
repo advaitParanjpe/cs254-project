@@ -1,0 +1,2 @@
+top,clock_mhz,fmax_mhz,wns_ns,tns_ns,cell_area_um2,seq_area_um2,sram_area_um2,cell_count,power_mw
+VX_tcu_unit_top,800.0,715.001,-0.1486,-161.6747,32892.626,10313.309,0.0,315656,167.0

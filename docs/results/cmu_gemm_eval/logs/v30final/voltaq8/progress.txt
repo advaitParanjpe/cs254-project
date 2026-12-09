@@ -1,0 +1,19 @@
+[18:18:57] start simx sgemm2_tcu -m256 -n256 -k256 perf=1
+[18:21:44] end   simx sgemm2_tcu -m256 -n256 -k256 perf=1 exit=0
+[18:21:44] start simx sgemm2_tcu -m256 -n256 -k256 perf=7
+[18:22:48] end   simx sgemm2_tcu -m256 -n256 -k256 perf=7 exit=0
+[18:22:48] start simx sgemm2_tcu -m256 -n256 -k256 perf=11
+[18:23:45] end   simx sgemm2_tcu -m256 -n256 -k256 perf=11 exit=0
+[18:23:45] start simx sgemm2_tcu -m512 -n512 -k512 perf=1
+[18:30:51] end   simx sgemm2_tcu -m512 -n512 -k512 perf=1 exit=0
+[18:30:51] start simx sgemm2_tcu -m512 -n512 -k512 perf=7
+[18:38:15] end   simx sgemm2_tcu -m512 -n512 -k512 perf=7 exit=0
+[18:38:15] start simx sgemm2_tcu -m512 -n512 -k512 perf=11
+[20:45:54] end   simx sgemm2_tcu -m512 -n512 -k512 perf=11 exit=0
+[20:45:54] start simx sgemm2_tcu -m1024 -n1024 -k1024 perf=1
+[21:38:22] end   simx sgemm2_tcu -m1024 -n1024 -k1024 perf=1 exit=0
+[21:38:22] start simx sgemm2_tcu -m1024 -n1024 -k1024 perf=7
+[22:30:44] end   simx sgemm2_tcu -m1024 -n1024 -k1024 perf=7 exit=0
+[22:30:44] start simx sgemm2_tcu -m1024 -n1024 -k1024 perf=11
+[23:23:03] end   simx sgemm2_tcu -m1024 -n1024 -k1024 perf=11 exit=0
+[23:23:03] volta done

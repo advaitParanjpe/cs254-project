@@ -1,0 +1,12 @@
+{
+  "metric": "WGMMA SimX whole-launch cycles divided by variant SimX whole-launch cycles",
+  "cores": 4,
+  "installed_fp16_macs_per_cycle": 256,
+  "sources": {
+    "docs/results/cmu_decode_scaling/results.csv": "6cfc7b22a5f8120989e960ba972d36c9e4d1082ce91a3336594a9cb62a929789",
+    "docs/results/cmu_optimizations/all-results.csv": "0586ba1657c2f36744839dfd9c006b1edc272cc4eb4d533672abc6f701ea922e"
+  },
+  "scope": "Individual optimization ablations and all three combined; pairwise combinations not measured. Equal MACs, not equal area. Host packing and buffer transfers excluded; H/P validation exports included.",
+  "known_failure": "epilogue-only M1/K64 timing parity 5.4003%; correct numerical outputs",
+  "baseline_verification": "All 10 baseline CMU rows match original 4-core CMU cycles, instructions, memory reads/writes, materialized rows and bytes."
+}

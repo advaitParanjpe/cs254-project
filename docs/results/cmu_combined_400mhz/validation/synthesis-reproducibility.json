@@ -1,0 +1,14 @@
+{
+  "identical": true,
+  "first_build": "build_synth_combined",
+  "second_build": "build_synth_final",
+  "target": {
+    "top": "VX_cmu_core_top",
+    "mapping_clock_mhz": 400,
+    "slack_ns": 0.0356,
+    "timing_met": true,
+    "configs": "-DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_CMU_WRITE_WINDOW=8 -DVX_CFG_CMU_PREFETCH_ENABLE -DVX_CFG_CMU_EPILOGUE_ENABLE",
+    "netlist_sha256": "aeb270db6776d0fc1c209dc6c59a710560e77053f03346f4147423c8a05561cd",
+    "liberty_sha256": "077474ff47de307a6877fd657e781fe9cfc01b8e4d18a2997d6eb60330180539"
+  }
+}

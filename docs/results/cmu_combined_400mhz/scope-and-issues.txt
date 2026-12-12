@@ -1,0 +1,11 @@
+This study measures the all-three-combined variant only. Individual physical ablations were not run.
+
+The isolated source merges optimization revision 9f77f22dd1c1d80038923b88301eba001a803fc3 with the original physical-study branch head 5a5951287 (physical evidence commit e9894e5e8). A remote fetch found no newer head on either requested branch. The original worktree and presentation are unchanged.
+
+The required runtime libraries softfloat and ramulator build successfully. Initial setup failures are preserved: absent cmake on the default PATH, missing spdlog headers before Ramulator configuration, and missing Boost headers for the unrelated cocogfx target. The final targeted dependency command does not build cocogfx.
+
+Known source-study limitations remain: epilogue-only M1/K64 has an unresolved 5.400% SimX/RTL discrepancy in the optimization study. That is a different configuration from this combined run. The old TFR LANE_MASK=1 randomized rounding diagnostic also predates the corrected unmasked workload baseline. Neither is represented as a passing result or used to relax this study's 5% parity criterion.
+
+The original CMU and all four TFR units are reused from SHA256-verified evidence with independent power/timing replay and energy-table regeneration. These are not freshly recaptured baseline workloads. Their exact start-to-busy-deassertion durations are preserved per row, including the original 3-to-5-cycle difference from PERF counters.
+
+The narrow positive setup margin is pre-layout component feasibility only. Ideal clocks, zero external output loads, no routed parasitics, and blackboxed SRAM timing remain material limitations. No post-route, silicon-frequency, fixed-speed HBM, or whole-system energy claim is supported.

@@ -1,0 +1,60 @@
+{
+  "technology_nm": 22,
+  "supply_v": 0.8,
+  "temperature_k": 300,
+  "cell": "itrs-hp",
+  "ecc": false,
+  "source": "https://github.com/HewlettPackard/cacti",
+  "revision": "1ffd8dfb10303d306ecd8d215320aea07651e878",
+  "interpretation": "Unscaled 22 nm proxy; not an ASAP7 macro characterization",
+  "costs": {
+    "cmu_spad": {
+      "width": 256,
+      "depth": 512,
+      "rw": 1,
+      "rd": 0,
+      "wr": 0,
+      "read_nj": 0.00487902,
+      "write_nj": 0.00732182,
+      "leakage_mw": 1.37296,
+      "gate_leakage_mw": 0.0102244,
+      "access_ns": 0.160008
+    },
+    "cmu_acc": {
+      "width": 512,
+      "depth": 512,
+      "rw": 0,
+      "rd": 1,
+      "wr": 1,
+      "read_nj": 0.0125506,
+      "write_nj": 0.0294682,
+      "leakage_mw": 3.36029,
+      "gate_leakage_mw": 0.0256668,
+      "access_ns": 0.286656
+    },
+    "gpr": {
+      "width": 256,
+      "depth": 64,
+      "rw": 0,
+      "rd": 1,
+      "wr": 1,
+      "read_nj": 0.0026055,
+      "write_nj": 0.00360916,
+      "leakage_mw": 0.25723,
+      "gate_leakage_mw": 0.00240224,
+      "access_ns": 0.104712
+    },
+    "lmem": {
+      "width": 32,
+      "depth": 1024,
+      "rw": 1,
+      "rd": 0,
+      "wr": 0,
+      "read_nj": 0.000907937,
+      "write_nj": 0.000728267,
+      "leakage_mw": 0.382432,
+      "gate_leakage_mw": 0.0031918,
+      "access_ns": 0.103716
+    }
+  }
+}

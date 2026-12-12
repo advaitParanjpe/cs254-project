@@ -1,0 +1,11 @@
+variant,driver,m,k,instructions,cycles,memory_reads,memory_writes,materialized_rows,materialized_intermediate_bytes
+combined,simx,1,64,2224,9426,504,134,1,384
+combined,simx,1,256,2998,12605,894,134,1,384
+combined,simx,1,1024,6094,25210,2454,134,1,384
+combined,simx,1,4096,18478,75646,8689,134,1,384
+combined,simx,4,256,2998,12799,948,164,4,1536
+combined,simx,16,256,2998,14394,1164,284,16,6144
+combined,simx,33,192,2740,15676,1276,454,33,12672
+combined,simx,64,256,2998,21882,2026,765,64,24576
+combined,simx,128,256,2998,31965,3175,1404,128,49152
+combined,simx,128,4096,18478,218455,26215,1404,128,49152

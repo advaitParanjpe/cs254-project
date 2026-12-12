@@ -1,0 +1,9 @@
+combined simx M=1 K=64
+Traceback (most recent call last):
+  File "/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/ci/cmu_optimization_compare.py", line 125, in <module>
+    main()
+  File "/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/ci/cmu_optimization_compare.py", line 82, in main
+    subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bash', 'ci/blackbox.sh', '--driver=simx', '--app=cmu_fused', '--args=-m1 -k64', '--perf=7']' returned non-zero exit status 2.

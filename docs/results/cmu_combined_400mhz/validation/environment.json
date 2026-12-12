@@ -1,0 +1,7 @@
+{
+  "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+  "python": "Python 3.12.3",
+  "cmake": "cmake version 3.31.10\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake).",
+  "opensta": "3.2.0",
+  "configuration": "XLEN32; four cores/socket; 8 threads; 8 warps; issue 1; dispatch 8; local 32 KiB/core; no L2/L3; 256 installed FP16 MAC/cycle"
+}

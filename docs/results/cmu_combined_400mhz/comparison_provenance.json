@@ -1,0 +1,6 @@
+{
+  "results/cmu_combined_400mhz/baseline-published/area_timing.csv": "feac11c02d6863d97e0c4e2287e968d1e9721d2cb756da12ae2076aadd8bf761",
+  "results/cmu_combined_400mhz/baseline-published/power_energy.csv": "05b684150fbe03f061b5683fa6d671a6dad3bccaf036925b130ad108af5c1080",
+  "results/cmu_combined_400mhz/area_timing.csv": "6a03b6d0da478c80dc2fac9e5699b67b69365b93339e5c10c4fb9c19c622050b",
+  "results/cmu_combined_400mhz/power_energy.csv": "2f768444bd3bb53404db10c4568cc690f4d528a47dedf7689c466f106dde726e"
+}

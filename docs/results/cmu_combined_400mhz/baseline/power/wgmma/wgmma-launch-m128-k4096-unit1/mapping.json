@@ -1,0 +1,13 @@
+{
+  "source_scope": "TOP/rtlsim_shim/vortex/g_clusters[0]/cluster/g_sockets[0]/socket/g_cores[1]/core/execute/tcu_unit",
+  "source_bits": 811188,
+  "matched_bits": 23798,
+  "buffer_inverter_bits": 2776,
+  "register_bits": 12865,
+  "missing_registers": {},
+  "mapped_instances": 0,
+  "duration_half_cycles": 956370,
+  "duration_fs": 1195462500000,
+  "clock_mhz": 400,
+  "note": "RTL named nets only; OpenSTA propagates activity through unannotated mapped gates"
+}

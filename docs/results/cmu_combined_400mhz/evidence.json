@@ -1,0 +1,10 @@
+{
+  "archive": "evidence.tar.gz",
+  "sha256": "4d5982843f6dd8e08f1e45173d3c1117621e1504384c5f83888e11ea171e0f78",
+  "files": 476,
+  "source_revision": "02788f36fd44e7cf264c81ececef307adbc1bd2c",
+  "cudd_revision": "f54f533303640afd5dbe47a05ebeabb3066f2a25",
+  "opensta_source": "https://github.com/The-OpenROAD-Project/OpenSTA",
+  "opensta_revision": "97072f9b0b7064b3a764f150d4242859e5322930",
+  "note": "Filtered mapped SAIFs are retained for exact power replay. Full-chip RTL SAIFs are reproducible from capture commands; their checksums are in the capture manifests. Source revision plus diff and new source files record the uncommitted measurement state."
+}

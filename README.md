@@ -1,3 +1,5 @@
+**CS254A final-report artifacts:** This branch contains the complete optimized CMU physical-study source and evidence. See [reproduction and verification instructions](docs/results/cmu_combined_400mhz.md). No separate ZIP is required.
+
 # CS254A Project 8: Cluster Matrix Unit
 
 Course project based on **Vortex v3.0**, following the

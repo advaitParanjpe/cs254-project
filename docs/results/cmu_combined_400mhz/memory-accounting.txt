@@ -1,0 +1,20 @@
+Memory accounting for the combined CMU
+
+Let chunks = K/16 + 4. Counts are physical enabled bank-word operations, not scalar operands. Each masked write costs a full bank-word access.
+Operand SRAM: four banks, 256 bits x 512 words each.
+  Reads = 4*(M+16)*chunks.
+  Writes = 4*(M+64)*(K/64+1).
+Accumulator SRAM: one bank, 512 bits x 512 words.
+  Writes = 4*M*chunks.
+  Original reads = 4*M*chunks: accumulation read-modify-writes omit the initial 4*M rows of each GEMM, while the H and Y stores add those 8*M reads back.
+  Combined reads = 4*M*(chunks+1), including the epilogue's extra 4*M rows.
+
+The epilogue replaces the second GEMM's A DXA landing with the same number (4*M) of local operand writes. It exports 2*M full 64-byte P validation lines. H and Y exports remain inside the timed launch. Prefetch reserves existing operand slots; it adds no SRAM capacity. The eight-entry output window adds mapped state, not an SRAM macro.
+
+Every output write still requires a same-line external readback. PERF memory_reads/memory_writes record total off-chip requests, including these operations, cache effects and instruction fetch. They are retained as traffic counters, not converted into DRAM energy. External DRAM, cache and shared DXA/socket energy are outside this study.
+
+The memory-energy table separately counts all 32 architectural RF banks and all 32 local-memory banks (eight of each per core) using the same full-launch interval. Leakage is charged for every installed modeled bank over that interval. Dedicated CMU bank inventory is 4 operand + 1 accumulator; the four-unit baseline has none. No byte-mask energy discount is applied.
+
+Initialized idle is 1,024 clock cycles before the workload, with no RAM writes. Logic idle-subtracted energy is (launch-average power - initialized idle power)*exact launch duration; gross logic energy is launch-average power*duration. No clamping is used. The exact activity window starts at the launch pulse and ends at busy deassertion; parity uses PERF cycles. The archived baseline's activity-minus-PERF difference ranges from 3 to 5 cycles, so each recorded duration is used directly rather than imposing a constant offset.
+
+Memory costs are provenance-verified from the original archive: CACTI commit 1ffd8dfb10303d306ecd8d215320aea07651e878, unscaled 22-nm HP, 0.8 V, 300 K, ECC off. Geometries are unchanged. Memory area remains the separate 0.1 um^2/bit + 100 um^2/macro proxy without port penalties. These are not ASAP7-characterized macros or macro timing validation.

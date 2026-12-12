@@ -1,0 +1,18 @@
+{
+  "workload-binaries/build_activity_combined-kernel.elf": {
+    "source": "/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_activity_combined/tests/regression/cmu_fused/kernel.elf",
+    "sha256": "bebc67ef4e1ea37d893ebe606a152aa30de67783ca0034386b9fcab104ad989c"
+  },
+  "workload-binaries/build_activity_combined-kernel.vxbin": {
+    "source": "/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_activity_combined/tests/regression/cmu_fused/kernel.vxbin",
+    "sha256": "67360cd6e41162cb353e3549a7c8f538b9c7e47f06a12eac657089ea81b7d596"
+  },
+  "workload-binaries/build_simx_combined-kernel.elf": {
+    "source": "/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/tests/regression/cmu_fused/kernel.elf",
+    "sha256": "bebc67ef4e1ea37d893ebe606a152aa30de67783ca0034386b9fcab104ad989c"
+  },
+  "workload-binaries/build_simx_combined-kernel.vxbin": {
+    "source": "/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/tests/regression/cmu_fused/kernel.vxbin",
+    "sha256": "67360cd6e41162cb353e3549a7c8f538b9c7e47f06a12eac657089ea81b7d596"
+  }
+}

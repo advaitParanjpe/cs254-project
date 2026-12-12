@@ -1,0 +1,27 @@
+OpenSTA 3.1.0 2f6ccdaeee Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19966, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19999, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20032, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20065, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20098, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20131, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20164, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21560, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21593, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21626, timing group from output port.
+Warning 198: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/yosys/physical_cmu_core_VX_cmu_core_top/out/VX_cmu_core_top_mapped.v line 821515, module $paramod$955a23aac80facde3f52cb8a6fd61e322ba865e5\\VX_dp_ram_asic not found. Creating black box for \cmu.engine.datapath.acc.mem.g_asic.dp_ram_asic .
+Warning 198: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/yosys/physical_cmu_core_VX_cmu_core_top/out/VX_cmu_core_top_mapped.v line 825110, module $paramod$668730abd76027f513cdec14eaddd191e9c3a9b5\\VX_dp_ram_asic not found. Creating black box for \cmu.engine.datapath.spad.g_bank[0].mem.g_asic.dp_ram_asic .
+INFO: Using clock port: clk
+INFO: Found reset ports: _3060daf8e55d0000_p_Port
+ time 1ns
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1pW
+ distance 1um

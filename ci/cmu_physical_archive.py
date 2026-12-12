@@ -41,7 +41,10 @@ def main():
             top=manifest['targets'][target]['top']
             mapped=directory.parent/'hw/syn/yosys'/f'physical_{target}_{top}'/'out'
             for name in (f'{top}.json',f'{top}_mapped.json',f'{top}_mapped.v','abc_map.script','synth.ys'):
-                compressed(mapped/name,f'synthesis/{backend}/netlist/{name}.gz')
+                if (mapped/name).is_file():
+                    compressed(mapped/name,f'synthesis/{backend}/netlist/{name}.gz')
+                else:
+                    copy(directory/'netlist'/(name+'.gz'),f'synthesis/{backend}/netlist/{name}.gz')
             prepared=getattr(args,backend+'_prepared')
             for name in ('registers.json','power.v','power.json','input.json','prepare.ys','prepare.log'):
                 compressed(prepared/name,f'prepared/{backend}/{name}.gz')
@@ -75,6 +78,9 @@ def main():
         copy(source_root/'LICENSE','source/LICENSE')
         # Source files supplement the pre-commit tracked diff, which omits new files.
         sources=[*source_root.glob('ci/cmu_*power*'),*source_root.glob('ci/cmu_physical_*.py'),source_root/'ci/test_cmu_power.py',source_root/'ci/cmu_fused_compare.py',
+                 *source_root.glob('ci/cmu_combined_*.py'),source_root/'ci/cmu_optimization_compare.py',
+                 source_root/'VX_config.toml',source_root/'VX_types.toml',source_root/'VERSION',source_root/'sw/kernel/include/vx_cmu.h',
+                 *source_root.glob('hw/rtl/cmu/*'),*source_root.glob('sim/simx/cmu/*'),*source_root.glob('tests/regression/cmu_fused/*'),
                  *source_root.glob('hw/syn/wrappers/*.sv'),source_root/'hw/rtl/libs/VX_power_ram_monitor.sv',
                  source_root/'ci/test_tcu_lane_mask.py']
         for source in sources:

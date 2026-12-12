@@ -55,6 +55,20 @@ def test_cmu_access_invariants_detect_missing_and_extra_ops():
         check_cmu_counts(banks, 1, 64)
 
 
+def test_combined_epilogue_counts_require_local_conversion_and_no_duplicate_dxa():
+    banks = [dict(path=f'TOP.engine.datapath.spad.g_bank[{i}].mem', reads=136, writes=130)
+             for i in range(4)]
+    banks += [dict(path='TOP.engine.datapath.acc.mem', reads=36, writes=32)]
+    check_cmu_counts(banks, 1, 64, epilogue=True)
+    banks[-1]['reads'] = 32
+    with pytest.raises(ValueError):
+        check_cmu_counts(banks, 1, 64, epilogue=True)
+    banks[-1]['reads'] = 36
+    banks[0]['writes'] += 4
+    with pytest.raises(ValueError):
+        check_cmu_counts(banks, 1, 64, epilogue=True)
+
+
 def test_memory_energy_units_and_masked_write_policy():
     costs = {key: dict(read_nj=2,write_nj=3,leakage_mw=4,gate_leakage_mw=1) for key in GEOMETRIES}
     banks = [dict(path='TOP.gpr_ram',width=256,depth=64,reads=7,writes=11,written_bits=1)]

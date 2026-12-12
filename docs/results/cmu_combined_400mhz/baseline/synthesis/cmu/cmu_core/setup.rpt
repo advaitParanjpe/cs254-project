@@ -1,0 +1,168 @@
+Startpoint: cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8789_
+            (rising edge-triggered flip-flop clocked by clk)
+Endpoint: cmu.engine.datapath.array.g_row[10].g_col[0].pe/_8756_
+          (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.0000    0.0000 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8789_/CLK (DFFHQNx1_ASAP7_75t_R)
+   0.0494    0.0494 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8789_/QN (DFFHQNx1_ASAP7_75t_R)
+   0.0243    0.0736 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4624_/Y (BUFx6f_ASAP7_75t_R)
+   0.0242    0.0978 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4630_/Y (BUFx3_ASAP7_75t_R)
+   0.0319    0.1297 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4641_/Y (OAI21xp5_ASAP7_75t_R)
+   0.0514    0.1811 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4646_/Y (AND4x1_ASAP7_75t_R)
+   0.0346    0.2157 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4756_/Y (AND3x1_ASAP7_75t_R)
+   0.0217    0.2375 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4757_/Y (OAI21xp5_ASAP7_75t_R)
+   0.0482    0.2857 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4772_/Y (AOI31xp33_ASAP7_75t_R)
+   0.0340    0.3197 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4818_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.0531    0.3727 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4852_/Y (OR5x1_ASAP7_75t_R)
+   0.0171    0.3898 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4853_/Y (NAND4xp25_ASAP7_75t_R)
+   0.0203    0.4101 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4854_/Y (O2A1O1Ixp5_ASAP7_75t_R)
+   0.0257    0.4358 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4918_/Y (O2A1O1Ixp5_ASAP7_75t_R)
+   0.0431    0.4790 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4919_/Y (XNOR2x2_ASAP7_75t_R)
+   0.0362    0.5152 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4920_/Y (XOR2x2_ASAP7_75t_R)
+   0.0288    0.5440 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4922_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.0482    0.5922 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4935_/Y (OA211x2_ASAP7_75t_R)
+   0.0501    0.6423 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_4936_/Y (OR3x2_ASAP7_75t_R)
+   0.0478    0.6901 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_5101_/Y (NOR4xp75_ASAP7_75t_R)
+   0.0392    0.7293 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_5102_/Y (BUFx3_ASAP7_75t_R)
+   0.0299    0.7592 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_5494_/Y (OA211x2_ASAP7_75t_R)
+   0.0147    0.7739 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_5909_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.0236    0.7974 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_5911_/Y (OAI21xp33_ASAP7_75t_R)
+   0.0225    0.8199 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_5912_/Y (NOR2xp33_ASAP7_75t_R)
+   0.0370    0.8569 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_5913_/Y (AOI211xp5_ASAP7_75t_R)
+   0.0316    0.8886 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6005_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.0275    0.9160 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6063_/Y (NOR3xp33_ASAP7_75t_R)
+   0.0382    0.9543 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6065_/Y (NOR2xp33_ASAP7_75t_R)
+   0.0390    0.9933 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6066_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0575    1.0508 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6183_/Y (NOR5xp2_ASAP7_75t_R)
+   0.0581    1.1088 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6678_/Y (NAND3xp33_ASAP7_75t_R)
+   0.0288    1.1376 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6710_/Y (NAND2xp5_ASAP7_75t_R)
+   0.0462    1.1838 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6711_/Y (XNOR2x2_ASAP7_75t_R)
+   0.0715    1.2553 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6791_/Y (NOR5xp2_ASAP7_75t_R)
+   0.0424    1.2977 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6825_/Y (NOR2xp33_ASAP7_75t_R)
+   0.0333    1.3311 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6826_/Y (XOR2xp5_ASAP7_75t_R)
+   0.0371    1.3682 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6835_/Y (NAND4xp25_ASAP7_75t_R)
+   0.0624    1.4305 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6846_/Y (OR4x1_ASAP7_75t_R)
+   0.0485    1.4790 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6937_/Y (OR4x1_ASAP7_75t_R)
+   0.0402    1.5192 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6938_/Y (OA211x2_ASAP7_75t_R)
+   0.0234    1.5426 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_6939_/Y (BUFx3_ASAP7_75t_R)
+   0.0214    1.5640 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7250_/Y (XNOR2x1_ASAP7_75t_R)
+   0.0323    1.5963 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7304_/Y (O2A1O1Ixp5_ASAP7_75t_R)
+   0.0343    1.6306 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7316_/Y (OA21x2_ASAP7_75t_R)
+   0.0514    1.6820 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7427_/Y (NOR4xp25_ASAP7_75t_R)
+   0.0446    1.7267 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7430_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.0339    1.7606 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7431_/Y (NAND2x1_ASAP7_75t_R)
+   0.0353    1.7960 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7432_/Y (BUFx2_ASAP7_75t_R)
+   0.0237    1.8196 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7940_/Y (OR5x1_ASAP7_75t_R)
+   0.0175    1.8371 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7960_/Y (NAND4xp25_ASAP7_75t_R)
+   0.0337    1.8709 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_7975_/Y (NOR5xp2_ASAP7_75t_R)
+   0.0286    1.8995 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8075_/Y (NAND5xp2_ASAP7_75t_R)
+   0.0513    1.9508 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8076_/Y (AOI311xp33_ASAP7_75t_R)
+   0.0293    1.9800 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8198_/Y (NOR3xp33_ASAP7_75t_R)
+   0.0330    2.0131 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8202_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.0391    2.0521 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8210_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.0320    2.0842 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8212_/Y (NAND2xp5_ASAP7_75t_R)
+   0.0289    2.1131 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8226_/Y (AND3x1_ASAP7_75t_R)
+   0.0199    2.1330 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8234_/Y (A2O1A1O1Ixp25_ASAP7_75t_R)
+   0.0303    2.1633 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8241_/Y (NOR2x1_ASAP7_75t_R)
+   0.0293    2.1926 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8333_/Y (BUFx6f_ASAP7_75t_R)
+   0.0242    2.2168 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8431_/Y (BUFx3_ASAP7_75t_R)
+   0.0238    2.2406 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8444_/Y (NAND4xp25_ASAP7_75t_R)
+   0.0209    2.2615 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8448_/Y (NAND3xp33_ASAP7_75t_R)
+   0.0225    2.2840 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8449_/Y (OAI31xp33_ASAP7_75t_R)
+   0.0251    2.3092 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8485_/Y (OAI221xp5_ASAP7_75t_R)
+   0.0184    2.3276 v cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8555_/Y (AOI22xp33_ASAP7_75t_R)
+   0.0215    2.3491 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8564_/Y (A2O1A1Ixp33_ASAP7_75t_R)
+   0.0236    2.3727 ^ cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8565_/Y (BUFx2_ASAP7_75t_R)
+   0.0102    2.3829 v cmu.engine.datapath.array.g_row[10].g_col[0].pe/_4432_/Y (NAND2xp33_ASAP7_75t_R)
+   0.0126    2.3955 ^ cmu.engine.datapath.array.g_row[10].g_col[0].pe/_4433_/Y (OAI21xp5_ASAP7_75t_R)
+   0.0000    2.3955 ^ cmu.engine.datapath.array.g_row[10].g_col[0].pe/_8756_/D (DFFHQNx1_ASAP7_75t_R)
+             2.3955   data arrival time
+
+   2.5000    2.5000   clock clk (rise edge)
+   0.0000    2.5000   clock network delay (ideal)
+  -0.0500    2.4500   clock uncertainty
+   0.0000    2.4500   clock reconvergence pessimism
+             2.4500 ^ cmu.engine.datapath.array.g_row[10].g_col[0].pe/_8756_/CLK (DFFHQNx1_ASAP7_75t_R)
+  -0.0189    2.4311   library setup time
+             2.4311   data required time
+-------------------------------------------------------------
+             2.4311   data required time
+            -2.3955   data arrival time
+-------------------------------------------------------------
+             0.0356   slack (MET)
+
+
+Startpoint: dxa_addr[10] (input port clocked by ext_clk)
+Endpoint: dxa_ready (output port clocked by ext_clk)
+Path Group: ext_clk
+Path Type: max
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock ext_clk (rise edge)
+   0.0000    0.0000   clock network delay (ideal)
+   0.1250    0.1250 ^ input external delay
+   0.0000    0.1250 ^ dxa_addr[10] (in)
+   0.0425    0.1675 ^ _182317_/Y (HB1xp67_ASAP7_75t_R)
+   0.0486    0.2161 v _182326_/Y (INVxp33_ASAP7_75t_R)
+   0.0377    0.2538 v _182327_/Y (OR2x2_ASAP7_75t_R)
+   0.0392    0.2930 ^ _182357_/Y (OAI221xp5_ASAP7_75t_R)
+   0.0269    0.3200 v _182358_/Y (XOR2xp5_ASAP7_75t_R)
+   0.0358    0.3557 v _182359_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0298    0.3855 v _182401_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0348    0.4203 v _182402_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0302    0.4505 v _182403_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0348    0.4853 v _182408_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0302    0.5155 v _182453_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0348    0.5503 v _182454_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0302    0.5806 v _182469_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0339    0.6144 v _182470_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0297    0.6442 v _182471_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0283    0.6725 ^ _182472_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0275    0.7000 v _182473_/Y (MAJIxp5_ASAP7_75t_R)
+   0.0334    0.7334 ^ _182483_/Y (O2A1O1Ixp33_ASAP7_75t_R)
+   0.0311    0.7646 v _182488_/Y (OAI21xp33_ASAP7_75t_R)
+   0.0450    0.8096 ^ _182501_/Y (OAI31xp33_ASAP7_75t_R)
+   0.0384    0.8480 v _182554_/Y (NAND4xp25_ASAP7_75t_R)
+   0.0573    0.9053 ^ _182637_/Y (NOR5xp2_ASAP7_75t_R)
+   0.0274    0.9327 v _182638_/Y (NAND4xp25_ASAP7_75t_R)
+   0.0324    0.9651 ^ _182639_/Y (INVxp33_ASAP7_75t_R)
+   0.0476    1.0127 v _182640_/Y (NAND4xp25_ASAP7_75t_R)
+   0.0433    1.0560 v _182641_/Y (OR3x1_ASAP7_75t_R)
+   0.0295    1.0855 v _182642_/Y (OR2x2_ASAP7_75t_R)
+   0.0236    1.1091 ^ _182643_/Y (NOR2xp33_ASAP7_75t_R)
+   0.0267    1.1357 v _182644_/Y (NAND2xp33_ASAP7_75t_R)
+   0.0378    1.1735 ^ _182645_/Y (NOR2xp33_ASAP7_75t_R)
+   0.0289    1.2024 v _182649_/Y (NAND3xp33_ASAP7_75t_R)
+   0.0417    1.2441 ^ _182657_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0261    1.2703 ^ _182658_/Y (XNOR2xp5_ASAP7_75t_R)
+   0.0253    1.2956 v _182659_/Y (OAI211xp5_ASAP7_75t_R)
+   0.0383    1.3338 ^ _182681_/Y (NOR4xp25_ASAP7_75t_R)
+   0.0381    1.3720 v _182722_/Y (NAND5xp2_ASAP7_75t_R)
+   0.0419    1.4138 ^ _182769_/Y (NOR5xp2_ASAP7_75t_R)
+   0.0193    1.4332 v _182804_/Y (AOI21xp33_ASAP7_75t_R)
+   0.0149    1.4480 ^ _182805_/Y (OAI21xp33_ASAP7_75t_R)
+   0.0223    1.4703 ^ _182816_/Y (AO21x1_ASAP7_75t_R)
+   0.0124    1.4827 v _184581_/Y (INVxp33_ASAP7_75t_R)
+   0.0088    1.4915 ^ _184582_/Y (NAND2xp5_ASAP7_75t_R)
+   0.0000    1.4915 ^ dxa_ready (out)
+             1.4915   data arrival time
+
+   2.5000    2.5000   clock ext_clk (rise edge)
+   0.0000    2.5000   clock network delay (ideal)
+   0.0000    2.5000   clock reconvergence pessimism
+  -0.1250    2.3750   output external delay
+             2.3750   data required time
+-------------------------------------------------------------
+             2.3750   data required time
+            -1.4915   data arrival time
+-------------------------------------------------------------
+             0.8835   slack (MET)
+
+

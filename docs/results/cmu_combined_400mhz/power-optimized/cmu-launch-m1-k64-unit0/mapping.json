@@ -1,0 +1,13 @@
+{
+  "source_scope": "TOP/rtlsim_shim/vortex/g_clusters[0]/cluster/g_sockets[0]/socket/cmu/cmu",
+  "source_bits": 4327345,
+  "matched_bits": 88207,
+  "buffer_inverter_bits": 26585,
+  "register_bits": 48180,
+  "missing_registers": {},
+  "mapped_instances": 256,
+  "duration_half_cycles": 18058,
+  "duration_fs": 22572500000,
+  "clock_mhz": 400,
+  "note": "RTL named nets only; OpenSTA propagates activity through unannotated mapped gates"
+}

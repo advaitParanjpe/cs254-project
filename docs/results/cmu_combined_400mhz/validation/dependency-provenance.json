@@ -1,0 +1,41 @@
+{
+  "revisions": {
+    "third_party/ramulator": "e62c84a6f0e06566ba6e182d308434b4532068a5",
+    "third_party/hardfloat": "aaf5736dffa521603b681fd5853760c671446c85",
+    "third_party/softfloat": "b51ef8f3201669b2288104c28546fc72532a1ea4",
+    "third_party/ramulator/ext/spdlog": "ad0e89cbfb4d0c1ce4d097e134eb7be67baebb36",
+    "third_party/ramulator/ext/yaml-cpp": "0579ae3d976091d7d664aa9d2527e0d0cff25763",
+    "third_party/ramulator/ext/argparse": "997da9255618311d1fcb0135ce86022729d1f1cb"
+  },
+  "tools": {
+    "verilator": {
+      "path": "/home/advaitparanjpe/Desktop/cs254-project/tools-v3.0.1/verilator/bin/verilator_bin",
+      "sha256": "40a25f2221a514b53ccf4f1ca459f3b9f3060cb0bafd1d8b8f41016664c90586",
+      "version": "Verilator 5.050 2026-07-01 rev v5.050"
+    },
+    "ramulator": {
+      "path": "/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/third_party/ramulator/libramulator.so",
+      "sha256": "8ebfe0d7ec93f72a5b79c8a9f1a51002f33a3933b93f4490101f972e76a05986"
+    },
+    "opensta": {
+      "path": "/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/OpenSTA-build/sta",
+      "sha256": "53da380c1bddc4f245fbe56f3636f52a63c2222357e62431bccc7bc3bc6bd332"
+    },
+    "cacti": {
+      "path": "/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/cacti/cacti",
+      "sha256": "ece37f902ef5109dcdf40d346635b77054c0b00a58b1627bd2eb027c7f6debdc"
+    },
+    "clang": {
+      "path": "/home/advaitparanjpe/Desktop/cs254-project/tools-v3.0.1/llvm-vortex/bin/clang",
+      "sha256": "ffae421f7806bd523a2b1559627728e0b70d8cecb35e99d84b82cce1137b6d89",
+      "version": "clang version 20.1.8 (https://github.com/vortexgpgpu/llvm.git a81a5957f4060a2474ac372ff9eb98a64491aa0f)\nTarget: x86_64-unknown-linux-gnu\nThread model: posix\nInstalledDir: /home/advaitparanjpe/Desktop/cs254-project/tools-v3.0.1/llvm-vortex/bin"
+    },
+    "llvm-objdump": {
+      "path": "/home/advaitparanjpe/Desktop/cs254-project/tools-v3.0.1/llvm-vortex/bin/llvm-objdump",
+      "sha256": "b7fd1a8c8d365ffb4fa28316e9cdd9d635b0a5ac1934a04f4ea0da80f03de449",
+      "version": "LLVM (http://llvm.org/):\n  LLVM version 20.1.8\n  Optimized build.\n\n\n  Registered Targets:\n    riscv32 - 32-bit RISC-V\n    riscv64 - 64-bit RISC-V\n    x86     - 32-bit X86: Pentium-Pro and above\n    x86-64  - 64-bit X86: EM64T and AMD64"
+    }
+  },
+  "toolchain_release": "v3.0.1",
+  "toolchain_release_commit": "8a50bcea3ea2a9178a8175333b79e1befbc05fc1"
+}

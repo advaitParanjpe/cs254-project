@@ -1,0 +1,4 @@
+design,timing_validated,backend,units,logic_per_unit_um2,logic_um2,dedicated_sram_um2,local_memory_um2,total_excluding_rf_cores_caches_um2,clock_mhz,setup_slack_ns
+four_unit_baseline,True,wgmma,4,14454.45162,57817.80648,0.0,108057.6,165875.40648,400,1.187
+original_cmu,True,cmu,1,112661.43876,112661.43876,79143.2,108057.6,299862.23876,400,0.0356
+optimized_cmu,True,cmu,1,114111.44892,114111.44892,79143.2,108057.6,301312.24892000004,400,0.0356

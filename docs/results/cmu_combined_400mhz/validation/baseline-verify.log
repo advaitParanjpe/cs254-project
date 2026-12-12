@@ -1,0 +1,3 @@
+PASS: cmu archived launch power replayed (35.469160 mW, slack +0.0356 ns).
+PASS: wgmma archived launch power replayed (6.798548 mW, slack +1.1870 ns).
+PASS: 402 archived files verified; all 22 energy rows regenerated; both components pass 400 MHz setup.

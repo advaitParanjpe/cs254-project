@@ -1,0 +1,55 @@
+OpenSTA 3.2.0 97072f9b0b Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19966, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19999, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20032, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20065, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20098, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20131, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20164, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21560, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21593, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21626, timing group from output port.
+INFO: Using clock port: clk
+INFO: Found reset ports: _e0663da034590000_p_Port
+ time 1ns
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1mW
+ distance 1um
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-idle-m1-k64-unit0
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-idle-m1-k64-unit3
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m1-k64-unit2
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m1-k256-unit1
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m1-k1024-unit0
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m1-k1024-unit3
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m1-k4096-unit2
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m4-k256-unit1
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m16-k256-unit0
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m16-k256-unit3
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m33-k192-unit2
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m64-k256-unit1
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m128-k256-unit0
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m128-k256-unit3
+Annotated 73539 pin activities.
+POWER_JOB: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/power-wgmma-final/wgmma-launch-m128-k4096-unit2
+Annotated 73539 pin activities.

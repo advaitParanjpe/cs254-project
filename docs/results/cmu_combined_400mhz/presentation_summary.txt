@@ -1,0 +1,34 @@
+Combined CMU physical results at 400 MHz (2.5 ns)
+Order throughout: four-unit WGMMA/TFR baseline / original CMU / optimized CMU.
+Optimized: WRITE_WINDOW=8, PREFETCH_ENABLE, EPILOGUE_ENABLE; four cores, 8 threads and 8 warps/core, single issue, 32 KiB local/core, L2/L3 disabled.
+All designs install 256 FP16 MAC/cycle. Gross logic energy covers the entire RTL launch; idle-subtracted energy is separately tabulated.
+
+Mapped logic area (um^2): 57817.806480 / 112661.438760 / 114111.448920
+Dedicated SRAM area proxy (um^2): 0.000000 / 79143.200000 / 79143.200000
+Local SRAM area proxy (um^2): 108057.600000 / 108057.600000 / 108057.600000
+Logic plus dedicated/local SRAM proxy (um^2): 165875.406480 / 299862.238760 / 301312.248920
+400 MHz setup slack (ns): 1.187000 / 0.035600 / 0.035600
+Initialized idle logic power (mW): 25.240301 / 23.272570 / 23.714260
+
+M/K | baseline / original / optimized logic power (mW) | gross logic energy (uJ) | separate memory proxy (uJ)
+1/64 | 25.720972 / 35.469160 / 36.698070 | 2.344209 / 0.925036 / 0.828367 | 2.016936 / 0.793541 / 0.687638
+1/256 | 26.069046 / 38.216450 / 40.856190 | 3.049361 / 1.478308 / 1.232733 | 2.630443 / 1.182529 / 0.928460
+1/1024 | 26.526039 / 43.442830 / 47.992530 | 5.828301 / 3.865434 / 2.934623 | 5.072516 / 2.735082 / 1.908748
+1/4096 | 26.825233 / 45.852070 / 51.710640 | 16.971990 / 13.367598 / 9.624384 | 14.881787 / 8.986094 / 5.861613
+4/256 | 26.954321 / 43.263840 / 47.621020 | 3.171782 / 1.938328 / 1.483633 | 2.645892 / 1.379431 / 0.969354
+16/256 | 27.261318 / 50.019610 / 58.510380 | 3.285739 / 3.468610 / 2.058541 | 2.708827 / 2.168886 / 1.135820
+33/192 | 27.349035 / 51.719180 / 63.585450 | 3.861137 / 5.224672 / 2.441522 | 3.302317 / 3.165409 / 1.267682
+64/256 | 28.491169 / 54.422140 / 68.732920 | 4.497901 / 9.487548 / 3.709000 | 3.710613 / 5.528281 / 1.880609
+128/256 | 29.396179 / 55.721490 / 72.290900 | 8.132379 / 17.490001 / 5.724174 | 6.614275 / 9.994661 / 2.878988
+128/4096 | 34.223633 / 69.417360 / 78.317720 | 40.913070 / 79.743713 / 42.771069 | 31.997255 / 40.947698 / 22.948172
+
+Optimized gross logic energy is lower in 9/10 shapes versus the four-unit baseline and 10/10 versus original CMU.
+Timing status: all three pass component setup at 400 MHz.
+Constraints: 0.05 ns uncertainty, 0.125 ns I/O delays, ideal clocks, zero external output load. The CMU critical path remains between adjacent array PEs.
+Limits: pre-layout ASAP7 RVT TT logic at 0.7 V, 25 C; SRAM access timing is blackboxed. No routed parasitics, physical clock tree, or gate-delay glitches.
+Memory energy is a separate unscaled CACTI 22-nm HP, 0.8-V, 300-K access-plus-leakage proxy. Memory area is 0.1 um^2/bit plus 100 um^2/macro, without port penalties.
+Excluded: CPU logic, caches, shared DXA/socket logic, external DRAM and host transfers. Area also excludes RF; memory-energy proxy includes RF. Do not claim whole-chip or single-process combined energy.
+Original CMU and WGMMA scalar activation arithmetic is outside the accelerator-logic boundary; the optimized hardware epilogue is included. CPU arithmetic energy savings are therefore not measured.
+All variants validate the same H/P/Y outputs. WGMMA retains its established 32-row padding; CMU executes the requested M rows. H/P exports remain timed.
+Simulated whole launches include timed H/P validation exports and accelerator idle time. DRAM and core time axes are normalized together; no fixed-speed HBM claim.
+Presentation was not edited. Exact unrounded values and idle-subtracted energy are in the CSV files.

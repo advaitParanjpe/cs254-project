@@ -1,0 +1,502 @@
+{
+  "complete": true,
+  "required_features": {
+    "VX_CFG_CMU_WRITE_WINDOW": 8,
+    "VX_CFG_CMU_PREFETCH_ENABLED": 1,
+    "VX_CFG_CMU_EPILOGUE_ENABLED": 1,
+    "VX_CFG_NUM_CORES": 4,
+    "VX_CFG_SOCKET_SIZE": 4,
+    "VX_CFG_NUM_THREADS": 8,
+    "VX_CFG_NUM_WARPS": 8,
+    "VX_CFG_ISSUE_WIDTH": 1,
+    "VX_CFG_LMEM_LOG_SIZE": 15,
+    "VX_CFG_L2_ENABLED": 0,
+    "VX_CFG_L3_ENABLED": 0
+  },
+  "retained_state": {
+    "cmu.engine.g_epilogue.epilogue.state": {
+      "pre_mapping_width": 3,
+      "mapped_register_bits": 3
+    },
+    "cmu.engine.g_epilogue.epilogue.beat": {
+      "pre_mapping_width": 256,
+      "mapped_register_bits": 256
+    },
+    "cmu.engine.g_epilogue.epilogue.line": {
+      "pre_mapping_width": 512,
+      "mapped_register_bits": 512
+    },
+    "cmu.engine.g_epilogue.epilogue.index": {
+      "pre_mapping_width": 32,
+      "mapped_register_bits": 32
+    },
+    "cmu.engine.g_epilogue.epilogue.dst": {
+      "pre_mapping_width": 26,
+      "mapped_register_bits": 26
+    },
+    "cmu.write_window.outstanding": {
+      "pre_mapping_width": 4,
+      "mapped_register_bits": 4
+    }
+  },
+  "mapping_counts": {
+    "VX_cmu_core_top": {
+      "registers": 23094,
+      "mapped": 23094,
+      "named": 23092
+    },
+    "VX_cmu_pe": {
+      "registers": 98,
+      "mapped": 98,
+      "named": 98
+    }
+  },
+  "synthesis_graph_sha256": "ad75434340b7081ec6dde4ba85011afb5a2ce6e9c244bcbbb6234d1da7cbba8e",
+  "parity": [
+    {
+      "m": 1,
+      "k": 64,
+      "instructions": 2224,
+      "simx_cycles": 9426,
+      "rtl_cycles": 9026,
+      "gap_percent": 4.431641923332594
+    },
+    {
+      "m": 1,
+      "k": 256,
+      "instructions": 2998,
+      "simx_cycles": 12605,
+      "rtl_cycles": 12066,
+      "gap_percent": 4.467097629703298
+    },
+    {
+      "m": 1,
+      "k": 1024,
+      "instructions": 6094,
+      "simx_cycles": 25210,
+      "rtl_cycles": 24456,
+      "gap_percent": 3.0830879947661103
+    },
+    {
+      "m": 1,
+      "k": 4096,
+      "instructions": 18478,
+      "simx_cycles": 75646,
+      "rtl_cycles": 74445,
+      "gap_percent": 1.613271542749681
+    },
+    {
+      "m": 4,
+      "k": 256,
+      "instructions": 2998,
+      "simx_cycles": 12799,
+      "rtl_cycles": 12459,
+      "gap_percent": 2.728950959145999
+    },
+    {
+      "m": 16,
+      "k": 256,
+      "instructions": 2998,
+      "simx_cycles": 14394,
+      "rtl_cycles": 14070,
+      "gap_percent": 2.302771855010661
+    },
+    {
+      "m": 33,
+      "k": 192,
+      "instructions": 2740,
+      "simx_cycles": 15676,
+      "rtl_cycles": 15356,
+      "gap_percent": 2.083876009377442
+    },
+    {
+      "m": 64,
+      "k": 256,
+      "instructions": 2998,
+      "simx_cycles": 21882,
+      "rtl_cycles": 21582,
+      "gap_percent": 1.3900472616068946
+    },
+    {
+      "m": 128,
+      "k": 256,
+      "instructions": 2998,
+      "simx_cycles": 31965,
+      "rtl_cycles": 31670,
+      "gap_percent": 0.9314808967477108
+    },
+    {
+      "m": 128,
+      "k": 4096,
+      "instructions": 18478,
+      "simx_cycles": 218455,
+      "rtl_cycles": 218446,
+      "gap_percent": 0.004120011352920172
+    }
+  ],
+  "feature_activity": [
+    {
+      "m": 1,
+      "k": 64,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 30,
+          "transitions": 2,
+          "duration_half_cycles": 18058
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 4,
+          "transitions": 4,
+          "duration_half_cycles": 18058
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 54,
+          "transitions": 20,
+          "duration_half_cycles": 18058
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 72,
+          "transitions": 10,
+          "duration_half_cycles": 18058
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 84,
+          "transitions": 4,
+          "duration_half_cycles": 18058
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 0,
+          "transitions": 0,
+          "duration_half_cycles": 18058
+        }
+      }
+    },
+    {
+      "m": 1,
+      "k": 256,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 30,
+          "transitions": 2,
+          "duration_half_cycles": 24138
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 10,
+          "transitions": 10,
+          "duration_half_cycles": 24138
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 54,
+          "transitions": 20,
+          "duration_half_cycles": 24138
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 72,
+          "transitions": 10,
+          "duration_half_cycles": 24138
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 84,
+          "transitions": 4,
+          "duration_half_cycles": 24138
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 0,
+          "transitions": 0,
+          "duration_half_cycles": 24138
+        }
+      }
+    },
+    {
+      "m": 1,
+      "k": 1024,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 30,
+          "transitions": 2,
+          "duration_half_cycles": 48918
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 590,
+          "transitions": 34,
+          "duration_half_cycles": 48918
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 76,
+          "transitions": 20,
+          "duration_half_cycles": 48918
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 96,
+          "transitions": 10,
+          "duration_half_cycles": 48918
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 50,
+          "transitions": 4,
+          "duration_half_cycles": 48918
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 0,
+          "transitions": 0,
+          "duration_half_cycles": 48918
+        }
+      }
+    },
+    {
+      "m": 1,
+      "k": 4096,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 30,
+          "transitions": 2,
+          "duration_half_cycles": 148896
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 6346,
+          "transitions": 130,
+          "duration_half_cycles": 148896
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 76,
+          "transitions": 20,
+          "duration_half_cycles": 148896
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 96,
+          "transitions": 10,
+          "duration_half_cycles": 148896
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 50,
+          "transitions": 4,
+          "duration_half_cycles": 148896
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 0,
+          "transitions": 0,
+          "duration_half_cycles": 148896
+        }
+      }
+    },
+    {
+      "m": 4,
+      "k": 256,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 114,
+          "transitions": 2,
+          "duration_half_cycles": 24924
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 10,
+          "transitions": 10,
+          "duration_half_cycles": 24924
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 278,
+          "transitions": 70,
+          "duration_half_cycles": 24924
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 310,
+          "transitions": 48,
+          "duration_half_cycles": 24924
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 238,
+          "transitions": 36,
+          "duration_half_cycles": 24924
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 176,
+          "transitions": 28,
+          "duration_half_cycles": 24924
+        }
+      }
+    },
+    {
+      "m": 16,
+      "k": 256,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 450,
+          "transitions": 2,
+          "duration_half_cycles": 28146
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 386,
+          "transitions": 10,
+          "duration_half_cycles": 28146
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 874,
+          "transitions": 308,
+          "duration_half_cycles": 28146
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 864,
+          "transitions": 260,
+          "duration_half_cycles": 28146
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 838,
+          "transitions": 246,
+          "duration_half_cycles": 28146
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 1328,
+          "transitions": 224,
+          "duration_half_cycles": 28146
+        }
+      }
+    },
+    {
+      "m": 33,
+      "k": 192,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 952,
+          "transitions": 2,
+          "duration_half_cycles": 30718
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 804,
+          "transitions": 8,
+          "duration_half_cycles": 30718
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 1636,
+          "transitions": 640,
+          "duration_half_cycles": 30718
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 1684,
+          "transitions": 580,
+          "duration_half_cycles": 30718
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 1738,
+          "transitions": 548,
+          "duration_half_cycles": 30718
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 3158,
+          "transitions": 530,
+          "duration_half_cycles": 30718
+        }
+      }
+    },
+    {
+      "m": 64,
+      "k": 256,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 1944,
+          "transitions": 2,
+          "duration_half_cycles": 43170
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 4112,
+          "transitions": 10,
+          "duration_half_cycles": 43170
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 2908,
+          "transitions": 1248,
+          "duration_half_cycles": 43170
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 2982,
+          "transitions": 1186,
+          "duration_half_cycles": 43170
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 2998,
+          "transitions": 1160,
+          "duration_half_cycles": 43170
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 6848,
+          "transitions": 1138,
+          "duration_half_cycles": 43170
+        }
+      }
+    },
+    {
+      "m": 128,
+      "k": 256,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 3992,
+          "transitions": 2,
+          "duration_half_cycles": 63346
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 9116,
+          "transitions": 10,
+          "duration_half_cycles": 63346
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 5438,
+          "transitions": 2534,
+          "duration_half_cycles": 63346
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 5512,
+          "transitions": 2472,
+          "duration_half_cycles": 63346
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 5528,
+          "transitions": 2446,
+          "duration_half_cycles": 63346
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 14558,
+          "transitions": 2424,
+          "duration_half_cycles": 63346
+        }
+      }
+    },
+    {
+      "m": 128,
+      "k": 4096,
+      "signals": {
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+          "t1_half_cycles": 3992,
+          "transitions": 2,
+          "duration_half_cycles": 436898
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+          "t1_half_cycles": 263458,
+          "transitions": 130,
+          "duration_half_cycles": 436898
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+          "t1_half_cycles": 5438,
+          "transitions": 2542,
+          "duration_half_cycles": 436898
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+          "t1_half_cycles": 5508,
+          "transitions": 2480,
+          "duration_half_cycles": 436898
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+          "t1_half_cycles": 5528,
+          "transitions": 2454,
+          "duration_half_cycles": 436898
+        },
+        "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+          "t1_half_cycles": 14558,
+          "transitions": 2432,
+          "duration_half_cycles": 436898
+        }
+      }
+    }
+  ],
+  "source_revision": "02788f36fd44e7cf264c81ececef307adbc1bd2c",
+  "capture_manifest_sha256": "7b1b843b31513fe3ac0d7a90c2f9dde7a92bc379d4373159ad976a09fad20ab8",
+  "simx_manifest_sha256": "daa3a9d13abc5fbd39c912fb7b38a9fd812e2d286d6d4bc86e1fdd7a8b650a9a"
+}

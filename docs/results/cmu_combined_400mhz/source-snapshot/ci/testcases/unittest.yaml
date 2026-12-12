@@ -1,0 +1,106 @@
+# Unit tests (host). Native catalog entries — replaces the legacy
+# regression.sh --unittest delegation (sw + hw unit tests).
+category: unittest
+defaults:
+  xlen: [32, 64]
+  tier: smoke
+tests:
+  - id: sw-memory-order
+    via: script
+    run: "make -C tests/unittest/memory_order run"
+    touches: [sim/simx/mem/memory.cpp, sim/common/dram_sim.cpp, sim/rtlsim/processor.cpp, tests/unittest/memory_order]
+  - id: sw-tx-arbiter
+    via: script
+    run: "make -C tests/unittest/tx_arbiter run"
+    touches: [sim/simx/types.h, tests/unittest/tx_arbiter]
+  - id: hw-issue-arbiter
+    via: script
+    run: "make -C hw/unittest/issue_arbiter run"
+    touches: [hw/rtl/core/VX_scoreboard.sv, hw/rtl/libs, sim/simx/core.cpp, sim/simx/issue_arbiter.h, hw/unittest/issue_arbiter]
+  - id: hw-cmu-operand-ingress
+    via: script
+    run: "bash ci/test_cmu_operand_ingress.sh"
+    touches: [hw/rtl/cmu, hw/rtl/dxa, hw/rtl/libs, sim/simx/cmu, hw/unittest/cmu_operand_ingress, ci/test_cmu_operand_ingress.sh, VX_config.toml]
+  - id: hw-cmu-sequencer
+    via: script
+    run: "bash ci/test_cmu_sequencer.sh"
+    touches: [hw/rtl/cmu, hw/rtl/libs, sim/simx/cmu, hw/unittest/cmu_sequencer, ci/test_cmu_sequencer.sh, VX_types.toml, VX_config.toml]
+  - id: hw-cmu-cmd
+    via: script
+    run: "bash ci/test_cmu_cmd.sh"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_cmd, ci/test_cmu_cmd.sh, VX_types.toml, VX_config.toml]
+  # CMU processing element (Person A): HardFloat RTL cell vs the SimX model and an
+  # fmaf reference, bit-exact, plus Gemmini WS weight/propagate timing.
+  - id: hw-cmu-pe
+    via: script
+    run: "make -C hw/unittest/cmu_pe run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_pe]
+  # CMU 16x16 weight-stationary array (Person A): RTL vs the SimX model every
+  # cycle, and each output row vs a reference fma chain at the fixed latency.
+  - id: hw-cmu-array
+    via: script
+    run: "make -C hw/unittest/cmu_array run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_array]
+  # CMU datapath (Person A): operand SRAM, block executor, array and
+  # accumulator SRAM, driven with sequencer-shaped block ops and overlapped
+  # operand writes; RTL vs model every cycle, accumulator vs a reference.
+  - id: hw-cmu-datapath
+    via: script
+    run: "make -C hw/unittest/cmu_datapath run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_datapath]
+  # CMU C writer (Person A): accumulator rows to 64-byte line writes, RTL vs
+  # model every cycle under random read-port and memory stalls; addresses,
+  # order and data vs the store-op definition; posted retirement, reset and throughput.
+  - id: hw-cmu-cwriter
+    via: script
+    run: "make -C hw/unittest/cmu_cwriter run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_cwriter]
+  # CMU boundary (joint A/B): Person B's operand ingress and sequencer driving
+  # Person A's datapath and C writer, DXA rows to C lines in memory. No
+  # protocol errors, completions in order, datapath and C writer = their
+  # models every cycle, memory and accumulator = a reference after deferred writes drain.
+  - id: hw-cmu-boundary
+    via: script
+    run: "make -C hw/unittest/cmu_boundary run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_boundary, VX_config.toml, VX_types.toml]
+  - id: hw-cmu-optimizations
+    via: script
+    run: "bash ci/test_cmu_optimizations.sh"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_cmd, hw/unittest/cmu_epilogue, hw/unittest/cmu_write_window, ci/test_cmu_optimizations.sh, ci/test_cmu_cmd.sh, VX_config.toml, VX_types.toml]
+  - id: hw-cmu-gemm
+    via: script
+    run: "make -C hw/unittest/cmu_gemm run"
+    touches: [hw/rtl/cmu, sim/simx/cmu, hw/unittest/cmu_boundary, hw/unittest/cmu_gemm, VX_config.toml, VX_types.toml]
+  - id: sw
+    via: script
+    run: "make -C tests/unittest run"
+  - id: hw
+    via: script
+    run: "make -C hw/unittest"
+  # FPU arithmetic units (VX_fma/fdiv/fsqrt/fcvt/fdivsqrt): the `hw` lane above only
+  # builds the unit tests; this lane executes them so a softfloat-divergent
+  # regression actually fails CI (each driver checks bit-exact result+fflags over
+  # millions of vectors across all RISC-V rounding modes, default + lean configs).
+  - id: hw-fpu
+    via: script
+    run: "make -C hw/unittest run-fpu"
+  # TCU FEDP datapath: the `hw` lane only builds it; this lane executes tcu_fedp
+  # per format (native TFR + DPI). touches gates it on tcu changes.
+  - id: hw-tcu
+    via: script
+    run: "make -C hw/unittest run-tcu"
+    touches: [hw/rtl/tcu, hw/unittest/tcu_fedp]
+  # Same native-TFR formats with the multipliers mapped onto DSP48 (USE_DSP=1) —
+  # the FPGA-synthesis path, off by default in sim. Bit-identical to LUT by
+  # contract, so a mismatch is a DSP-packing bug.
+  - id: hw-tcu-dsp
+    via: script
+    run: "make -C hw/unittest run-tcu-dsp"
+    touches: [hw/rtl/tcu, hw/unittest/tcu_fedp]
+  # Texel blend (VX_tex_lerp, both forms the sampler uses) against the C model
+  # the SW sampler and SimX share, and the exact Vulkan f/256 blend, over every
+  # input.
+  - id: hw-tex-lerp
+    via: script
+    run: "make -C hw/unittest/tex_lerp run"
+    touches: [hw/rtl/tex, hw/unittest/tex_lerp, sw/common/vx_gfx_abi.h, sw/common/gfx_frag_tex.h]

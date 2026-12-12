@@ -1,0 +1,9 @@
+Running cmu-launch-m1-k64
+Traceback (most recent call last):
+  File "/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_activity_combined/../ci/cmu_power_activity.py", line 144, in <module>
+    main()
+  File "/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_activity_combined/../ci/cmu_power_activity.py", line 96, in main
+    subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bash', 'ci/blackbox.sh', '--driver=rtlsim', '--app=cmu_fused', '--args=-m1 -k64', '--perf=7', '--saif', '--saif_file=/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_activity_combined/activity/cmu-launch-m1-k64.saif']' returned non-zero exit status 2.

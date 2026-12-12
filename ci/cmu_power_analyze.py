@@ -48,6 +48,8 @@ def main():
     ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--sta-workers', type=int, default=2)
     ap.add_argument('--follow', action='store_true', help='map finished captures while the sweep is still running')
+    ap.add_argument('--allow-timing-failure', action='store_true',
+                    help='retain diagnostic 400 MHz power with explicit failed setup status')
     args = ap.parse_args()
     activity, prepared, output = args.activity.resolve(), args.prepared.resolve(), args.output.resolve()
     def read_manifest():
@@ -121,12 +123,15 @@ def main():
         if re.search(r'(^|\n)Error',log):
             raise ValueError('OpenSTA reported an error')
         slack=float(re.search(r'worst slack max ([-\d.]+)',(chunk/'worst_slack.rpt').read_text())[1])
-        if slack < 0:
+        if slack < 0 and not args.allow_timing_failure:
             raise ValueError('power netlist fails 400 MHz setup timing')
+        return slack
     if not 1 <= args.sta_workers <= len(records) or args.workers < 1:
         raise ValueError('invalid worker counts')
     with ThreadPoolExecutor(max_workers=args.sta_workers) as pool:
-        list(pool.map(analyze_chunk,range(args.sta_workers)))
+        slacks = list(pool.map(analyze_chunk,range(args.sta_workers)))
+    if len(set(slacks)) != 1:
+        raise ValueError('power analysis timing differs between chunks')
     for record in records:
         dest=output/record['name']
         record['power']=parse_power((dest/'power.rpt').read_text())
@@ -139,7 +144,11 @@ def main():
             shutil.copyfileobj(src,dst)
         raw.unlink()
     result=dict(complete=True,backend=backend,cores=cores,clock_mhz=400,records=records,
+                setup_slack_ns=slacks[0],timing_validated=slacks[0] >= 0,
+                timing_interpretation=('pre-layout component setup passes; SRAM timing excluded' if slacks[0] >= 0
+                                       else 'diagnostic 400 MHz normalization only; setup fails, not achievable-frequency evidence'),
                 sta_version=subprocess.check_output([str(args.sta.resolve()),'-version'],text=True).strip(),
+                sta_sha256=sha256(args.sta.resolve()),
                 netlist_sha256=sha256(prepared/'power.v'),liberty_sha256=sha256(args.liberty),
                 capture_manifest_sha256=sha256(activity/'manifest.json'))
     (output/'results.json').write_text(json.dumps(result,indent=2)+'\n')

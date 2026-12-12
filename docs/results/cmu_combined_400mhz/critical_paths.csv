@@ -1,0 +1,4 @@
+design,startpoint,endpoint,arrival_ns,required_ns,slack_ns,period_ns,uncertainty_ns,io_delay_ns,report
+four_unit_baseline,_280724_,_291797_,1.246,2.4331,1.187,2.5,0.05,0.125,/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/results/cmu_combined_400mhz/baseline/synthesis/tcu/tcu_physical/setup.rpt
+original_cmu,cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8789_,cmu.engine.datapath.array.g_row[10].g_col[0].pe/_8756_,2.3955,2.4311,0.0356,2.5,0.05,0.125,/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/results/cmu_combined_400mhz/baseline/synthesis/cmu/cmu_core/setup.rpt
+optimized_cmu,cmu.engine.datapath.array.g_row[9].g_col[0].pe/_8789_,cmu.engine.datapath.array.g_row[10].g_col[0].pe/_8756_,2.3955,2.4311,0.0356,2.5,0.05,0.125,/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/results/cmu_combined_400mhz/synthesis-optimized/cmu_core/setup.rpt

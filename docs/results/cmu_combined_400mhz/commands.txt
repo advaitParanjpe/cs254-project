@@ -1,0 +1,30 @@
+Source worktree:
+  git worktree add -b experiment/cmu-combined-physical /home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical 5a5951287
+  git merge --no-ff experiment/cmu-optimizations -m 'Combine validated CMU optimizations with physical measurement flow'
+  Resulting source merge: 02788f36fd44e7cf264c81ececef307adbc1bd2c
+  Origin fetched before selection: optimization 9f77f22dd; original CMU 5a5951287 (physical e9894e5e8).
+Runtime tools: /home/advaitparanjpe/Desktop/cs254-project/tools-v3.0.1
+EDA tools: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools
+Power STA: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/OpenSTA-build/sta
+CMake/test environment: /tmp/cmu-build-env/bin
+
+Fresh configured builds: build_synth_combined (first synthesis), build_synth_final (confirmed synthesis), build_activity_combined, build_simx_combined.
+Configure each: ../configure --xlen=32 --tooldir=/home/advaitparanjpe/Desktop/cs254-project/tools-v3.0.1
+Dependencies: git submodule update --init --recursive; PATH=/tmp/cmu-build-env/bin:$PATH make -C third_party softfloat ramulator -j2
+Build sw/kernel in each simulator build before measurements.
+
+From build_synth_final:
+  python3 ../ci/cmu_physical_synth.py --tools=/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools --targets=cmu_core --cmu-variant=combined --output=physical
+From build_activity_combined:
+  THREADS=4 python3 ../ci/cmu_power_activity.py --backend=cmu --cores=4 --cmu-variant=combined --clock-mhz=400 --output=activity-final
+From build_simx_combined:
+  THREADS=2 python3 ci/cmu_optimization_compare.py --variant=combined --drivers=simx --output=simx-final
+
+The initial dependency build failed because cmake was missing from PATH; the initial simulator attempts failed for missing spdlog headers before dependency setup completed. Both failed directories and logs remain intact. No numerical or timing failure was hidden by these retries.
+Exact per-workload commands, compile definitions, source checksums and kernel hashes are in the capture and SimX manifests. Exact synthesis commands and EDA hashes are in synthesis-optimized/manifest.json. Power commands are recorded in jobs.tsv and analyzer source; tool hashes are in power results.json and validation/dependency-provenance.json.
+
+The broad third_party retry also attempted unrelated cocogfx and failed on missing Boost serialization headers. The targeted required softfloat and ramulator build passes (validation/dependencies-required.log). CMU does not use cocogfx.
+
+Final packaging: bash results/cmu_combined_400mhz/finish-results.sh; output in validation/packaging.log.
+Final evidence verification: python3 ci/cmu_physical_verify.py results/cmu_combined_400mhz (476 archived files, 22 regenerated energy rows, 400 MHz setup passes).
+Final directory verification: python3 results/cmu_combined_400mhz/verify_results.py.

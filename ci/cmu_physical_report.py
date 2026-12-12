@@ -29,6 +29,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     for name in ('synthesis', 'cmu_activity', 'wgmma_activity', 'simx_results', 'output'):
         ap.add_argument('--' + name.replace('_', '-'), type=Path, required=True)
+    ap.add_argument('--tcu-synthesis', type=Path, help='separate provenance-verified baseline synthesis')
+    ap.add_argument('--cmu-simx-results', type=Path, help='fresh optimized SimX results')
+    ap.add_argument('--allow-timing-failure', action='store_true')
+    ap.add_argument('--no-plot', action='store_true')
     args = ap.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((args.synthesis/'manifest.json').read_text())
@@ -36,13 +40,17 @@ def main():
         raise ValueError('complete 400 MHz synthesis required')
     area = []
     for backend, target, units in [('cmu', 'cmu_core', 1), ('wgmma', 'tcu_physical', 4)]:
-        report = (args.synthesis/target/'stat_lib.rpt').read_text()
-        logic = mapped_area(report, manifest['targets'][target]['top'])
-        report = (args.synthesis/target/'sram_area.rpt').read_text()
+        directory = args.tcu_synthesis if backend == 'wgmma' and args.tcu_synthesis else args.synthesis
+        target_manifest = json.loads((directory/'manifest.json').read_text())
+        if not target_manifest['complete'] or target_manifest['clock_mhz'] != 400:
+            raise ValueError('incomplete target synthesis')
+        report = (directory/target/'stat_lib.rpt').read_text()
+        logic = mapped_area(report, target_manifest['targets'][target]['top'])
+        report = (directory/target/'sram_area.rpt').read_text()
         sram = float(re.search(r'TOTAL SRAM ESTIMATED AREA: ([\d.]+)', report)[1]) * units
         local = 4 * 8 * (32 * 1024 * .1 + 100)
-        slack = manifest['targets'][target]['slack_ns']
-        if slack < 0:
+        slack = target_manifest['targets'][target]['slack_ns']
+        if slack < 0 and not args.allow_timing_failure:
             raise ValueError('400 MHz setup failure')
         area.append(dict(backend=backend, units=units, logic_per_unit_um2=logic,
                          logic_um2=logic*units, dedicated_sram_um2=sram,
@@ -51,6 +59,10 @@ def main():
     write_csv(args.output/'area_timing.csv', area)
     previous = {(r['backend'], int(r['m']), int(r['k'])): r
                 for r in csv.DictReader(args.simx_results.open()) if r['cores'] == '4'}
+    if args.cmu_simx_results:
+        for row in csv.DictReader(args.cmu_simx_results.open()):
+            if row['driver'] == 'simx':
+                previous[('cmu', int(row['m']), int(row['k']))] = row
     parity = []
     for backend in ('cmu', 'wgmma'):
         capture = json.loads((getattr(args, backend+'_activity')/'manifest.json').read_text())
@@ -71,6 +83,9 @@ def main():
     if len(parity) != 20:
         raise ValueError('expected twenty matched RTL launch checks')
     write_csv(args.output/'rtl_simx_parity.csv', parity)
+    if args.no_plot:
+        print(f'Wrote area/timing and {len(parity)} parity checks; maximum gap {max(r["gap_percent"] for r in parity):.3f}%')
+        return
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt

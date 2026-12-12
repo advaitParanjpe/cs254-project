@@ -1,0 +1,77 @@
+{
+  "clock_mhz": 400,
+  "complete": true,
+  "commands": [
+    [
+      "make",
+      "-C",
+      "hw/syn/yosys/dut",
+      "cmu_core",
+      "TARGET=techmap",
+      "PREFIX=physical_cmu_core",
+      "CLOCK_FREQ=400",
+      "SV2V_PATH=/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools/sv2v",
+      "YOSYS_PATH=/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools/yosys",
+      "STA_PATH=/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools/sta",
+      "CONFIGS=-DVX_CFG_DISPATCH_QUEUE_SIZE=8",
+      "ABC_COMB_DCH=1"
+    ],
+    [
+      "make",
+      "-C",
+      "hw/syn/yosys/dut",
+      "tcu_physical",
+      "TARGET=techmap",
+      "PREFIX=physical_tcu_physical",
+      "CLOCK_FREQ=400",
+      "SV2V_PATH=/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools/sv2v",
+      "YOSYS_PATH=/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools/yosys",
+      "STA_PATH=/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools/sta",
+      "CONFIGS=-DVX_CFG_DISPATCH_QUEUE_SIZE=8",
+      "ABC_COMB_DCH=1"
+    ]
+  ],
+  "tools": {
+    "yosys": "Yosys 0.69 (git sha1 9f75ca1f9, Release, GNU /usr/bin/c++ 11.4.0)",
+    "sv2v": "sv2v v0.0.13-13-g493a88f",
+    "sta": "3.1.0"
+  },
+  "targets": {
+    "cmu_core": {
+      "top": "VX_cmu_core_top",
+      "mapping_clock_mhz": 400,
+      "slack_ns": 0.0356,
+      "netlist_sha256": "f855a57875ee2e418412c35b525ac6794a98688ecab8b23966a214005d3a12bc",
+      "liberty_sha256": "077474ff47de307a6877fd657e781fe9cfc01b8e4d18a2997d6eb60330180539"
+    },
+    "tcu_physical": {
+      "top": "VX_tcu_physical_top",
+      "mapping_clock_mhz": 400,
+      "slack_ns": 1.187,
+      "netlist_sha256": "12dc35a08d23ee12fb6c67e42ed936180e133906b9357ee7c5a7878f2664cae8",
+      "liberty_sha256": "077474ff47de307a6877fd657e781fe9cfc01b8e4d18a2997d6eb60330180539"
+    }
+  },
+  "revision": "ecf3291d9ec04ffd3eb0df685931f67088d90e2b",
+  "files": {
+    "source.diff": "bacddf6fb9292567fddffb817c9c5b0dbdd63cf1f2a77e1a510c0d63f88ce868",
+    "tcu_physical/setup.rpt": "55fb9e6f2c1434158e15f60a80b6b56949d49bb72e7ee80158468538f67818da",
+    "tcu_physical/sta.log": "c239d11646154832419aafde64a7b5220ee52cee3132b893345d949d3ad03619",
+    "tcu_physical/sram_area.rpt": "d26e61e06b3f88ba821567b2da9f964e21cee81fa6704e150c01d52c749a3ff6",
+    "tcu_physical/check_setup.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tcu_physical/clock.sdc": "6ef56a2dbe840effafade42d0cf99e2c55cd547fe2739bec7888dae9d0482002",
+    "tcu_physical/stat_lib.rpt": "13bafdd21f880fe0aad57709447d7d10e0c887dfcad4a9c752261d9b836cbc09",
+    "tcu_physical/yosys.log": "c7cdba055114e15136a1675013970b79b152e14290c8d5153bad49bca3996ef1",
+    "tcu_physical/synthesis.log": "35b19d0adb5b9071230a813df12e56c63e9d372dadbea5cc1161050794e9253e",
+    "tcu_physical/worst_slack.rpt": "293147abf3e0164883cac286dc269042a6db2441bc794c765c00f8199f5108f9",
+    "cmu_core/setup.rpt": "91d8348012eb7645232e6c7e1bc4d3d0a770befcabe67c604b028127801ebb9b",
+    "cmu_core/sta.log": "37e31ae58d1a79e3b2bbe003cf73f13b849c3741a9a8c41d5f8f9a4f887cec80",
+    "cmu_core/sram_area.rpt": "1343c4eda798ea3f09746f7d14a9122b05248adeb6e071f1150f7ffb46fde38e",
+    "cmu_core/check_setup.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cmu_core/clock.sdc": "6ef56a2dbe840effafade42d0cf99e2c55cd547fe2739bec7888dae9d0482002",
+    "cmu_core/stat_lib.rpt": "b8ad1c1fe0d738c764329b1ff8186154f428caf75f84f2fc4f1114714611272a",
+    "cmu_core/yosys.log": "403111f754926eeb933a873c630ad988d91ef92cdee8f6c449f9bad4f60edf00",
+    "cmu_core/synthesis.log": "678b312580b1c9baadfb5cc385ccc1e7a2b716610c330123c7eb544fb37608b4",
+    "cmu_core/worst_slack.rpt": "fee6fc4b66529c05e76ad8ebc207221f7716fc2ab9290f0298522915bd714414"
+  }
+}

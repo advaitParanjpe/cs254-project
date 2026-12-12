@@ -1,0 +1,30 @@
+CONFIGS=-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_WRITE_WINDOW=8 -DVX_CFG_CMU_PREFETCH_ENABLE -DVX_CFG_CMU_EPILOGUE_ENABLE -DPERF_ENABLE
+Running: CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_WRITE_WINDOW=8 -DVX_CFG_CMU_PREFETCH_ENABLE -DVX_CFG_CMU_EPILOGUE_ENABLE -DPERF_ENABLE" make -C "ci/../tests/regression/cmu_fused" runtime-simx > /dev/null
+Running: OPTS="-m1 -k256" CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_WRITE_WINDOW=8 -DVX_CFG_CMU_PREFETCH_ENABLE -DVX_CFG_CMU_EPILOGUE_ENABLE -DPERF_ENABLE" make -C "ci/../tests/regression/cmu_fused" run-simx
+make: Entering directory '/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/tests/regression/cmu_fused'
+CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_WRITE_WINDOW=8 -DVX_CFG_CMU_PREFETCH_ENABLE -DVX_CFG_CMU_EPILOGUE_ENABLE -DPERF_ENABLE"     make -C /home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime/stub DESTDIR=/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime
+make[1]: Entering directory '/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime/stub'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime/stub'
+CONFIGS="-DVX_CFG_NUM_CLUSTERS=1 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_DCACHE_WRITEBACK=1 -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_LMEM_LOG_SIZE=15 -DVX_CFG_NUM_DXA_CORES=1 -DVX_CFG_EXT_CMU_ENABLE -DVX_CFG_CMU_WRITE_WINDOW=8 -DVX_CFG_CMU_PREFETCH_ENABLE -DVX_CFG_CMU_EPILOGUE_ENABLE -DPERF_ENABLE"     make -C /home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime/simx DESTDIR=/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime
+make[1]: Entering directory '/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime/simx'
+DESTDIR=/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime make -C /home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sim/simx /home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime/libsimx.so
+make[2]: Entering directory '/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sim/simx'
+make[2]: Leaving directory '/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sim/simx'
+make[1]: Leaving directory '/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime/simx'
+LD_LIBRARY_PATH=/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/sw/runtime: VORTEX_DRIVER=simx ./cmu_fused -m1 -k256
+CMU fused MLP: M=1 K=256 hidden=64 N=64, ReLU and FP16 intermediate
+Logical intermediate global-memory payload: 384 bytes (FP32 and FP16 validation stores, local activation)
+Materialized intermediate rows: 1, payload: 384 bytes
+PERF: core0: lmem: reqs=523, bank_stalls=448 (utility=54%)
+PERF: core0: coalescer: misses=0
+PERF: core1: lmem: reqs=0, bank_stalls=0 (utility=0%)
+PERF: core1: coalescer: misses=0
+PERF: core2: lmem: reqs=0, bank_stalls=0 (utility=0%)
+PERF: core2: coalescer: misses=0
+PERF: core3: lmem: reqs=0, bank_stalls=0 (utility=0%)
+PERF: core3: coalescer: misses=0
+PERF: memory: reqs=1028 (r=894, w=134), lat=60.9 cyc, bank_st=0 (utility=100%)
+PERF: instrs=2998, cycles=12605, IPC=0.238
+PASSED: 64 output elements, 0 errors
+make: Leaving directory '/home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/build_simx_combined/tests/regression/cmu_fused'

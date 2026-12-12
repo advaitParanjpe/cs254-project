@@ -1,0 +1,26 @@
+{
+  "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.engine.g_epilogue.epilogue.busy": {
+    "t1_half_cycles": 30,
+    "transitions": 2
+  },
+  "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.frontend.prefetch_valid": {
+    "t1_half_cycles": 4,
+    "transitions": 4
+  },
+  "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[0]": {
+    "t1_half_cycles": 54,
+    "transitions": 20
+  },
+  "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[1]": {
+    "t1_half_cycles": 72,
+    "transitions": 10
+  },
+  "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[2]": {
+    "t1_half_cycles": 84,
+    "transitions": 4
+  },
+  "TOP.rtlsim_shim.vortex.g_clusters[0].cluster.g_sockets[0].socket.cmu.cmu.write_window.outstanding[3]": {
+    "t1_half_cycles": 0,
+    "transitions": 0
+  }
+}

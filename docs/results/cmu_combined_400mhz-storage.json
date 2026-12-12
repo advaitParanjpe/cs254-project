@@ -1,0 +1,30 @@
+{
+  "prepared-cmu/input.json": {
+    "compressed": "prepared-cmu/input.json.repo.gz",
+    "compressed_sha256": "03cc519e53d49f18627f227f4248a08a0af8292514c79aac851d9418a2559dea"
+  },
+  "prepared-cmu/power.json": {
+    "compressed": "prepared-cmu/power.json.repo.gz",
+    "compressed_sha256": "81a3ff9cc11ff8fa1bde40aae7ee26eb6bc1672b306a3214dddbf3642e9d5ba5"
+  },
+  "prepared-final/input.json": {
+    "compressed": "prepared-final/input.json.repo.gz",
+    "compressed_sha256": "d508565dc58fa5affeb087ebf6ea60858dc9d41406f44a16e4c84a8bab1de5a4"
+  },
+  "prepared-final/power.json": {
+    "compressed": "prepared-final/power.json.repo.gz",
+    "compressed_sha256": "649aa8ca8ce6fff4f8be061fa461efb78dfd01f3299fefe754af237c9eeaae7c"
+  },
+  "baseline/prepared/tcu/input.json": {
+    "compressed": "baseline/prepared/tcu/input.json.repo.gz",
+    "compressed_sha256": "46ee3e0adbaba678440f58fe15fb8cecca7ad968f322a061751e06b189542466"
+  },
+  "baseline/prepared/tcu/power.json": {
+    "compressed": "baseline/prepared/tcu/power.json.repo.gz",
+    "compressed_sha256": "08a8ee107d5fd45f8c7376dd6d233ded8ef2115432a118832b6b7b614a463fd5"
+  },
+  "source-snapshot/tests/opencl/spmv/Dubcova3.mtx": {
+    "compressed": "source-snapshot/tests/opencl/spmv/Dubcova3.mtx.repo.gz",
+    "compressed_sha256": "b6b03793dbd584e4fdf8b4ea01bd48c914f3758f9c663daf6ce0bb4da909e82b"
+  }
+}

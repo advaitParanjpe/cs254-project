@@ -1,0 +1,25 @@
+OpenSTA 3.1.0 2f6ccdaeee Copyright (c) 2026, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19966, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 19999, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20032, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20065, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20098, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20131, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 20164, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21560, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21593, timing group from output port.
+Warning 1212: /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib line 21626, timing group from output port.
+INFO: Using clock port: clk
+INFO: Found reset ports: _e069942e505b0000_p_Port
+ time 1ns
+ capacitance 1fF
+ resistance 1kohm
+ voltage 1v
+ current 1mA
+ power 1pW
+ distance 1um

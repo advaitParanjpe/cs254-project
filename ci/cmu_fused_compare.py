@@ -40,7 +40,7 @@ def parse_result(log):
                 materialized_intermediate_bytes=payload)
 
 
-def workload_result(log, backend, m, k, cores, peak_macs):
+def workload_result(log, backend, m, k, cores, peak_macs, epilogue=False):
     banners = re.findall(r'^(CMU|TCU|WGMMA) fused MLP: M=(\d+) K=(\d+) hidden=64 N=64, ReLU and FP16 intermediate$', log, re.M)
     if set(banners) != {(backend.upper(), str(m), str(k))}:
         raise ValueError('workload identity does not match requested backend/shape')
@@ -49,7 +49,9 @@ def workload_result(log, backend, m, k, cores, peak_macs):
     counters = parse_result(log)
     tile_rows = {'cmu': 1, 'tcu': 8, 'wgmma': 32}[backend]
     rows = (m + tile_rows - 1) // tile_rows * tile_rows
-    payload = rows * 64 * (10 if backend == 'wgmma' else 12)
+    if epilogue and backend != 'cmu':
+        raise ValueError('local epilogue requires CMU')
+    payload = rows * 64 * (6 if epilogue else 10 if backend == 'wgmma' else 12)
     if (counters['materialized_rows'], counters['materialized_intermediate_bytes']) != (rows, payload):
         raise ValueError('unexpected row padding or intermediate payload')
     useful_macs = m * 64 * (k + 64)
@@ -59,7 +61,7 @@ def workload_result(log, backend, m, k, cores, peak_macs):
                 peak_macs_per_cycle=peak_macs, useful_macs=useful_macs,
                 executed_macs=rows*64*(k+64),
                 useful_mac_utilization=useful_macs/(counters['cycles']*peak_macs),
-                logical_intermediate_bytes=12*m*64, **counters)
+                logical_intermediate_bytes=(6 if epilogue else 12)*m*64, **counters)
 
 
 def validate_build(stamp, configs, backend):

@@ -1,0 +1,357 @@
+make: Entering directory '/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/yosys/dut'
+make -C .. techmap PREFIX=physical_cmu_core \
+  TOP_LEVEL_ENTITY=VX_cmu_core_top \
+  EXTRA_INCLUDE="-I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/syn/wrappers -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/cmu" \
+  EXTRA_CONFIGS=" -DVX_CFG_DISPATCH_QUEUE_SIZE=8  -DVX_CFG_EXT_DXA_ENABLE  -DVX_CFG_EXT_F_DISABLE  -DVX_CFG_EXT_TCU_ENABLE  -DVX_CFG_ISSUE_WIDTH=1  -DVX_CFG_NUM_CORES=4  -DVX_CFG_NUM_THREADS=8  -DVX_CFG_NUM_WARPS=8  -DVX_CFG_SOCKET_SIZE=4  -DVX_CFG_TCU_TYPE=BHF"
+make[1]: Entering directory '/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/yosys'
+mkdir -p physical_cmu_core_VX_cmu_core_top
+/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/scripts/gen_sources.sh -P -DNDEBUG -DVX_CFG_XLEN=32 -DVX_CFG_XLEN_32 -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DSYNTHESIS -DASIC -DYOSYS -DVX_CFG_DISPATCH_QUEUE_SIZE=8  -DVX_CFG_EXT_DXA_ENABLE  -DVX_CFG_EXT_F_DISABLE  -DVX_CFG_EXT_TCU_ENABLE  -DVX_CFG_ISSUE_WIDTH=1  -DVX_CFG_NUM_CORES=4  -DVX_CFG_NUM_THREADS=8  -DVX_CFG_NUM_WARPS=8  -DVX_CFG_SOCKET_SIZE=4  -DVX_CFG_TCU_TYPE=BHF -DVX_CFG_FPU_TYPE_STD -DVX_CFG_TCU_TYPE_BHF -I/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/sw -I/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/libs -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/interfaces -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/core -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/mem -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/vm -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/cache -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/syn/libs/no_mem -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/tcu -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/tcu/bhf -J/home/advaitparanjpe/Desktop/cs254-project/vortex/third_party/hardfloat/source/RISCV -I/home/advaitparanjpe/Desktop/cs254-project/vortex/third_party/hardfloat/source -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/dxa -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/syn/wrappers -I/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/rtl/cmu -Cphysical_cmu_core_VX_cmu_core_top/src
+/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/scripts/sv2v.sh -tVX_cmu_core_top -Iphysical_cmu_core_VX_cmu_core_top/src -ophysical_cmu_core_VX_cmu_core_top/project.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mm_axi_xbar.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_csr_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_bits_remove.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_dispatch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_bar_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_allocator.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_wallace_mul.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mmu_snoop.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_reset_relay.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_smem_wr.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_scope_tap.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_sfu_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_core.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tlb_bus_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_async_ram_patch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_matrix_arbiter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_amo.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tlb_pkg.sv
+file: physical_cmu_core_VX_cmu_core_top/src/bsg_hardfloat_pkg.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_axi_slice.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_switch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_decompressor.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_worker_req_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_engine.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_sched_unlock_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_core.sv
+file: physical_cmu_core_VX_cmu_core_top/src/isSigNaNRecFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_to_avs.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_addr_gen.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_fetch_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_gmem_req.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_csa_tree.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_kmu.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_txbar_bus_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_skid_buffer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_xpoint.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dispatcher.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_power_ram_monitor.sv
+file: physical_cmu_core_VX_cmu_core_top/src/divSqrtFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_sp_mux.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_physical_top.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_csr_data.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_join.sv
+file: physical_cmu_core_VX_cmu_core_top/src/recFNToRecFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_schedule_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_operands.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_serial_mul.sv
+file: physical_cmu_core_VX_cmu_core_top/src/Vortex.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_ibuffer_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lsu_mem_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lsu_slice.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_bits_insert.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_demux.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_cmd.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lane_gather.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_acc.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cta_dispatch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lsu_scheduler.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_pending_size.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_socket.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_commit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_issue_slice.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_branch_ctl_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_csa_42.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mmu_dcr.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tlb_l2.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_bhf_fp8mul.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cyclic_arbiter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_onehot_mux.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_opc_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_omega.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_bank_adapter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/fNToRecFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dcr_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_membus_from_axi.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_xbar.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_fma.sv
+file: physical_cmu_core_VX_cmu_core_top/src/iNToRecFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dcr_bus_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_cwriter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_scheduler.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_onehot_shift.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cluster.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_decode.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lsu_agu.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_result_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_xbar.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_fifo_queue.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_pe.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_ks_adder.sv
+file: physical_cmu_core_VX_cmu_core_top/src/divSqrtRecFN_small.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_wgmma.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mmu.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_priority_encoder.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_meta.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_axi_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mux.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_commit_sched_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_txbar_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_tbuf.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_bus_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_req_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lsu_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_bypass_buffer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_axi_xbar.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_pack.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_datapath.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_buffer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_repl.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_pkg.sv
+file: physical_cmu_core_VX_cmu_core_top/src/mulRecFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/HardFloat_rawFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dcr_flush_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_kmu_bus_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_elastic_adapter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_data_adapter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_ibuffer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_find_first.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lmem_switch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tlb_cam.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_wrap.sv
+file: physical_cmu_core_VX_cmu_core_top/src/recFNToIN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_uuid_gen.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_fanout_buffer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lane_dispatch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dcr_csr_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_alu_int.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_cluster.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tlb_mshr.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mm_axi_slice.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_data.sv
+file: physical_cmu_core_VX_cmu_core_top/src/HardFloat_specialize.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_sched_csr_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_clockgate.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_unpack.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_gto_arbiter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_pkg.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lsu_sched_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_setup.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_abuf.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dispatch_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_fork.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_socket.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_priority_arbiter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_fedp_bhf.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_stream_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_lockstep.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_core_top.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_operands_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_warp_ctl_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_placeholder.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_gbar_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mm_axi_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_coalescer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_divider.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_amo_alu.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_issue_sched_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_watchdog.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_bhf_fadd.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_ptw_walker.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_ticket_lock.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_pe_switch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_edge_trigger.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_amo_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_wctl_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_transpose.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_alu_muldiv.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_array.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_spad.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_csa_32.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_uops.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_kmu_bus_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_ptw_cache.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_mshr.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_worker.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_to_axi.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_mx_scale.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_local_mem.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_bus_switch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/bsg_counting_leading_zeros.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_shift_register.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_index_queue.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_rr_arbiter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/divSqrtRecFN_medium.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_trace_pkg.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_desc_table.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_issue.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_completion.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lsu_adapter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tlb_l1.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_csa_mod4.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_dsm.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_split_join.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_multiplier.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_nz_iterator.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_fadd.sv
+file: physical_cmu_core_VX_cmu_core_top/src/recFNToFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_axi_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/mulAddRecFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/compareRecFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_generic_arbiter.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_bus_slice.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_alu_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lsu_mem_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_scheduler.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_elastic_buffer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/Vortex_axi.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_pipe_register.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mmu_fault_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dcr_flush.sv
+file: physical_cmu_core_VX_cmu_core_top/src/addRecFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_flush.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_uop_sequencer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_sfu_csr_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_popcount.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_bhf_fmul.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_scoreboard.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_pipe_buffer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_from_axi.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_writeback_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_req_bus_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_scope_switch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_commit_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_fold_mul.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_serial_div.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dcr_data.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_agu.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_onehot_encoder.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_sequencer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_scan.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_mem_bus_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_sp_ram.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_core.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_uop_packld.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_gfx_uops.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_pe_serializer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_index_buffer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_bank.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_scoreboard_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dp_ram.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_fetch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_graphics.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_tags.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_ptw.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_ipdom_stack.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_lzc.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_membus_to_axi.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_execute.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_toggle_buffer.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_bits_concat.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_gbar_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tlb_bus_arb.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_gpu_pkg.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tlb_flush_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_decode_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dxa_dispatch.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_reduce_tree.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_dp_ram_asic.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_bbuf.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_axi_write_ack.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_decode_sched_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/HardFloat_primitives.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_sp_ram_asic.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_core.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_bypass.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_execute_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/divSqrtRecFN.v
+file: physical_cmu_core_VX_cmu_core_top/src/VX_tcu_unit.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_gbar_bus_if.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cache_init.sv
+file: physical_cmu_core_VX_cmu_core_top/src/VX_cmu_operand_ingress.sv
+/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools/sv2v/bin/sv2v --top=VX_cmu_core_top   -Iphysical_cmu_core_VX_cmu_core_top/src  physical_cmu_core_VX_cmu_core_top/src/VX_mm_axi_xbar.sv physical_cmu_core_VX_cmu_core_top/src/VX_csr_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_bits_remove.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_dispatch.sv physical_cmu_core_VX_cmu_core_top/src/VX_bar_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_allocator.sv physical_cmu_core_VX_cmu_core_top/src/VX_wallace_mul.sv physical_cmu_core_VX_cmu_core_top/src/VX_mmu_snoop.sv physical_cmu_core_VX_cmu_core_top/src/VX_reset_relay.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_smem_wr.sv physical_cmu_core_VX_cmu_core_top/src/VX_scope_tap.sv physical_cmu_core_VX_cmu_core_top/src/VX_sfu_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_core.sv physical_cmu_core_VX_cmu_core_top/src/VX_tlb_bus_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_async_ram_patch.sv physical_cmu_core_VX_cmu_core_top/src/VX_matrix_arbiter.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_amo.sv physical_cmu_core_VX_cmu_core_top/src/VX_tlb_pkg.sv physical_cmu_core_VX_cmu_core_top/src/bsg_hardfloat_pkg.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_axi_slice.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_switch.sv physical_cmu_core_VX_cmu_core_top/src/VX_decompressor.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_worker_req_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_engine.sv physical_cmu_core_VX_cmu_core_top/src/VX_sched_unlock_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_core.sv physical_cmu_core_VX_cmu_core_top/src/isSigNaNRecFN.v physical_cmu_core_VX_cmu_core_top/src/VX_mem_to_avs.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_addr_gen.sv physical_cmu_core_VX_cmu_core_top/src/VX_fetch_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_gmem_req.sv physical_cmu_core_VX_cmu_core_top/src/VX_csa_tree.sv physical_cmu_core_VX_cmu_core_top/src/VX_kmu.sv physical_cmu_core_VX_cmu_core_top/src/VX_txbar_bus_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_skid_buffer.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_xpoint.sv physical_cmu_core_VX_cmu_core_top/src/VX_dispatcher.sv physical_cmu_core_VX_cmu_core_top/src/VX_power_ram_monitor.sv physical_cmu_core_VX_cmu_core_top/src/divSqrtFN.v physical_cmu_core_VX_cmu_core_top/src/VX_tcu_sp_mux.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_physical_top.sv physical_cmu_core_VX_cmu_core_top/src/VX_csr_data.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_join.sv physical_cmu_core_VX_cmu_core_top/src/recFNToRecFN.v physical_cmu_core_VX_cmu_core_top/src/VX_schedule_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_operands.sv physical_cmu_core_VX_cmu_core_top/src/VX_serial_mul.sv physical_cmu_core_VX_cmu_core_top/src/Vortex.sv physical_cmu_core_VX_cmu_core_top/src/VX_ibuffer_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_lsu_mem_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_lsu_slice.sv physical_cmu_core_VX_cmu_core_top/src/VX_bits_insert.sv physical_cmu_core_VX_cmu_core_top/src/VX_demux.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_cmd.sv physical_cmu_core_VX_cmu_core_top/src/VX_lane_gather.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_acc.sv physical_cmu_core_VX_cmu_core_top/src/VX_cta_dispatch.sv physical_cmu_core_VX_cmu_core_top/src/VX_lsu_scheduler.sv physical_cmu_core_VX_cmu_core_top/src/VX_pending_size.sv physical_cmu_core_VX_cmu_core_top/src/VX_socket.sv physical_cmu_core_VX_cmu_core_top/src/VX_commit.sv physical_cmu_core_VX_cmu_core_top/src/VX_issue_slice.sv physical_cmu_core_VX_cmu_core_top/src/VX_branch_ctl_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_csa_42.sv physical_cmu_core_VX_cmu_core_top/src/VX_mmu_dcr.sv physical_cmu_core_VX_cmu_core_top/src/VX_tlb_l2.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_bhf_fp8mul.sv physical_cmu_core_VX_cmu_core_top/src/VX_cyclic_arbiter.sv physical_cmu_core_VX_cmu_core_top/src/VX_onehot_mux.sv physical_cmu_core_VX_cmu_core_top/src/VX_opc_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_omega.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_bank_adapter.sv physical_cmu_core_VX_cmu_core_top/src/fNToRecFN.v physical_cmu_core_VX_cmu_core_top/src/VX_dcr_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_membus_from_axi.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_xbar.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_fma.sv physical_cmu_core_VX_cmu_core_top/src/iNToRecFN.v physical_cmu_core_VX_cmu_core_top/src/VX_dcr_bus_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_cwriter.sv physical_cmu_core_VX_cmu_core_top/src/VX_scheduler.sv physical_cmu_core_VX_cmu_core_top/src/VX_onehot_shift.sv physical_cmu_core_VX_cmu_core_top/src/VX_cluster.sv physical_cmu_core_VX_cmu_core_top/src/VX_decode.sv physical_cmu_core_VX_cmu_core_top/src/VX_lsu_agu.sv physical_cmu_core_VX_cmu_core_top/src/VX_result_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_xbar.sv physical_cmu_core_VX_cmu_core_top/src/VX_fifo_queue.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_pe.sv physical_cmu_core_VX_cmu_core_top/src/VX_ks_adder.sv physical_cmu_core_VX_cmu_core_top/src/divSqrtRecFN_small.v physical_cmu_core_VX_cmu_core_top/src/VX_tcu_wgmma.sv physical_cmu_core_VX_cmu_core_top/src/VX_mmu.sv physical_cmu_core_VX_cmu_core_top/src/VX_priority_encoder.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_meta.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_axi_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_mux.sv physical_cmu_core_VX_cmu_core_top/src/VX_commit_sched_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_txbar_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_tbuf.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_bus_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_req_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_lsu_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_bypass_buffer.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_axi_xbar.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_pack.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_datapath.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_buffer.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_repl.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_pkg.sv physical_cmu_core_VX_cmu_core_top/src/mulRecFN.v physical_cmu_core_VX_cmu_core_top/src/HardFloat_rawFN.v physical_cmu_core_VX_cmu_core_top/src/VX_dcr_flush_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_kmu_bus_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_elastic_adapter.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_data_adapter.sv physical_cmu_core_VX_cmu_core_top/src/VX_ibuffer.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_find_first.sv physical_cmu_core_VX_cmu_core_top/src/VX_lmem_switch.sv physical_cmu_core_VX_cmu_core_top/src/VX_tlb_cam.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_wrap.sv physical_cmu_core_VX_cmu_core_top/src/recFNToIN.v physical_cmu_core_VX_cmu_core_top/src/VX_uuid_gen.sv physical_cmu_core_VX_cmu_core_top/src/VX_fanout_buffer.sv physical_cmu_core_VX_cmu_core_top/src/VX_lane_dispatch.sv physical_cmu_core_VX_cmu_core_top/src/VX_dcr_csr_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_alu_int.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_cluster.sv physical_cmu_core_VX_cmu_core_top/src/VX_tlb_mshr.sv physical_cmu_core_VX_cmu_core_top/src/VX_mm_axi_slice.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_data.sv physical_cmu_core_VX_cmu_core_top/src/HardFloat_specialize.v physical_cmu_core_VX_cmu_core_top/src/VX_sched_csr_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_clockgate.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_unpack.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_gto_arbiter.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_pkg.sv physical_cmu_core_VX_cmu_core_top/src/VX_lsu_sched_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_setup.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_abuf.sv physical_cmu_core_VX_cmu_core_top/src/VX_dispatch_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_fork.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_socket.sv physical_cmu_core_VX_cmu_core_top/src/VX_priority_arbiter.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_fedp_bhf.sv physical_cmu_core_VX_cmu_core_top/src/VX_stream_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_lockstep.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_core_top.sv physical_cmu_core_VX_cmu_core_top/src/VX_operands_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_warp_ctl_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_placeholder.sv physical_cmu_core_VX_cmu_core_top/src/VX_gbar_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_mm_axi_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_coalescer.sv physical_cmu_core_VX_cmu_core_top/src/VX_divider.sv physical_cmu_core_VX_cmu_core_top/src/VX_amo_alu.sv physical_cmu_core_VX_cmu_core_top/src/VX_issue_sched_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_watchdog.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_bhf_fadd.sv physical_cmu_core_VX_cmu_core_top/src/VX_ptw_walker.sv physical_cmu_core_VX_cmu_core_top/src/VX_ticket_lock.sv physical_cmu_core_VX_cmu_core_top/src/VX_pe_switch.sv physical_cmu_core_VX_cmu_core_top/src/VX_edge_trigger.sv physical_cmu_core_VX_cmu_core_top/src/VX_amo_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_wctl_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_transpose.sv physical_cmu_core_VX_cmu_core_top/src/VX_alu_muldiv.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_array.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_spad.sv physical_cmu_core_VX_cmu_core_top/src/VX_csa_32.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_uops.sv physical_cmu_core_VX_cmu_core_top/src/VX_kmu_bus_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_ptw_cache.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_mshr.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_worker.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_to_axi.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_mx_scale.sv physical_cmu_core_VX_cmu_core_top/src/VX_local_mem.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_bus_switch.sv physical_cmu_core_VX_cmu_core_top/src/bsg_counting_leading_zeros.sv physical_cmu_core_VX_cmu_core_top/src/VX_shift_register.sv physical_cmu_core_VX_cmu_core_top/src/VX_index_queue.sv physical_cmu_core_VX_cmu_core_top/src/VX_rr_arbiter.sv physical_cmu_core_VX_cmu_core_top/src/divSqrtRecFN_medium.v physical_cmu_core_VX_cmu_core_top/src/VX_trace_pkg.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_desc_table.sv physical_cmu_core_VX_cmu_core_top/src/VX_issue.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_completion.sv physical_cmu_core_VX_cmu_core_top/src/VX_lsu_adapter.sv physical_cmu_core_VX_cmu_core_top/src/VX_tlb_l1.sv physical_cmu_core_VX_cmu_core_top/src/VX_csa_mod4.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_dsm.sv physical_cmu_core_VX_cmu_core_top/src/VX_split_join.sv physical_cmu_core_VX_cmu_core_top/src/VX_multiplier.sv physical_cmu_core_VX_cmu_core_top/src/VX_nz_iterator.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_fadd.sv physical_cmu_core_VX_cmu_core_top/src/recFNToFN.v physical_cmu_core_VX_cmu_core_top/src/VX_mem_axi_if.sv physical_cmu_core_VX_cmu_core_top/src/mulAddRecFN.v physical_cmu_core_VX_cmu_core_top/src/compareRecFN.v physical_cmu_core_VX_cmu_core_top/src/VX_generic_arbiter.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_bus_slice.sv physical_cmu_core_VX_cmu_core_top/src/VX_alu_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_lsu_mem_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_scheduler.sv physical_cmu_core_VX_cmu_core_top/src/VX_elastic_buffer.sv physical_cmu_core_VX_cmu_core_top/src/Vortex_axi.sv physical_cmu_core_VX_cmu_core_top/src/VX_pipe_register.sv physical_cmu_core_VX_cmu_core_top/src/VX_mmu_fault_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_dcr_flush.sv physical_cmu_core_VX_cmu_core_top/src/addRecFN.v physical_cmu_core_VX_cmu_core_top/src/VX_cache_flush.sv physical_cmu_core_VX_cmu_core_top/src/VX_uop_sequencer.sv physical_cmu_core_VX_cmu_core_top/src/VX_sfu_csr_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_popcount.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_bhf_fmul.sv physical_cmu_core_VX_cmu_core_top/src/VX_scoreboard.sv physical_cmu_core_VX_cmu_core_top/src/VX_pipe_buffer.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_from_axi.sv physical_cmu_core_VX_cmu_core_top/src/VX_writeback_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_req_bus_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_scope_switch.sv physical_cmu_core_VX_cmu_core_top/src/VX_commit_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_fold_mul.sv physical_cmu_core_VX_cmu_core_top/src/VX_serial_div.sv physical_cmu_core_VX_cmu_core_top/src/VX_dcr_data.sv physical_cmu_core_VX_cmu_core_top/src/VX_tcu_agu.sv physical_cmu_core_VX_cmu_core_top/src/VX_onehot_encoder.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_sequencer.sv physical_cmu_core_VX_cmu_core_top/src/VX_scan.sv physical_cmu_core_VX_cmu_core_top/src/VX_mem_bus_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_sp_ram.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_core.sv physical_cmu_core_VX_cmu_core_top/src/VX_uop_packld.sv physical_cmu_core_VX_cmu_core_top/src/VX_gfx_uops.sv physical_cmu_core_VX_cmu_core_top/src/VX_pe_serializer.sv physical_cmu_core_VX_cmu_core_top/src/VX_index_buffer.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_bank.sv physical_cmu_core_VX_cmu_core_top/src/VX_scoreboard_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_dp_ram.sv physical_cmu_core_VX_cmu_core_top/src/VX_fetch.sv physical_cmu_core_VX_cmu_core_top/src/VX_graphics.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_tags.sv physical_cmu_core_VX_cmu_core_top/src/VX_ptw.sv physical_cmu_core_VX_cmu_core_top/src/VX_ipdom_stack.sv physical_cmu_core_VX_cmu_core_top/src/VX_lzc.sv physical_cmu_core_VX_cmu_core_top/src/VX_membus_to_axi.sv physical_cmu_core_VX_cmu_core_top/src/VX_execute.sv physical_cmu_core_VX_cmu_core_top/src/VX_toggle_buffer.sv physical_cmu_core_VX_cmu_core_top/src/VX_bits_concat.sv physical_cmu_core_VX_cmu_core_top/src/VX_gbar_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_tlb_bus_arb.sv physical_cmu_core_VX_cmu_core_top/src/VX_gpu_pkg.sv physical_cmu_core_VX_cmu_core_top/src/VX_tlb_flush_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_decode_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_dxa_dispatch.sv physical_cmu_core_VX_cmu_core_top/src/VX_reduce_tree.sv physical_cmu_core_VX_cmu_core_top/src/VX_dp_ram_asic.v physical_cmu_core_VX_cmu_core_top/src/VX_tcu_bbuf.sv physical_cmu_core_VX_cmu_core_top/src/VX_axi_write_ack.sv physical_cmu_core_VX_cmu_core_top/src/VX_decode_sched_if.sv physical_cmu_core_VX_cmu_core_top/src/HardFloat_primitives.v physical_cmu_core_VX_cmu_core_top/src/VX_sp_ram_asic.v physical_cmu_core_VX_cmu_core_top/src/VX_core.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_bypass.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache.sv physical_cmu_core_VX_cmu_core_top/src/VX_execute_if.sv physical_cmu_core_VX_cmu_core_top/src/divSqrtRecFN.v physical_cmu_core_VX_cmu_core_top/src/VX_tcu_unit.sv physical_cmu_core_VX_cmu_core_top/src/VX_gbar_bus_if.sv physical_cmu_core_VX_cmu_core_top/src/VX_cache_init.sv physical_cmu_core_VX_cmu_core_top/src/VX_cmu_operand_ingress.sv -v -w physical_cmu_core_VX_cmu_core_top/project.v
+# Remove severity/control system-task lines yosys can't synthesize
+# (atal/rror/arning/nfo/top are used by the cvfpu sources).
+sed -ri '/^[[:space:]]*[$](finish|display|fatal|error|warning|info|stop)/d' physical_cmu_core_VX_cmu_core_top/project.v
+echo /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/yosys/physical_cmu_core_VX_cmu_core_top/project.v > physical_cmu_core_VX_cmu_core_top/sources.txt
+/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/install.sh --install-dir=/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7 --vt=rvt
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_FF_nldm_211120.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_SS_nldm_211120.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_AO_RVT_TT_nldm_211120.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_SS_nldm_220122.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_FF_nldm_211120.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_SS_nldm_211120.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_OA_RVT_TT_nldm_211120.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_SS_nldm_220123.lib
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib.gz
+Downloading flow/platforms/asap7/lib/NLDM/asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib.gz
+Prepared /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib (202 cells)
+Prepared /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_ss.lib (202 cells)
+Prepared /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_ff.lib (202 cells)
+Prepared /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/metadata/asap7_rvt.json
+ASAP7 rvt collateral is ready in /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7
+cd physical_cmu_core_VX_cmu_core_top; TOP=VX_cmu_core_top \
+SRC_FILE=sources.txt \
+SDC_FILE=/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/syn/yosys/project.sdc \
+BB_MODULES="VX_dp_ram_asic,VX_sp_ram_asic" \
+CLOCK_FREQ=400 \
+DFF_DONT_USE="*DFFHQx4* *DFFLQx4*" \
+ABC_DRIVER_CELL=BUFx4_ASAP7_75t_R \
+ABC_LOAD=5.0 \
+ABC_COMB_DCH=1 \
+YOSYS_FLATTEN=1 \
+YOSYS_SHARE=1 \
+PDK=asap7 \
+LIB_TGT=/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/libs/asap7/lib/asap7_rvt_tt.lib \
+TOOL_DIR=/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/scripts \
+RUN_MAP=1 \
+/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/syn/yosys/run_synth.sh
+[run_synth] TOP=VX_cmu_core_top  RUN_SYNTH=1 RUN_MAP=1 RUN_STA=0
+[run_synth] PDK=asap7  Liberty=1
+[run_synth] Sources=1  Incdirs=0  Defines=0
+[run_synth] ABC_PERIOD=2500.0 ps
+[run_synth] Resolved SDC: out/VX_cmu_core_top.resolved.sdc
+[run_synth] ABC constraints: out/VX_cmu_core_top.abc.constr
+[run_synth] Writing out/synth.ys
+TIME gen-ys            stage=00:00:00  total=00:00:00
+[run_synth] /home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical/pinned-tools/yosys/bin/yosys -q -s out/synth.ys -l reports/yosys.log
+Warning: Selection "VX_dp_ram_asic" did not match any module.
+Warning: Selection "VX_sp_ram_asic" did not match any module.
+TIME yosys             stage=00:00:43  total=00:00:43
+TIME strip-signed      stage=00:00:00  total=00:00:43
+[run_synth] Running SRAM Area Estimator...
+/home/advaitparanjpe/Desktop/cs254-project/vortex/hw/syn/yosys/sram_cost.py:44: SyntaxWarning: invalid escape sequence '\V'
+  """
+
+================================================================================
+SRAM AREA ESTIMATION (Connectivity Inference)
+  Top Module  : VX_cmu_core_top
+  Target RAMs : ['VX_dp_ram_asic', 'VX_sp_ram_asic']
+  Scanning    : Data Ports=['wdata', 'rdata'] | Addr Ports=['addr', 'waddr', 'raddr']
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+TOTAL SRAM ESTIMATED AREA: 79143.2000 um^2
+================================================================================
+
+
+DONE. Top: VX_cmu_core_top  |  RUN_SYNTH=1  RUN_MAP=1  RUN_STA=0
+TOTAL ELAPSED: 00:00:43
+make[1]: Leaving directory '/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/yosys'
+make: Leaving directory '/home/advaitparanjpe/Desktop/cs254-project/vortex/build_physical_release/hw/syn/yosys/dut'

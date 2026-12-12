@@ -1,0 +1,7 @@
+/prepared-cmu/input.json
+/prepared-cmu/power.json
+/prepared-final/input.json
+/prepared-final/power.json
+/baseline/prepared/tcu/input.json
+/baseline/prepared/tcu/power.json
+/source-snapshot/tests/opencl/spmv/Dubcova3.mtx

@@ -1,0 +1,3 @@
+read_json /home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/results/cmu_combined_400mhz/prepared-final/input.json
+write_verilog -noattr -noexpr -norename /home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/results/cmu_combined_400mhz/prepared-final/power.v
+write_json /home/advaitparanjpe/Desktop/cs254-project/cmu-combined-physical/results/cmu_combined_400mhz/prepared-final/power.json

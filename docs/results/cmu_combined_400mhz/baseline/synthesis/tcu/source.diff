@@ -1,0 +1,540 @@
+diff --git a/docs/proposals/cmu_design.md b/docs/proposals/cmu_design.md
+index f1a8bfaf1..7cb6719ab 100644
+--- a/docs/proposals/cmu_design.md
++++ b/docs/proposals/cmu_design.md
+@@ -938,3 +938,82 @@ Not modelled, and all in the unit's favour (the SimX runs will include them):
+   fit in the 512 KB L2 at 512³ or above in either design.
+ - **Simulator.** The baseline comes from SimX and the unit from RTL. SimX/RTL
+   parity for the unit is a week-9 item.
++
++### 8.6 Historical area and timing (ASAP7, Person A December 4)
++
++The following results were delivered on `person-a/array` at
++`f1c5b4043a9ec4f9aba6916c0de20e26ed9f0652`. They describe that configuration,
++including the older CMU local-memory allocation. The final integration and
++physical-cost follow-up is in [cmu_physical.md](cmu_physical.md). The referenced
++external `p8-runs` logs were not available in this checkout; the follow-up
++provides newly generated evidence rather than reconstructing historical logs.
++
++The flow is Vortex's Yosys/OpenSTA flow (`hw/syn/yosys`): ASAP7 RVT cells, TT
++corner, flattened and mapped by ABC without retiming, then OpenSTA. Each
++target has an entry in `hw/syn/yosys/dut/catalog.mk`. Runs use
++`p8-runs/area.sh <MHz> <target>...` with logs in `p8-runs/logs/area`;
++`p8-runs/area_tree.py` breaks a run's area down by module.
++
++The targets:
++
++| target | top | what it is |
++|---|---|---|
++| `cmu` | the `cmu_boundary` top | the whole unit without its command block: ingress, sequencer, datapath (array, operand SRAM, accumulator SRAM, 16 fp32 adders) and C writer |
++| `cmu_pe` | one cell | |
++| `cmu_cmd` | the command block | Person B's block, 4 clients |
++| `tcu_hopper` | `VX_tcu_unit_top` | one core's tensor unit in the Hopper-style configuration of §4 (NT = 8, WGMMA, `TCU_FEDP2K`, depth-2 B prefetch, fp16 only), with Vortex's default TFR fused dot products |
++| `tcu_hopper_bhf` | `VX_tcu_unit_top` | the same, with HardFloat dot products |
++
++`VX_cmu_pe` is `keep_hierarchy`. The flat run then synthesizes the cell once
++and places 256 copies; flattening all 256 needs about 10 GB in Yosys.
++
++**SRAM.** SRAMs are blackboxed and costed by the flow's per-bit estimate:
++0.1 µm² per bit plus 100 µm² per macro, the same for single- and dual-port.
++It is applied the same way to the shared memory (8 single-port banks per
++core).
++
++**Clock.** Each target synthesizes to the same netlist at 375 MHz and at
++800 MHz, so the areas below do not depend on the target clock.
++
++| target | logic area (µm²) | Fmax | limited by |
++|---|---|---|---|
++| one CMU cell | 442 | 387 MHz | the cell's fp16 × fp16 + fp32 FMA, all in one cycle |
++| `cmu` (256 cells + rest) | 124,526 (cells 113,105) | 387 MHz | cell to the cell below it |
++| `cmu_cmd` | 2,876 | 1.6 GHz | |
++| tensor unit, TFR | 9,822 per core | 909 MHz | |
++| tensor unit, HardFloat | 31,946 per core | 860 MHz | |
++
++Per socket (256 MACs). Logic is the tensor hardware; SRAM is the shared
++memory plus the unit's operand and accumulator SRAMs (§4.1):
++
++| design | logic | logic per MAC | SRAM | total |
++|---|---|---|---|---|
++| Hopper-style, TFR | 39,288 | 153 | 108,058 (4 × 32 KB) | 147,346 |
++| Hopper-style, HardFloat | 127,784 | 499 | 108,058 | 235,842 |
++| CMU | 127,402 | 498 | 134,772 (4 × 16 KB + 64 KB + 32 KB) | 262,174 |
++
++Findings:
++
++1. **With the same arithmetic, the unit's logic equals the baseline's.**
++   Virgo §5.3 says both its tensor core and its matrix unit use "fully-pipelined
++   1 op/cycle hardfloat units", and so does the HardFloat row here. Against
++   it the CMU's logic is 1.00× and the whole socket 1.11×: the 32 KB of
++   SRAM the unit adds (§4.1).
++   Virgo reports its SoC 3.0% larger than its Hopper-style design; our
++   figure is larger because it leaves out the cores, L1 and L2.
++2. **Against Vortex's default tensor unit, the unit is 3.2× the logic.**
++   The TFR dot product multiplies 2·TC_K pairs and rounds once. The cell
++   rounds an fp32 FMA at every one of the 256 MACs, with format conversions
++   on both sides. That makes the TFR-based socket 1.78× smaller in total.
++3. **The unit closes at 387 MHz, the baseline at 860–910 MHz.** The cell
++   matches Gemmini's with `tile_latency = 0`, as Virgo configures it: the
++   whole FMA sits between two cells' registers.
++   Virgo synthesized its designs at 400 MHz (16 nm, §5.3) and does not
++   report a higher clock for any of them. The comparison does the same:
++   every design runs at 375 MHz (§4), which the unit meets with 0.05 ns of
++   slack, so the cycle ratios of §8.5 are time ratios. The slack is from
++   synthesis at the TT corner without placement. If placement lowers the
++   cell's Fmax, the common clock goes down with it and the cycle ratios
++   still hold. Pipelining the cell's FMA (2–3 stages, a new A skew and a
++   longer drain) would let the unit clock near the baseline, but departs
++   from Virgo's `tile_latency = 0` and was not taken.
+diff --git a/docs/proposals/cmu_person_a_handoff.md b/docs/proposals/cmu_person_a_handoff.md
+index 00e4c0419..3c1256ac6 100644
+--- a/docs/proposals/cmu_person_a_handoff.md
++++ b/docs/proposals/cmu_person_a_handoff.md
+@@ -1,4 +1,4 @@
+-# Person A / Claude handoff — 2026-12-06
++# Person A / Claude handoff — updated 2026-12-08
+ 
+ This is the Person B handoff on `person-b/cmu-command`, intended for Louis
+ (Person A) and Claude. Read the repository's [AGENTS.md](../../AGENTS.md) and
+@@ -44,18 +44,18 @@ cycle gap is 4.77%. These are saved validation results, not physical FPGA runs.
+ 
+ ## Person A: remaining work
+ 
+-1. **Check for existing physical-cost results in your own workspace.** None
+-   are delivered in this checkout. Bring any completed work into the shared
+-   branch before repeating it. The datapath itself is implemented; review
+-   its remaining follow-up rather than restarting it.
+-2. **Complete comparable area and timing evaluation.** The agreed plan in
+-   [cmu_design.md §5](cmu_design.md#5-measurement) uses Yosys/OpenSTA on the
+-   TCU and CMU under matched clock/process assumptions. The current synthesis
+-   catalogs have TCU entries but no named CMU entry; add the necessary DUT
+-   wrapper/catalog support. Account for instantiated MAC count, the tuned
+-   baseline's prefetch/deeper dispatch queues, and all SRAM capacity. Record
+-   configuration, tool/library versions, constraints, raw reports and
+-   reproducible commands, including achieved timing/frequency.
++1. **Existing Person A results are preserved.** Louis's pushed
++   `person-a/array` commit `f1c5b4043a9ec4f9aba6916c0de20e26ed9f0652`
++   already delivered CMU synthesis targets, 127,402 µm² of logic including
++   the command block, and a reported 387 MHz pre-layout result. The earlier
++   version of this handoff incorrectly described those results as missing.
++   The original §8.6 is now carried into [cmu_design.md](cmu_design.md).
++2. **Area and timing have been reconciled with the integrated configuration.**
++   [cmu_physical.md](cmu_physical.md) records the complete CMU boundary,
++   matched 32-KiB local memory per core, pinned tools, and reproducible
++   400 MHz setup closure using combinational ABC optimization. The PE's
++   cycle behavior is unchanged. Use these results for the final four-core
++   comparison; preserve Louis's earlier table as historical evidence.
+ 3. **Complete power and energy evaluation.** Follow the planned active-logic
+    activity/SAIF flow and memory access-count × energy-per-access model.
+    State the activity window, idle subtraction and energy source. SRAMs are
+diff --git a/hw/rtl/cmu/VX_cmu_pe.sv b/hw/rtl/cmu/VX_cmu_pe.sv
+index 06d3e1e58..e3f8f9b3b 100644
+--- a/hw/rtl/cmu/VX_cmu_pe.sv
++++ b/hw/rtl/cmu/VX_cmu_pe.sv
+@@ -22,6 +22,8 @@
+ 
+ `include "VX_platform.vh"
+ 
++// Preserve the repeated PE during mapping to bound synthesis memory use.
++(* keep_hierarchy = "yes" *)
+ module VX_cmu_pe (
+     input  wire        clk,
+     input  wire        reset,
+diff --git a/hw/rtl/libs/VX_dp_ram.sv b/hw/rtl/libs/VX_dp_ram.sv
+index ab9cafde2..04eeac799 100644
+--- a/hw/rtl/libs/VX_dp_ram.sv
++++ b/hw/rtl/libs/VX_dp_ram.sv
+@@ -94,6 +94,13 @@ module VX_dp_ram #(
+     input wire [ADDRW-1:0]   raddr,
+     output wire [DATAW-1:0]  rdata
+ );
++`ifdef POWER_TRACE
++    VX_power_ram_monitor #(
++        .DATAW(DATAW), .SIZE(SIZE), .WRENW(WRENW), .OUT_REG(OUT_REG),
++        .RADDR_REG(RADDR_REG), .LUTRAM(LUTRAM), .DUAL_PORT(1)
++    ) power_monitor (.clk(clk), .reset(reset), .read(read), .write(write), .wren(wren));
++`endif
++
+     localparam WSELW = DATAW / WRENW;
+     `UNUSED_PARAM (LUTRAM)
+     `UNUSED_PARAM (RADDR_REG)
+diff --git a/hw/rtl/libs/VX_sp_ram.sv b/hw/rtl/libs/VX_sp_ram.sv
+index 0d3694a63..7db66547a 100644
+--- a/hw/rtl/libs/VX_sp_ram.sv
++++ b/hw/rtl/libs/VX_sp_ram.sv
+@@ -93,6 +93,13 @@ module VX_sp_ram #(
+     input wire [DATAW-1:0]   wdata,
+     output wire [DATAW-1:0]  rdata
+ );
++`ifdef POWER_TRACE
++    VX_power_ram_monitor #(
++        .DATAW(DATAW), .SIZE(SIZE), .WRENW(WRENW), .OUT_REG(OUT_REG),
++        .RADDR_REG(RADDR_REG), .LUTRAM(LUTRAM), .DUAL_PORT(0)
++    ) power_monitor (.clk(clk), .reset(reset), .read(read), .write(write), .wren(wren));
++`endif
++
+     localparam WSELW = DATAW / WRENW;
+     `UNUSED_PARAM (LUTRAM)
+     `UNUSED_PARAM (RADDR_REG)
+diff --git a/hw/rtl/tcu/VX_tcu_core.sv b/hw/rtl/tcu/VX_tcu_core.sv
+index f1a3c91b1..2d64b9f7b 100644
+--- a/hw/rtl/tcu/VX_tcu_core.sv
++++ b/hw/rtl/tcu/VX_tcu_core.sv
+@@ -542,7 +542,7 @@ module VX_tcu_core import VX_gpu_pkg::*, VX_tcu_pkg::*; #(
+         `ifdef VX_CFG_TCU_DSM_ENABLE
+             wire [TCU_MAX_INPUTS-1:0] vld_mask;
+             VX_tcu_dsm #(
+-                .N (TCU_TC_K)
++                .N (FEDP_K)
+             ) dual_sparse_mask (
+                 .clk      (clk),
+                 .reset    (reset),
+diff --git a/hw/rtl/tcu/VX_tcu_pkg.sv b/hw/rtl/tcu/VX_tcu_pkg.sv
+index 7c0c76d7f..16298a623 100644
+--- a/hw/rtl/tcu/VX_tcu_pkg.sv
++++ b/hw/rtl/tcu/VX_tcu_pkg.sv
+@@ -170,7 +170,8 @@ package VX_tcu_pkg;
+ 
+     localparam TCU_UOPS = TCU_M_STEPS * TCU_N_STEPS * TCU_K_STEPS;
+ 
+-    localparam TCU_MAX_INPUTS = TCU_TC_K * TCU_MAX_ELT_RATIO;
++    // FEDP2K doubles the datapath; its upper products need mask bits too.
++    localparam TCU_MAX_INPUTS = TCU_WG_FEDP_K * TCU_MAX_ELT_RATIO;
+ 
+     function automatic int unsigned mx_fedp_sf_count(
+         input int unsigned data_bits,
+diff --git a/hw/rtl/tcu/tfr/VX_tcu_fedp_tfr.sv b/hw/rtl/tcu/tfr/VX_tcu_fedp_tfr.sv
+index 8253d170f..d9e203dc2 100644
+--- a/hw/rtl/tcu/tfr/VX_tcu_fedp_tfr.sv
++++ b/hw/rtl/tcu/tfr/VX_tcu_fedp_tfr.sv
+@@ -135,7 +135,7 @@ module VX_tcu_fedp_tfr import VX_tcu_pkg::*; #(
+         .enable(enable),
+         .valid_in(vld_pipe[S0_IDX]),
+         .req_id(req_pipe[S0_IDX]),
+-        .vld_mask(vld_mask | TCU_MAX_INPUTS'(LANE_MASK == 0)),
++        .vld_mask(LANE_MASK == 0 ? {TCU_MAX_INPUTS{1'b1}} : vld_mask),
+         .fmt_s(fmt_s),
+         .a_row(a_row),
+         .b_col(b_col),
+diff --git a/hw/syn/xilinx/dut/catalog.mk b/hw/syn/xilinx/dut/catalog.mk
+index 1bb5edaa9..892790052 100644
+--- a/hw/syn/xilinx/dut/catalog.mk
++++ b/hw/syn/xilinx/dut/catalog.mk
+@@ -11,7 +11,8 @@
+ # directory, no dispatcher edit.
+ 
+ DUTS := cache core cp dxa fpu gfx issue lmem mem_unit om raster rtu \
+-        scope tcu tensor tex top unittest vm vortex
++        scope tcu tensor tex top unittest vm vortex \
++        cmu cmu_pe cmu_cmd cmu_engine cmu_core tcu_hopper tcu_hopper_bhf tcu_physical
+ 
+ # ---------------------------------------------------------------------------
+ # shared include fragments
+@@ -149,3 +150,59 @@ vortex_PRJ := Vortex
+ vortex_IP  := 1
+ vortex_EXT := 1
+ vortex_INC  = $(BASE_INC) -I$(RTL_DIR)/core -I$(RTL_DIR)/mem -I$(RTL_DIR)/vm -I$(RTL_DIR)/cache $(FPU_INC)
++
++# CMU physical-cost evaluation: the cluster matrix unit and the per-core tensor
++# unit it is compared against at equal MACs (docs/proposals/cmu_design.md 5).
++#
++# cmu: ingress, sequencer, datapath (operand and accumulator SRAMs, array,
++# executor, fp32 adders) and C writer, through the cmu_boundary test top. Its
++# 256 cells are one fp32 FMA each; VX_cmu_pe is keep_hierarchy, so the flat
++# run synthesizes the cell once (flattening all 256 needs ~10 GB in Yosys).
++# TCU_TYPE=BHF only brings in the HardFloat sources the rtl/cmu files include
++# (the flow preprocesses the whole directory); no TCU
++# logic is in these tops.
++CMU_HF_CFG := -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_TCU_TYPE=BHF -DVX_CFG_EXT_F_DISABLE
++
++cmu_PRJ := VX_cmu_boundary_top
++cmu_INC = $(BASE_INC) $(TCU_INC) -I$(UNITTEST_DIR)/cmu_boundary -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4
++
++cmu_pe_PRJ := VX_cmu_pe
++cmu_pe_INC = $(BASE_INC) $(TCU_INC) -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_pe_CFG := $(CMU_HF_CFG)
++
++# Command block, 4 clients (one per core of the socket).
++cmu_cmd_PRJ := VX_cmu_cmd
++cmu_cmd_INC = $(BASE_INC) $(TCU_INC) -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_cmd_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4
++
++# Hopper-style baseline, one core's tensor unit (x4 for the socket): NT = NW = 8,
++# single issue, WGMMA with the 2*TC_K dot product and the 2-row B prefetch,
++# fp16 in / fp32 out only, 32 KB shared memory (cmu_design.md 4).
++TCU_HOPPER_CFG := -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 \
++                  -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_LMEM_LOG_SIZE=15 \
++                  -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_F_DISABLE -DVX_CFG_TCU_WGMMA_ENABLE \
++                  -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2
++
++tcu_hopper_PRJ := VX_tcu_unit_top
++tcu_hopper_INC = $(BASE_INC) $(TCU_INC) -I$(UNITTEST_DIR)/tcu_unit
++tcu_hopper_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=TFR
++
++# Same with HardFloat dot products, the arithmetic library of the CMU's cells.
++tcu_hopper_bhf_PRJ := VX_tcu_unit_top
++tcu_hopper_bhf_INC = $(BASE_INC) $(TCU_INC) -I$(UNITTEST_DIR)/tcu_unit
++tcu_hopper_bhf_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=BHF
++
++cmu_engine_PRJ := VX_cmu_engine
++cmu_engine_INC = $(BASE_INC) $(TCU_INC) -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_engine_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8
++
++cmu_core_PRJ := VX_cmu_core_top
++cmu_core_INC = $(BASE_INC) $(TCU_INC) -I$(VORTEX_HOME)/hw/syn/wrappers -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_core_CFG := $(cmu_engine_CFG)
++
++tcu_physical_PRJ := VX_tcu_physical_top
++tcu_physical_IP := 1
++tcu_physical_INC = $(BASE_INC) -I$(RTL_DIR)/core -I$(RTL_DIR)/mem -I$(RTL_DIR)/vm -I$(VORTEX_HOME)/hw/syn/wrappers $(TCU_INC)
++tcu_physical_PKG = $(TCU_PKG)
++tcu_physical_CFG := $(filter-out -DVX_CFG_EXT_F_DISABLE,$(TCU_HOPPER_CFG)) -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_TYPE=TFR -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_DCACHE_WRITEBACK=1
+diff --git a/hw/syn/yosys/Makefile b/hw/syn/yosys/Makefile
+index b3c8a6c22..da77f93bb 100644
+--- a/hw/syn/yosys/Makefile
++++ b/hw/syn/yosys/Makefile
+@@ -6,6 +6,7 @@ DELAY_UNC 	?= 0.02
+ DELAY_IO  	?= 0.05
+ ABC_DRIVER_CELL ?=
+ ABC_LOAD        ?=
++ABC_COMB_DCH    ?= 0
+ YOSYS_FLATTEN   ?= 1
+ YOSYS_SHARE     ?= 1
+ SAIF_FILE 	?=
+@@ -246,6 +247,7 @@ techmap: $(SYN_SRC_DEPS) $(SYN_LIB_DEPS) | $(BUILD_DIR)
+ 	DFF_DONT_USE="$(DFF_DONT_USE)" \
+ 	ABC_DRIVER_CELL=$(ABC_DRIVER_CELL) \
+ 	ABC_LOAD=$(ABC_LOAD) \
++	ABC_COMB_DCH=$(ABC_COMB_DCH) \
+ 	YOSYS_FLATTEN=$(YOSYS_FLATTEN) \
+ 	YOSYS_SHARE=$(YOSYS_SHARE) \
+ 	PDK=$(PDK) \
+@@ -265,6 +267,7 @@ timing: $(SYN_SRC_DEPS) $(SYN_LIB_DEPS) | $(BUILD_DIR)
+ 	DFF_DONT_USE="$(DFF_DONT_USE)" \
+ 	ABC_DRIVER_CELL=$(ABC_DRIVER_CELL) \
+ 	ABC_LOAD=$(ABC_LOAD) \
++	ABC_COMB_DCH=$(ABC_COMB_DCH) \
+ 	YOSYS_FLATTEN=$(YOSYS_FLATTEN) \
+ 	YOSYS_SHARE=$(YOSYS_SHARE) \
+ 	SAIF_FILE="$(SAIF_FILE)" \
+diff --git a/hw/syn/yosys/dut/catalog.mk b/hw/syn/yosys/dut/catalog.mk
+index d67a94c75..2cbe67483 100644
+--- a/hw/syn/yosys/dut/catalog.mk
++++ b/hw/syn/yosys/dut/catalog.mk
+@@ -9,7 +9,8 @@
+ # synthesizes, so both gates measure the same modules and a divergence between
+ # them is meaningful rather than an artefact of two DUT lists.
+ 
+-DUTS := cache core tcu gfx tex raster om rtu dxa vm tensor top vortex
++DUTS := cache core tcu gfx tex raster om rtu dxa vm tensor top vortex \
++        cmu cmu_pe cmu_cmd cmu_engine cmu_core tcu_hopper tcu_hopper_bhf tcu_physical
+ 
+ UNITTEST_DIR ?= $(VORTEX_HOME)/hw/unittest
+ AFU_RTL_DIR  ?= $(VORTEX_HOME)/hw/rtl/afu
+@@ -91,3 +92,57 @@ top_CFG := -DVX_CFG_NUM_THREADS=4 -DVX_CFG_NUM_WARPS=4 -DVX_CFG_NUM_CORES=2 \
+ vortex_TOP := Vortex
+ vortex_INC :=
+ vortex_CFG :=
++
++# CMU physical-cost evaluation: the cluster matrix unit and the per-core tensor
++# unit it is compared against at equal MACs (docs/proposals/cmu_design.md 5).
++#
++# cmu: ingress, sequencer, datapath (operand and accumulator SRAMs, array,
++# executor, fp32 adders) and C writer, through the cmu_boundary test top. Its
++# 256 cells are one fp32 FMA each; VX_cmu_pe is keep_hierarchy, so the flat
++# run synthesizes the cell once (flattening all 256 needs ~10 GB in Yosys).
++# TCU_TYPE=BHF only brings in the HardFloat sources the rtl/cmu files include
++# (the flow preprocesses the whole directory); no TCU
++# logic is in these tops.
++CMU_HF_CFG := -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_TCU_TYPE=BHF -DVX_CFG_EXT_F_DISABLE
++
++cmu_TOP := VX_cmu_boundary_top
++cmu_INC := -I$(UNITTEST_DIR)/cmu_boundary -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4
++
++cmu_pe_TOP := VX_cmu_pe
++cmu_pe_INC := -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_pe_CFG := $(CMU_HF_CFG)
++
++# Command block, 4 clients (one per core of the socket).
++cmu_cmd_TOP := VX_cmu_cmd
++cmu_cmd_INC := -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_cmd_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4
++
++# Hopper-style baseline, one core's tensor unit (x4 for the socket): NT = NW = 8,
++# single issue, WGMMA with the 2*TC_K dot product and the 2-row B prefetch,
++# fp16 in / fp32 out only, 32 KB shared memory (cmu_design.md 4).
++TCU_HOPPER_CFG := -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 \
++                  -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_LMEM_LOG_SIZE=15 \
++                  -DVX_CFG_EXT_TCU_ENABLE -DVX_CFG_EXT_F_DISABLE -DVX_CFG_TCU_WGMMA_ENABLE \
++                  -DVX_CFG_TCU_FEDP2K -DVX_CFG_TCU_BPREFETCH_ENABLE -DVX_CFG_TCU_BPREFETCH_DEPTH=2
++
++tcu_hopper_TOP := VX_tcu_unit_top
++tcu_hopper_INC := -I$(UNITTEST_DIR)/tcu_unit
++tcu_hopper_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=TFR
++
++# Same with HardFloat dot products, the arithmetic library of the CMU's cells.
++tcu_hopper_bhf_TOP := VX_tcu_unit_top
++tcu_hopper_bhf_INC := -I$(UNITTEST_DIR)/tcu_unit
++tcu_hopper_bhf_CFG := $(TCU_HOPPER_CFG) -DVX_CFG_TCU_TYPE=BHF
++
++cmu_engine_TOP := VX_cmu_engine
++cmu_engine_INC := -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_engine_CFG := $(CMU_HF_CFG) -DVX_CFG_NUM_CORES=4 -DVX_CFG_SOCKET_SIZE=4 -DVX_CFG_NUM_THREADS=8 -DVX_CFG_NUM_WARPS=8 -DVX_CFG_ISSUE_WIDTH=1 -DVX_CFG_DISPATCH_QUEUE_SIZE=8
++
++cmu_core_TOP := VX_cmu_core_top
++cmu_core_INC = -I$(VORTEX_HOME)/hw/syn/wrappers -I$(VORTEX_HOME)/hw/rtl/cmu
++cmu_core_CFG := $(cmu_engine_CFG)
++
++tcu_physical_TOP := VX_tcu_physical_top
++tcu_physical_INC = -I$(VORTEX_HOME)/hw/syn/wrappers
++tcu_physical_CFG := $(filter-out -DVX_CFG_EXT_F_DISABLE,$(TCU_HOPPER_CFG)) -DVX_CFG_EXT_DXA_ENABLE -DVX_CFG_TCU_TYPE=TFR -DVX_CFG_DISPATCH_QUEUE_SIZE=8 -DVX_CFG_NUM_DCACHES=4 -DVX_CFG_DCACHE_WRITEBACK=1
+diff --git a/hw/syn/yosys/run_synth.sh b/hw/syn/yosys/run_synth.sh
+index e0df65e60..73569f7c0 100755
+--- a/hw/syn/yosys/run_synth.sh
++++ b/hw/syn/yosys/run_synth.sh
+@@ -30,6 +30,7 @@
+ #   [DELAY_IO=0.05]
+ #   [DFF_DONT_USE="<cell_glob> ..."]
+ #   [ABC_DRIVER_CELL=<lib_cell>] [ABC_LOAD=<ff>]
++#   [ABC_COMB_DCH=0] # opt-in combinational rewriting for component closure
+ #   [YOSYS_FLATTEN=1]
+ #   [YOSYS_SHARE=1]
+ #   [SAIF_FILE=<activity.saif>]
+@@ -80,6 +81,8 @@ DELAY_IO="${DELAY_IO:-0.05}"
+ DFF_DONT_USE="${DFF_DONT_USE:-}"
+ ABC_DRIVER_CELL="${ABC_DRIVER_CELL:-}"
+ ABC_LOAD="${ABC_LOAD:-}"
++ABC_COMB_DCH="${ABC_COMB_DCH:-0}"
++case "$ABC_COMB_DCH" in 0|1) ;; *) die "ABC_COMB_DCH must be 0 or 1" ;; esac
+ YOSYS_FLATTEN="${YOSYS_FLATTEN:-1}"
+ YOSYS_SHARE="${YOSYS_SHARE:-1}"
+ SAIF_FILE="${SAIF_FILE:-}"
+@@ -211,6 +214,11 @@ upsize {D}
+ dnsize {D}
+ stime -p
+ ABCEOF
++  if [[ "$ABC_COMB_DCH" == "1" ]]; then
++    # Combinational choices only: no retiming or sequential optimization.
++    # Opt-in because large full-system cones can make &dch expensive.
++    sed -i '/^&get -n$/a &dch -f' "$OUT_DIR/abc_map.script"
++  fi
+ fi
+ 
+ log "TOP=$TOP  RUN_SYNTH=$RUN_SYNTH RUN_MAP=$RUN_MAP RUN_STA=$RUN_STA"
+@@ -310,6 +318,8 @@ log "Writing $YS"
+     printf "opt_clean -purge\n"
+     printf "tee -o %q stat -liberty %q -top %q -width -tech cmos\n" "$RPT_DIR/stat_lib.rpt" "$LIB_TGT" "$TOP"
+     printf "write_verilog -noattr -noexpr %q\n" "$NET_POST"
++    # Retain register identities before Verilog's presentation-only renaming.
++    printf "write_json %q\n" "$OUT_DIR/${TOP}_mapped.json"
+   fi
+ } > "$YS"
+ stamp "gen-ys"
+diff --git a/sim/rtlsim/processor.cpp b/sim/rtlsim/processor.cpp
+index a0e223f2e..f62578f7c 100644
+--- a/sim/rtlsim/processor.cpp
++++ b/sim/rtlsim/processor.cpp
+@@ -30,6 +30,7 @@
+ 
+ 
+ #include <cstdlib>
++#include <stdexcept>
+ #include <iostream>
+ #include <fstream>
+ #include <iomanip>
+@@ -81,6 +82,12 @@ static uint32_t g_mem_bank_addr_width = (VX_CFG_PLATFORM_MEMORY_ADDR_WIDTH - log
+ 
+ static uint64_t timestamp = 0;
+ 
++#ifdef POWER_TRACE
++static int power_window = 0;
++static uint64_t power_trace_origin = 0;
++extern "C" int vx_power_window() { return power_window; }
++#endif
++
+ double sc_time_stamp() {
+   return timestamp;
+ }
+@@ -152,6 +159,9 @@ public:
+ 
+   ~Impl() {
+     this->cout_flush();
++  #ifdef POWER_TRACE
++    if (!power_finalized_) device_->final();
++  #endif
+ 
+   #ifdef VCD_OUTPUT
+     tfp_->close();
+@@ -185,6 +195,22 @@ public:
+   void run(HostMonitor* monitor, CoutDrainer* cout_drainer) {
+   #ifndef NDEBUG
+     std::cout << std::dec << timestamp << ": [sim] run()" << std::endl;
++  #endif
++  #ifdef POWER_TRACE
++    if (power_finalized_)
++      throw std::runtime_error("POWER_TRACE captures one launch per process");
++    const bool idle_capture = std::getenv("POWER_IDLE") != nullptr;
++    // Clocks run after configuration has settled; no workload is issued.
++    power_trace_origin = timestamp;
++    power_window = idle_capture ? 2 : 0;
++    for (int i = 0; i < (idle_capture ? 1024 : 0); ++i)
++      this->tick();
++  #ifdef SAIF_OUTPUT
++    if (idle_capture) sfp_->dump(timestamp - power_trace_origin);
++  #endif
++    if (!idle_capture) power_trace_origin = timestamp;
++    power_window = idle_capture ? 0 : 1;
++    const uint64_t power_start = timestamp;
+   #endif
+     // pulse start for one cycle
+     device_->start = 1;
+@@ -217,6 +243,20 @@ public:
+       if (monitor && monitor->enabled() && monitor->tick(*ram_))
+         break;
+     }
++  #ifdef POWER_TRACE
++  #ifdef SAIF_OUTPUT
++    if (!idle_capture) sfp_->dump(timestamp - power_trace_origin);
++  #endif
++    power_window = 0;
++    device_->final();
++    power_finalized_ = true;
++  #ifdef SAIF_OUTPUT
++    sfp_->close();
++  #endif
++    std::cout << "POWER_WINDOW: mode=" << (idle_capture ? "idle" : "launch")
++              << " cycles=" << (idle_capture ? 1024 : (timestamp - power_start) / 2)
++              << " half_periods=" << (idle_capture ? 2048 : timestamp - power_start) << std::endl;
++  #endif
+     if (cout_drainer) cout_drainer->tick(); // final flush
+ 
+     this->cout_flush();
+@@ -250,6 +290,9 @@ public:
+   }
+ 
+ private:
++#ifdef POWER_TRACE
++  bool power_finalized_ = false;
++#endif
+ 
+   void reset() {
+     this->mem_bus_reset();
+@@ -331,8 +374,16 @@ private:
+     }
+   #endif
+   #ifdef SAIF_OUTPUT
+-    if (sim_trace_enabled()) {
++    if (sim_trace_enabled()
++    #ifdef POWER_TRACE
++        && power_window != 0
++    #endif
++    ) {
++    #ifdef POWER_TRACE
++      sfp_->dump(timestamp - power_trace_origin);
++    #else
+       sfp_->dump(timestamp);
++    #endif
+     }
+   #endif
+     ++timestamp;

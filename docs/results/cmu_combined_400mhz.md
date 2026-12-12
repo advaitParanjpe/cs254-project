@@ -36,11 +36,14 @@ export EDA_TOOLS=/absolute/path/to/eda-tools
 export POWER_STA=/absolute/path/to/OpenSTA/sta
 export OPENSTA_SOURCE=/absolute/path/to/OpenSTA
 export CACTI_SOURCE=/absolute/path/to/cacti
+mkdir -p results
 bash docs/results/cmu_combined_400mhz/reproduce.sh
 ```
 
-`POWER_STA` and `OPENSTA_SOURCE` must use OpenSTA commit `97072f9b0b7064b3a764f150d4242859e5322930`; CACTI must use `1ffd8dfb10303d306ecd8d215320aea07651e878`. CMake must be on `PATH`. The script requires fresh `build_repro_*` directories and a fresh output directory (`results/cmu_combined_reproduction` by default). Exact tool hashes, dependencies, constraints, and commands are retained in [commands.txt](cmu_combined_400mhz/commands.txt), [validation](cmu_combined_400mhz/validation/), and the synthesis/power manifests. The [archived README](cmu_combined_400mhz/README.txt) preserves the original study's provenance and scope; its bundle/patch bootstrap is unnecessary on this branch.
+`POWER_STA` and `OPENSTA_SOURCE` must use OpenSTA commit `97072f9b0b7064b3a764f150d4242859e5322930`; CACTI must use `1ffd8dfb10303d306ecd8d215320aea07651e878`. CMake must be on `PATH`. Create the parent `results/` directory as shown above; it is absent from a fresh clone. If you set `STUDY_OUTPUT` to a custom path, create its parent directory instead. The script requires fresh `build_repro_*` directories and a fresh output directory (`results/cmu_combined_reproduction` by default). Exact tool hashes, dependencies, constraints, and commands are retained in [commands.txt](cmu_combined_400mhz/commands.txt), [validation](cmu_combined_400mhz/validation/), and the synthesis/power manifests. The [archived README](cmu_combined_400mhz/README.txt) preserves the original study's provenance and scope; its bundle/patch bootstrap is unnecessary on this branch.
 
 Primary report tables are [area/timing](cmu_combined_400mhz/comparison_area_timing.csv), [ten-shape results](cmu_combined_400mhz/presentation_values.csv), and [power/energy](cmu_combined_400mhz/comparison_power_energy.csv). The [scope and known issues](cmu_combined_400mhz/scope-and-issues.txt) remain applicable: these are pre-layout component estimates, not whole-chip or silicon measurements.
 
 The independent [optimization study](../proposals/cmu_optimizations.md) and [WGMMA comparison](../proposals/cmu_decode_scaling.md#reproduce-and-audit) remain pinned to `9f77f22dd1c1d80038923b88301eba001a803fc3` in the report. Their recorded result is 100 numerical passes and 49/50 timing pairs; the epilogue-only M1/K64 discrepancy is disclosed.
+
+Validation status: the public checkout has passed source/evidence verification and archived table regeneration. The full tool installation, simulation, synthesis, and power-analysis sequence above has not been rerun end to end from a fresh checkout during repository publication.

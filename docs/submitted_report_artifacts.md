@@ -11,7 +11,7 @@ For the optimized physical study, use this complete sequence in a separate check
 ```sh
 git clone https://github.com/advaitParanjpe/cs254-project.git cs254-physical
 cd cs254-physical
-git checkout cc2e71182acd80ce6e35a845aee1087061754c3f
+git checkout 97f425a809eb8d3b3d2bad78fc258839ba009019
 python3 cmu_combined_400mhz/verify_results.py
 ```
 
@@ -29,7 +29,9 @@ To also verify the 476-file compact EDA evidence archive and regenerate all 22 o
 python3 cmu_combined_400mhz/verify_results.py --eda-evidence
 ```
 
-The [complete source and evidence](https://github.com/advaitParanjpe/cs254-project/tree/cc2e71182acd80ce6e35a845aee1087061754c3f/docs/results/cmu_combined_400mhz), [full replay instructions](https://github.com/advaitParanjpe/cs254-project/blob/cc2e71182acd80ce6e35a845aee1087061754c3f/docs/results/cmu_combined_400mhz.md), and [reproduce.sh](https://github.com/advaitParanjpe/cs254-project/blob/cc2e71182acd80ce6e35a845aee1087061754c3f/docs/results/cmu_combined_400mhz/reproduce.sh) are public. The measured source revision `02788f36fd44`, its patch, and supplemental source snapshot are preserved. They are already integrated in the checkout above; no bundle import or patch application is needed there.
+The [complete source and evidence](https://github.com/advaitParanjpe/cs254-project/tree/97f425a809eb8d3b3d2bad78fc258839ba009019/docs/results/cmu_combined_400mhz), [full replay instructions](https://github.com/advaitParanjpe/cs254-project/blob/97f425a809eb8d3b3d2bad78fc258839ba009019/docs/results/cmu_combined_400mhz.md), and [reproduce.sh](https://github.com/advaitParanjpe/cs254-project/blob/97f425a809eb8d3b3d2bad78fc258839ba009019/docs/results/cmu_combined_400mhz/reproduce.sh) are public. The measured source revision `02788f36fd44`, its patch, and supplemental source snapshot are preserved. They are already integrated in the checkout above; no bundle import or patch application is needed there.
+
+Full replay requires the recorded tool installations and must run from the repository root. Create `results/` first (`mkdir -p results`), then use a fresh output directory as described in the replay guide. These startup requirements are separate from the successful evidence audit above.
 
 ## The other instructions in the submitted report
 
@@ -38,7 +40,7 @@ The [complete source and evidence](https://github.com/advaitParanjpe/cs254-proje
 | Figure 3, Table III, and the five-configuration simulation study | `9f77f22dd1c1d80038923b88301eba001a803fc3` | [Optimization workflow](https://github.com/advaitParanjpe/cs254-project/blob/9f77f22dd1c1d80038923b88301eba001a803fc3/docs/proposals/cmu_optimizations.md) and [setup dependencies](https://github.com/advaitParanjpe/cs254-project/blob/9f77f22dd1c1d80038923b88301eba001a803fc3/docs/install_vortex.md) |
 | WGMMA comparison | `9f77f22dd1c1d80038923b88301eba001a803fc3` | [WGMMA reproduction](https://github.com/advaitParanjpe/cs254-project/blob/9f77f22dd1c1d80038923b88301eba001a803fc3/docs/proposals/cmu_decode_scaling.md#reproduce-and-audit) |
 | Original CMU and WGMMA physical study | `d61388f5e51524d63e4e1bd6347cb7f892ab19a7` | [Original physical reproduction](https://github.com/advaitParanjpe/cs254-project/blob/d61388f5e51524d63e4e1bd6347cb7f892ab19a7/docs/proposals/cmu_physical.md) |
-| Optimized physical study and three-design Table IV | `cc2e71182acd80ce6e35a845aee1087061754c3f` | Use the checkout and verification command above. |
+| Optimized physical study and three-design Table IV | `97f425a809eb8d3b3d2bad78fc258839ba009019` | Use the checkout and verification command above. |
 
 The simulation commands printed in Section IV still target `9f77f22dd1c1`; do not substitute the physical-artifact checkout for that simulation revision. Use separate build directories for the five optimization variants as documented. `/path/to/tools-v3.0.1` is a placeholder for a writable absolute toolchain directory.
 

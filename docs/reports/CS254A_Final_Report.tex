@@ -1,0 +1,490 @@
+% Self-contained: upload this file to Overleaf and select pdfLaTeX.
+% IEEEtran conference format; all diagrams and charts are vector LaTeX.
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{placeins}
+\emergencystretch=1em
+% Enforce the assignment's four-page limit, including references.
+\AtBeginShipout{\ifnum\value{page}>4
+  \PackageError{report}{Report exceeds four pages}{Shorten the report before submission.}
+\fi}
+\definecolor{cmublue}{RGB}{34,88,132}
+\definecolor{cmuteal}{RGB}{22,119,113}
+\definecolor{cmugray}{RGB}{130,144,156}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,keepspaces=true,frame=single,framerule=.3pt,xleftmargin=2pt,xrightmargin=2pt,aboveskip=5pt,belowskip=5pt}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\shortpath}[1]{\nolinkurl{#1}}
+\title{Cluster Matrix Units in Vortex:\\Shared Compute and Dataflow Optimizations}
+\author{\IEEEauthorblockN{Advait Paranjpe and Louis Tran}
+\IEEEauthorblockA{CS254A --- Project 8}}
+\begin{document}
+\maketitle
+
+\section{Introduction \& Motivation}
+Small neural-network inference workloads can leave a GPU's matrix hardware
+idle. In a design with one tensor unit per core, a job assigned to one core
+cannot use the other cores' units. Instruction issue, register traffic,
+and movement of intermediate values add overhead even when arithmetic
+capacity is available.
+
+We implement a \emph{Cluster Matrix Unit} (CMU) in Vortex v3.0~\cite{vortex},
+following Virgo's separation of matrix computation from single-instruction,
+multiple-thread (SIMT) cores~\cite{virgo}. A socket-shared $16\times16$
+array replaces four core-local, 64-MAC units, retaining the same total of
+256 FP16 multiply--accumulates (MACs) per cycle. Dedicated SRAM holds
+operands and FP32 partial sums; a leader thread submits matrix commands.
+
+We compare three implementations of a two-layer multilayer perceptron
+(MLP): a tuned warpgroup matrix multiply--accumulate (WGMMA) baseline,
+the \emph{original CMU}, and the \emph{optimized CMU} with operand prefetch,
+local activation/conversion, and an output readback window. The optimized
+design achieves $2.18$--$4.05\times$ simulated launch-cycle speedup over
+WGMMA across ten shapes. The comparison fixes installed MAC capacity;
+the original CMU's larger area shows that equal arithmetic capacity does
+not mean equal physical cost.
+
+\section{Implementation Details}
+\subsection{Workload and shared datapath}
+The workload has $M$ input rows, $K$ input features, and 64 columns in
+both layers:
+\[
+\begin{aligned}
+H&=A_{M\times K}B_{K\times64},\\
+P&=\operatorname{FP16}(\operatorname{ReLU}(H)),\\
+Y&=P_{M\times64}W_{64\times64}.
+\end{aligned}
+\]
+A, B, W, and P use FP16; H and Y accumulate in FP32. Conversion to P
+uses round-to-nearest-even (RNE).
+
+Vortex's \emph{socket} groups cores around shared memory-transfer hardware
+and corresponds to Virgo's cluster. Figure~\ref{fig:system} shows our
+SystemVerilog CMU, which also has a C++ SimX timing model. The asynchronous
+copy engine, DXA, transfers operands from global memory into CMU SRAM.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Latex,
+ box/.style={draw=cmublue,rounded corners=1pt,align=center,minimum height=8mm,inner xsep=1.2mm,fill=cmublue!5},
+ lbox/.style={box,text width=33mm}, rbox/.style={box,text width=23mm},
+ flow/.style={->,line width=.6pt},ctrl/.style={->,densely dotted,cmublue,line width=.8pt},opt/.style={->,dashed,cmuteal,line width=.7pt}]
+\def\xl{-1.98}\def\xr{2.46}
+\node[box,minimum width=78mm] (cores) at (0,0) {Four Vortex SIMT cores: one leader issues CMU commands};
+\node[lbox] (cmd)   at (\xl,-1.05) {MMIO command queue\\sequencer and slot ownership};
+\node[rbox] (mem)   at (\xr,-1.05) {Socket memory fabric\\global memory};
+\node[lbox] (sram)  at (\xl,-2.15) {64-KiB operand SRAM\\slot 0: A/B \quad slot 1: A/B};
+\node[rbox] (dxa)   at (\xr,-2.15) {DXA engine};
+\node[lbox] (array) at (\xl,-3.25) {$16\times16$ weight-stationary array\\FP16 inputs / FP32 sums};
+\node[rbox] (epi)   at (\xr,-3.25) {Local ReLU\\+ FP16 RNE};
+\node[lbox] (acc)   at (\xl,-4.35) {32-KiB accumulator SRAM};
+\node[rbox] (out)   at (\xr,-4.35) {C writer +\\readback window};
+\draw[ctrl] (cores.south -| cmd.north) -- (cmd.north);
+\draw[flow] (cores.south -| mem.north) -- (mem.north);
+\draw[flow] (mem) -- (dxa);
+\draw[flow] (dxa) -- node[above]{32-B beats} (sram);
+\draw[ctrl] (cmd) -- (sram);
+\draw[ctrl] (cmd.west) -- ++(-.3,0) |- (array.west);
+\draw[flow] (sram) -- (array);
+\draw[flow] (array) -- (acc);
+\draw[flow] (acc) -- (out);
+\draw[flow] (out.east) -- ++(.3,0) |- (mem.east);
+\draw[opt] ([yshift=1.5mm]acc.east) -- (epi.south west);
+\draw[opt] (epi.north west) -- (sram.south east);
+\end{tikzpicture}
+\caption{Shared CMU datapath. Solid arrows carry data; dotted arrows
+show selected command/control connections. The dashed local epilogue
+converts H into P in operand SRAM for the second layer.}
+\label{fig:system}
+\end{figure}
+
+The weight-stationary array retains weights while streaming input rows
+through 256 MAC cells. Its 64-KiB operand SRAM has two slots, each with
+16-KiB A and B banks; a separate 32-KiB accumulator holds $128\times64$
+FP32 values. Each COMPUTE command handles up to 128 rows, 64 output
+columns, and a \emph{64-wide reduction chunk}. Longer reductions use
+successive commands that accumulate into the same output region.
+Within one command, four 16-element reduction steps and four 16-column
+output blocks produce sixteen array-block operations. The array streams
+the useful $M$ rows, starting a block every $\max(M,16)$ cycles. Tags
+track blocks in flight, and a command retires after all its blocks finish.
+
+\subsection{ISA and programming interface: WGMMA versus CMU}
+\emph{WGMMA: issue through the core's tensor execution path.}
+The \code{wgmma_sync} intrinsic emits a custom RISC-V instruction
+(\code{CUSTOM0}, \code{funct3=1}, \code{funct7=2}). The encoded
+\code{rd}/\code{rs1} fields select output/input formats; \code{rs2}
+encodes sparsity, accumulator-fragment size, and A's source mode.
+These fields carry metadata rather than ordinary register indices.
+Core decode selects the tensor execution path, and a micro-operation
+sequencer expands the instruction into tile operations. The evaluated
+shared-memory mode passes
+A/B descriptors in \code{a0}/\code{a1}; tile buffers fetch the operands
+from core-local shared memory. FP32 C/D fragments occupy
+\code{f0}--\code{f31} and results commit through the core's register
+writeback path. Warps repeatedly issue WGMMA instructions as software
+advances through reduction tiles (Fig.~\ref{fig:issue}).
+
+\emph{CMU: submit commands through the memory path.}
+Ordinary 32-bit scalar stores and loads reach the CMU through the core's
+load/store unit. \code{VX_cmu_socket} intercepts a 4-KiB memory-mapped I/O
+(MMIO) region ahead of L1 and identifies the core from its request port.
+The ABI-2 interface uses one producer lane per core, thread 0 in our kernel,
+to avoid interleaved descriptor writes. It writes sixteen descriptor words,
+then the operation code to \code{DOORBELL}. Acceptance snapshots the
+staged descriptor into the command FIFO and increments that core's
+\code{SUBMIT_COUNT}; reading this counter supplies a submission ticket.
+Results accumulate in CMU SRAM instead of the core's floating-point registers.
+
+Descriptor words 0--8 hold the software tag, slot, row count $M$,
+accumulator offset, accumulation flag, output-chunk count, destination
+address low/high words, and byte stride. Their meanings depend on the
+command; words 9--15 must be zero. The opcode is supplied separately
+through the doorbell. Table~\ref{tab:isa} lists the key registers;
+Table~\ref{tab:commands} defines the command values.
+
+\emph{ISA changes.} CMU submission adds no RISC-V instruction or
+matrix-compute decode case. DXA retains its v3.0 encoding
+(\code{CUSTOM0}, \code{funct3=0}, \code{funct7=3}); new destination
+routing supplies CMU SRAM. Its \emph{DXA destination window} starts at
+\code{0x10000}, with bank offset $(2s+b)\cdot16$\,KiB for slot $s$ and
+A/B selector $b$. This is distinct from CPU MMIO addressing.
+Separately, five SimX-only TCU-class performance counters use CSR numbers
+\code{0xB06}--\code{0xB0A} for register/instruction traffic; these are
+instrumentation, not command registers.
+
+\begin{table}[t]
+\caption{Selected CMU MMIO registers}
+\label{tab:isa}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{17mm}>{\raggedright\arraybackslash}p{23mm}>{\raggedright\arraybackslash}p{\dimexpr\columnwidth-40mm-12pt\relax}@{}}\toprule
+Offset & Register & Behavior\\\midrule
+\code{+0x004} & \code{DOORBELL} & Snapshot descriptor and enqueue opcode\\
+\code{+0x018} & \code{SUBMIT_COUNT} & Read accepted-command count\\
+\code{+0x024} & \code{PREFETCH} & Optional independent slot reservation\\
+\code{+0x040} & \code{WAIT_COUNT} & Write target; blocking read returns error status\\
+\code{+0x100}--\code{+0x13C} & Descriptor words & Sixteen 32-bit staging registers\\\bottomrule
+\end{tabular}
+\par\smallskip\scriptsize
+Offsets are relative to \code{0xF000}; the 4-KiB aperture bypasses L1.
+\end{table}
+
+\begin{table}[t]
+\caption{CMU command values written to the doorbell}
+\label{tab:commands}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7mm}>{\raggedright\arraybackslash}p{17mm}>{\raggedright\arraybackslash}p{\dimexpr\columnwidth-24mm-12pt\relax}@{}}\toprule
+Value & Command & Meaning\\\midrule
+1 & \code{LOAD} & Reserve an operand slot; DXA fills it separately\\
+2 & \code{COMPUTE} & Wait for operands, then initialize/accumulate a reduction chunk\\
+3 & \code{STORE} & Export accumulators; retire after write acceptance\\
+4 & \code{FENCE} & Drain visibility readbacks and synchronize the issuing core's cache path\\
+5 & \code{EPILOGUE} & Optional ReLU/FP16 conversion into A SRAM, with P validation export\\\bottomrule
+\end{tabular}
+\par\smallskip\scriptsize
+The baseline rejects opcode 5. PREFETCH uses its own register, outside
+the ordered command stream.
+\end{table}
+
+\emph{Submission versus completion.} Software writes a target ticket to
+\code{WAIT_COUNT} and reads it back. Hardware holds the read until the
+target retires or an error occurs; the returned value is error status
+(zero on success), not the completed-command count. A full FIFO stalls
+doorbell acceptance. Thus an accepted submission does not imply completed
+arithmetic, and waiting for STORE alone does not establish output visibility.
+
+\emph{Worked example.} For $(M,K)=(128,256)$, thread 0 reserves slots
+$0,1,0,1$ in turn; warp 0 issues the corresponding A/B DXA transfers.
+Four COMPUTE commands cover the first layer's four 64-wide reduction
+chunks. The first sets \code{ACCUMULATE=0}; the next three set it to 1
+and reuse the accumulator region. STORE exports H; FENCE establishes
+visibility. With the epilogue enabled, software reserves slot 0, submits
+EPILOGUE, waits, and uses DXA to place W in the slot's B bank.
+The second layer has reduction length 64, so one COMPUTE followed by
+STORE/FENCE produces Y. Software still orchestrates both layers; one
+COMPUTE sequences array blocks, not an entire MLP.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,>=Latex,
+ b/.style={draw=cmublue,fill=cmublue!5,align=center,text width=33mm,minimum height=8mm},
+ c/.style={draw=cmuteal,fill=cmuteal!6,align=center,text width=33mm,minimum height=8mm}]
+\node[font=\scriptsize\bfseries] at (0,.6) {WGMMA: per core};
+\node[font=\scriptsize\bfseries] at (4.25,.6) {CMU: shared by socket};
+\node[b] (wi) at (0,0) {Warps issue\\custom WGMMA instruction};
+\node[c] (ci) at (4.25,0) {Leader issues scalar stores/loads\\descriptor + doorbell + wait};
+\node[b] (wd) at (0,-1.15) {Core decode +\\micro-operation issue};
+\node[c] (cd) at (4.25,-1.15) {Load/store unit\\socket MMIO interception};
+\node[b] (wt) at (0,-2.3) {Core-local tensor unit\\A/B from shared tile buffers};
+\node[c] (cq) at (4.25,-2.3) {Command FIFO + sequencer\\A/B supplied separately by DXA};
+\node[b] (wr) at (0,-3.45) {FP32 accumulator fragments\\core register writeback};
+\node[c] (ca) at (4.25,-3.45) {Shared $16\times16$ array\\FP32 accumulator SRAM};
+\foreach \a/\b in {wi/wd,wd/wt,wt/wr,ci/cd,cd/cq,cq/ca}
+  \draw[->] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Issue paths at equal capacity: four 64-MAC WGMMA units versus
+one 256-MAC CMU. DXA operand transfers use a separate path (Fig.~\ref{fig:system}).}
+\label{fig:issue}
+\end{figure}
+
+\subsection{Ownership and visibility}
+LOAD retirement establishes a slot reservation, not operand readiness.
+COMPUTE waits for both DXA operands to arrive and protects the slot until
+its blocks finish. Per-core completion counters and persistent error flags
+track retirement; malformed accesses or invalid commands report errors.
+
+\code{STORE} completes once the final write is accepted; acceptance alone
+does not make results visible to a consumer. Each output-line write is
+followed by a same-address read through the same memory port.
+\code{FENCE} waits for these readbacks and synchronizes the issuing core's
+L1 path. Other consuming cores fence their own caches. Dirty cached
+aliases must be flushed before transferring exclusive ownership to CMU;
+concurrent coherent CPU/CMU writes are not supported.
+
+\subsection{Three dataflow optimizations}
+The original CMU still pays for transfer waits, SIMT activation, and
+serialized output readbacks. Three independently selectable features
+target those costs; all are disabled by default.
+
+\emph{Operand prefetch.} An independent reservation path allows software
+to reserve the alternate slot while an ordered COMPUTE is active, then
+start DXA for the next reduction chunk. Existing slot protection prevents
+an overwrite. This overlaps transfer with compute without changing command
+retirement counters or adding MACs.
+
+\emph{Local ReLU/FP16 epilogue.} The original path exports H, runs
+activation on SIMT cores, and reloads P through DXA. The optional
+EPILOGUE command instead converts H directly from accumulator SRAM into
+P in operand A SRAM. The first layer's STORE/FENCE precedes this command;
+the next B transfer follows it. H and P validation exports remain inside
+the timed launch. Logical intermediate payload falls from 12 to 6 bytes
+per element, excluding readbacks, instructions, and cache effects; total
+DRAM traffic need not fall by the same fraction.
+
+\emph{Output readback window.} Increasing the window from one to eight
+permits multiple visibility readbacks in flight. Every accepted output
+write retains its own same-line read, and FENCE waits for all pending
+requests and responses before cache synchronization. The change reduces
+output serialization while preserving the ownership protocol.
+
+\subsection{Software mapping and model validation}
+The tuned WGMMA implementation uses shared-memory operands, register-held
+FP32 accumulators, FEDP2K arithmetic, and depth-two B prefetch. It launches
+$\lceil M/32\rceil$ cooperative thread arrays (CTAs), each reserving a
+core; CMU uses one full-core CTA to command the shared engine. Thus
+$M\leq32$ reaches at most one WGMMA unit, whereas CMU exposes the shared
+array to that job. Equal peak MAC count does not imply equal utilization
+or equal memory capacity: CMU has an additional 96 KiB of dedicated SRAM.
+
+RTL and SimX implement the same channel-based control and memory protocol.
+Numerical checks compare H, FP16 P, and Y against an independent CPU
+reference. Timing checks require identical retired-instruction counts
+and at most 5\% cycle difference relative to RTL. Regression coverage
+includes slot reuse, accumulation, backpressure, multicore ownership
+handoff, and XRT/AFU simulation. XRT results are simulation coverage,
+not measurements on an FPGA.
+
+% Start the one-page evaluation at a column boundary in the two-column layout.
+
+\section{Evaluation and Results}
+\subsection{Methodology}
+Ten $(M,K)$ shapes cover small-row inference, partial tiles, four-core
+occupancy, and long reductions. All implementations use four cores, eight
+warps and eight threads per core, single issue, dispatch depth eight,
+16-KiB private write-back L1 data caches, 32-KiB local memory per core,
+one DXA engine, and no L2/L3. They install 256 FP16 MACs/cycle and share
+the same external-memory configuration. The archived simulations use
+deterministic, exactly representable binary-fraction inputs and no warmup.
+
+\emph{What is timed?} Device-launch cycles include startup, both GEMMs,
+activation, H/P exports, and synchronization. Host packing, host transfers,
+and CPU validation are excluded. Figure~\ref{fig:speedup} uses
+$S=T_{\mathrm{WGMMA}}/T_{\mathrm{CMU}}$, with both times from SimX;
+Table~\ref{tab:optimizations} separately compares processor RTL runs
+against the original CMU~\cite{artifact}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth,height=6.1cm,ybar=0pt,bar width=4.2pt,
+ xmin=-.6,xmax=9.6,ymin=0,ymax=4.5,
+ ylabel={Speedup over WGMMA ($\times$)},ylabel style={font=\scriptsize},
+ xtick={0,...,9},xticklabels={{$1\times64$},{$1\times256$},{$1\times1024$},{$1\times4096$},{$4\times256$},{$16\times256$},{$33\times192$},{$64\times256$},{$128\times256$},{$128\times4096$}},
+ xticklabel style={font=\scriptsize,rotate=60,anchor=east},
+ ytick={0,1,2,3,4},yticklabel style={font=\scriptsize},
+ xlabel={Workload shape $M\times K$},xlabel style={font=\scriptsize},
+ ymajorgrids=true,grid style={gray!20},axis line style={gray},tick style={gray},
+ legend style={font=\fontsize{6.5}{7.5}\selectfont,draw=none,
+ at={(.5,1.03)},anchor=south,legend columns=3,/tikz/column sep=2pt},
+ enlarge x limits=false]
+\addplot[fill=cmugray!45,draw=cmugray] coordinates
+ {(0,1)(1,1)(2,1)(3,1)(4,1)(5,1)(6,1)(7,1)(8,1)(9,1)};
+\addplot[fill=cmublue,draw=cmublue] coordinates
+ {(0,3.496474)(1,3.046484)(2,2.464402)(3,2.158678)(4,2.653717)(5,1.769252)(6,1.362096)(7,.891778)(8,.831233)(9,1.030206)};
+\addplot[fill=cmuteal,draw=cmuteal] coordinates
+ {(0,4.050286)(1,3.852757)(2,3.536969)(3,3.351307)(4,3.821236)(5,3.487495)(6,3.595879)(7,2.903025)(8,3.335179)(9,2.179305)};
+\legend{WGMMA,Original CMU,Optimized CMU}
+\draw[dashed,black!60] (axis cs:-.6,1)--(axis cs:9.6,1);
+\end{axis}
+\end{tikzpicture}
+\caption{SimX launch-cycle speedup at 256 installed MACs/cycle,
+computed as WGMMA cycles divided by each design's cycles. WGMMA is
+normalized to $1\times$; higher is better. Optimized CMU is faster
+than WGMMA on all ten shapes.}
+\label{fig:speedup}
+\end{figure}
+
+\subsection{Performance and the effect of optimization}
+The original CMU is $2.16$--$3.50\times$ faster than WGMMA at $M=1$,
+but is slower for $(M,K)=(64,256)$ and $(128,256)$. The optimized CMU
+achieves $2.18$--$4.05\times$ speedup across all ten shapes. For example,
+at $(128,256)$, WGMMA, original CMU, and optimized CMU require 106,609,
+128,254, and 31,965 SimX cycles: optimization changes the CMU from
+$0.83\times$ to $3.34\times$ relative performance against WGMMA.
+
+Two mechanisms explain the design's opportunity. First, the baseline's
+32-row CTA mapping gives $M\leq32$ access to only one of four tensor
+units, while the CMU exposes shared capacity. Second, the optimizations
+overlap operand transfer, reuse P locally, and allow concurrent visibility
+readbacks. Table~\ref{tab:optimizations} tests those changes on one shape.
+The local epilogue replaces the SIMT activation loop. With all features,
+retired instructions fall from 33,949 to 2,998; execution takes 31,670 RTL
+cycles, a $3.96\times$ speedup over original CMU. The table isolates
+individual changes, but their speedups
+do not multiply or establish each feature's share of the combined gain.
+
+\begin{table}[t]
+\caption{Same-shape optimization study: $M=128$, $K=256$}
+\label{tab:optimizations}
+\centering\small\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lrrr@{}}\toprule
+CMU configuration & RTL cycles & Instructions & Speedup\\\midrule
+Original & 125,550 & 33,949 & $1.00\times$\\
+Window only & 104,047 & 33,949 & $1.21\times$\\
+Prefetch only & 117,793 & 33,864 & $1.07\times$\\
+Epilogue only & 66,250 & 3,083 & $1.90\times$\\
+All three & 31,670 & 2,998 & $3.96\times$\\\bottomrule
+\end{tabular}
+\par\smallskip\scriptsize
+Speedup = original-CMU RTL cycles / configuration RTL cycles.
+\end{table}
+
+\subsection{Correctness and timing-model agreement}
+All 100 numerical runs (five CMU configurations, ten shapes, two simulators)
+pass. Of 50 SimX/RTL timing pairs, 49 meet the 5\% criterion with identical
+retired-instruction counts. The epilogue-only $(1,64)$ case has a 5.400\%
+cycle gap despite correct outputs. All ten optimized-CMU pairs pass,
+with maximum gap 4.467\%; the isolated epilogue timing discrepancy remains
+unresolved.
+
+\subsection{Physical costs and interpretation}
+Table~\ref{tab:physical} compares pre-layout 400-MHz estimates using
+Yosys/OpenSTA and ASAP7 RVT TT logic~\cite{artifact}. The optimized
+configuration enables window eight, prefetch, and epilogue. The SRAM
+proxy uses $0.1\,\mu\mathrm{m}^2$/bit plus
+$100\,\mu\mathrm{m}^2$/macro, including matched 128-KiB local memory.
+Optimizations add 1.29\% logic area and 0.48\% logic-plus-SRAM area over
+original CMU, with the same estimated setup slack. Original and optimized
+CMU total area proxies are $1.81\times$ and $1.82\times$ WGMMA's.
+
+\begin{table}[t]
+\caption{Physical estimates at 400 MHz (256 installed MACs/cycle)}
+\label{tab:physical}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Metric & \shortstack{WGMMA\\(four units)} & \shortstack{Original\\CMU} & \shortstack{Optimized\\CMU} \\\midrule
+Logic area ($\mu$m$^2$) & 57,818 & 112,661 & 114,111 \\
+Logic + SRAM ($\mu$m$^2$) & 165,875 & 299,862 & 301,312 \\
+Setup slack (ns) & +1.1870 & +0.0356 & +0.0356 \\
+Launch logic power (mW) & 25.72--34.22 & 35.47--69.42 & 36.70--78.32 \\\bottomrule
+\end{tabular}
+\end{table}
+
+Despite higher launch-average logic power, shorter execution reduces
+optimized-CMU gross logic energy on nine of ten shapes versus WGMMA
+and all ten versus original CMU. These are component estimates: SRAM
+timing, routed parasitics, cores, caches, shared DXA, and DRAM are excluded
+from the timing/logic boundary. The optimized hardware epilogue is
+included; scalar activation in the other designs runs on excluded cores.
+The results support lower latency on this fixed-width MLP suite, without
+establishing whole-chip energy savings or gains against every small-$M$ mapping.
+
+
+\section{Artifacts Evaluation}
+\textbf{Public source and evidence.} Code and experiment records are at
+\url{https://github.com/advaitParanjpe/cs254-project}.
+Anonymous access was verified on December 11, 2026 (HTTP 200;
+\code{private=false}). The optimization artifact is pinned to
+\href{https://github.com/advaitParanjpe/cs254-project/tree/9f77f22dd1c1d80038923b88301eba001a803fc3}{\code{9f77f22dd1c1}}
+on \code{experiment/cmu-optimizations}; the original-CMU physical study
+is pinned to
+\href{https://github.com/advaitParanjpe/cs254-project/tree/d61388f5e51524d63e4e1bd6347cb7f892ab19a7}{\code{d61388f5e515}}
+on \code{main}. Result CSVs, raw logs, configuration stamps, and source
+hashes accompany the studies under \code{docs/results/}.
+
+\textbf{Reproduce optimized CMU.} Use Linux, a C++17 compiler, Python
+3.11+, and Make; install system dependencies using the pinned
+\href{https://github.com/advaitParanjpe/cs254-project/blob/9f77f22dd1c1d80038923b88301eba001a803fc3/docs/install_vortex.md}{setup guide}.
+The installer uses the pinned v3.0.1 toolchain. Run:
+\begin{lstlisting}
+git clone \
+  https://github.com/advaitParanjpe/cs254-project.git
+cd cs254-project
+git checkout 9f77f22dd1c1
+git submodule update --init --recursive
+mkdir build_combined && cd build_combined
+../configure --xlen=32 --tooldir=/path/to/tools-v3.0.1
+./ci/toolchain_install.sh
+make third_party
+make -C sw/kernel
+make -C sw/runtime/stub
+python3 ci/cmu_optimization_compare.py \
+  --variant combined --drivers simx rtlsim \
+  --output reproduced-combined
+\end{lstlisting}
+Expect 20 numerical passes and ten SimX/RTL timing pairs within 5\%; new
+logs and \code{results.csv} appear in \code{reproduced-combined/}.
+Repeat in fresh build directories for \code{baseline}, \code{write-window},
+\code{prefetch}, and \code{epilogue}, following the
+\href{https://github.com/advaitParanjpe/cs254-project/blob/9f77f22dd1c1d80038923b88301eba001a803fc3/docs/proposals/cmu_optimizations.md}{optimization instructions}.
+The full sweep expects 100 numerical passes and 49/50 timing pairs;
+the epilogue-only failure remains documented.
+
+\textbf{Other comparisons.} The pinned
+\href{https://github.com/advaitParanjpe/cs254-project/blob/9f77f22dd1c1d80038923b88301eba001a803fc3/docs/proposals/cmu_decode_scaling.md#reproduce-and-audit}{WGMMA instructions}
+regenerate the four-core baseline using \code{--profile=wgmma-scaling},
+\code{--cores=4}, and \code{--decode-shapes}. For physical results, use a
+separate checkout at \code{d61388f5e515} and its
+\href{https://github.com/advaitParanjpe/cs254-project/blob/d61388f5e51524d63e4e1bd6347cb7f892ab19a7/docs/proposals/cmu_physical.md}{reproduction guide}.
+The optimized physical study is pinned to
+\href{https://github.com/advaitParanjpe/cs254-project/tree/41b68c0ecfc5a3de265f0410d6395724f8ac4383}{\code{41b68c0ecfc5}}
+on \code{artifacts/cmu-combined-400mhz}. This checkout contains the
+measured source and all evidence; no separate ZIP is required. Run
+\code{python3 ci/cmu_combined_verify.py --eda-evidence}
+from that checkout to verify 2,630 source files, 3,162 evidence files,
+and regenerate the archived energy tables. Its
+\href{https://github.com/advaitParanjpe/cs254-project/blob/41b68c0ecfc5a3de265f0410d6395724f8ac4383/docs/results/cmu_combined_400mhz.md}{reproduction guide}
+specifies full replay with the recorded tool versions.
+This report uses archived measurements; simulation and synthesis were
+not rerun during report preparation.
+
+\begin{thebibliography}{3}
+\bibitem{vortex} B. Tine, K. P. Yalamarthy, F. Elsabbagh, and H. Kim,
+``Vortex: Extending the RISC-V ISA for GPGPU and 3D-Graphics,''
+in \emph{MICRO}, 2021, pp. 754--766, doi: 10.1145/3466752.3480128.
+\bibitem{virgo} H. Kim, R. R. Yan, J. You, T. V. Yang, and Y. S. Shao,
+``Virgo: Cluster-level Matrix Unit Integration in GPUs for Scalability
+and Energy Efficiency,'' in \emph{ASPLOS}, 2025,
+doi: 10.1145/3676641.3716281.
+\bibitem{artifact} A. Paranjpe and L. Tran, ``CS254A CMU source and
+evaluation artifacts,'' Dec. 2026. Public revisions \code{9f77f22dd1c1}
+(optimizations) and \code{d61388f5e515} (physical study).
+\url{https://github.com/advaitParanjpe/cs254-project}.
+Optimized physical source and evidence: public revision \href{https://github.com/advaitParanjpe/cs254-project/tree/41b68c0ecfc5a3de265f0410d6395724f8ac4383}{\code{41b68c0ecfc5}}.
+\end{thebibliography}
+\end{document}

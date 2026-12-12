@@ -2,6 +2,8 @@
 
 This branch contains the complete optimized physical-study source and archived evidence used in the CS254A final report. No separately supplied ZIP, Git LFS, or private download is required. The original source revision `02788f36fd44e7cf264c81ececef307adbc1bd2c`, its archived patch, and all supplemental source files have already been applied to this checkout.
 
+The submitted PDF names this payload `CS254A_CMU_physical.zip` and prints `python3 cmu_combined_400mhz/verify_results.py`. The repository publishes the same source and evidence directly. That printed command is supported from this checkout without ZIP extraction. The simulation and original-physical commit pins in the PDF are unchanged.
+
 ## Verify the reported results without EDA tools
 
 Use Python 3.11 or newer:
@@ -9,8 +11,10 @@ Use Python 3.11 or newer:
 ```sh
 git clone --branch artifacts/cmu-combined-400mhz https://github.com/advaitParanjpe/cs254-project.git
 cd cs254-project
-python3 ci/cmu_combined_verify.py --eda-evidence
+python3 cmu_combined_400mhz/verify_results.py --eda-evidence
 ```
+
+Omit `--eda-evidence` to run exactly the verification command printed in the submitted PDF. The entry point delegates to `ci/cmu_combined_verify.py`, forwarding its options and exit status.
 
 The command restores seven individually gzip-compressed evidence files, checks their original SHA-256 values, verifies the checkout against the archived source hashes, and runs the unchanged study verifier. It checks 3,162 archived files, the 33-row three-design logic/power/memory accounting, all ten combined timing comparisons, and the independent power cross-check. With `--eda-evidence`, it also verifies the 476-file compact evidence archive and regenerates its 22-row optimized/WGMMA energy table. This is verification of recorded measurements, not a new simulation or synthesis run.
 

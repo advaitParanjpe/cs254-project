@@ -1,4 +1,4 @@
-**CS254A final-report artifacts:** This branch contains the complete optimized CMU physical-study source and evidence. See [reproduction and verification instructions](docs/results/cmu_combined_400mhz.md). No separate ZIP is required. The updated [four-page final report](docs/reports/CS254A_Final_Report.pdf) links to the immutable artifact revision.
+**Submitted CS254A report — artifact evaluation:** The artifact called `CS254A_CMU_physical.zip` in the submitted PDF is published directly in this branch. No ZIP download is required. Run the printed command `python3 cmu_combined_400mhz/verify_results.py` from this checkout. See [verification and replay instructions](docs/results/cmu_combined_400mhz.md) and the [submitted-report artifact guide](https://github.com/advaitParanjpe/cs254-project/blob/main/docs/submitted_report_artifacts.md).
 
 # CS254A Project 8: Cluster Matrix Unit
 

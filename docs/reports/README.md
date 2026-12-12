@@ -1,14 +1,13 @@
-# CS254A final report
+# Repository-linked report draft
 
-[Read the four-page PDF](CS254A_Final_Report.pdf). The self-contained [LaTeX source](CS254A_Final_Report.tex) includes the figures and tables and can be compiled with pdfLaTeX or Tectonic.
+The PDF and LaTeX source in this directory are a later repository-linked draft, **not the PDF submitted for grading**. They are retained as existing historical files and do not replace the submission.
 
-Section IV pins optimized physical-study source and evidence to commit `41b68c0ecfc5a3de265f0410d6395724f8ac4383`. No separate ZIP is required. See [repository verification and reproduction](../results/cmu_combined_400mhz.md).
+For artifact evaluation of the submitted report, start with the [submitted-report artifact guide on main](https://github.com/advaitParanjpe/cs254-project/blob/main/docs/submitted_report_artifacts.md). It preserves the submitted PDF's simulation revision `9f77f22dd1c1` and original physical revision `d61388f5e515`, and explains where the artifact named `CS254A_CMU_physical.zip` is published directly in the repository.
 
-Verified on December 11, 2026 from a fresh local clone of the artifact commit:
+From the artifact checkout, the submitted command works unchanged:
 
-- All 2,630 source hashes match the measured source snapshot.
-- All 3,162 evidence hashes and 33-row accounting checks pass.
-- The 476-file EDA evidence archive passes verification and all 22 energy rows regenerate.
-- The PDF has four pages, its links were checked, and every page was visually inspected.
+```sh
+python3 cmu_combined_400mhz/verify_results.py
+```
 
-The full simulation/synthesis workflow was not rerun during this publication check. The archived numerical and timing limitations remain disclosed in the report.
+This verifies archived evidence. Full simulation/synthesis was not rerun during repository publication.

@@ -1,5 +1,7 @@
 # CS254A Project 8: Cluster Matrix Unit
 
+**Grading the submitted final report? Start with the [submitted-report artifact instructions](docs/submitted_report_artifacts.md).** The artifact named `CS254A_CMU_physical.zip` in Section IV is available directly in the public repository. The guide provides its pinned checkout and the exact verification command printed in the PDF; no separate ZIP is required.
+
 Course project based on **Vortex v3.0**, following the
 [Virgo paper](https://arxiv.org/abs/2408.12073) and its
 [reference implementation](https://github.com/ucb-bar/virgo).
@@ -33,11 +35,7 @@ with equal installed MAC capacity at four cores. Its final validation records
 instruction counts and cycle gaps within 5%. XRT coverage is simulation, not
 a physical FPGA run.
 
-**Remaining work:** integrate the completed performance and physical studies
-into the joint final report and presentation, retaining their comparison and
-measurement limits. WGMMA stage/stall profiling and the legacy FP16 conversion
-timing investigation remain documented follow-ups; datapath optimization is
-optional future work. See [the current work plan](PROJECT.md#next-work) and
+**Final report:** submitted; the [artifact guide](docs/submitted_report_artifacts.md) maps each result to its public source and evidence. WGMMA stage/stall profiling and the legacy FP16 conversion timing investigation remain documented follow-ups; datapath optimization is optional future work. See [the current work plan](PROJECT.md#next-work) and
 [handoff](docs/proposals/cmu_person_a_handoff.md) for details.
 
 The original Vortex documentation follows below.
